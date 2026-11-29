@@ -1,21 +1,22 @@
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
-import { addMinutes, DayTransitionError } from '@/core';
+import { DayTransitionError } from '@/core';
 import { tr } from '@/i18n/tr';
-import { AppText, Button, radius, spacing, touch, useAppTheme } from '@/ui';
+import { AppText, Button, radius, spacing, useAppTheme } from '@/ui';
+
+import { TimeStepper } from './TimeStepper';
 
 type Props = {
   visible: boolean;
   initial: Date;
   onSave: (at: Date) => void;
   onClose: () => void;
+  title?: string;
 };
 
-const STEPS = [-15, -5, 5, 15];
-
 /** Son kaydın saatini tek elle düzeltme: ±5 ve ±15 dakika. İleri saat seçilemez. */
-export function RetimeSheet({ visible, initial, onSave, onClose }: Props) {
+export function RetimeSheet({ visible, initial, onSave, onClose, title = tr.now.retimeTitle }: Props) {
   const { colors } = useAppTheme();
   const [value, setValue] = useState(initial);
   const [error, setError] = useState<string | null>(null);
@@ -25,31 +26,15 @@ export function RetimeSheet({ visible, initial, onSave, onClose }: Props) {
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={tr.now.cancel} />
       <View style={[styles.sheet, { backgroundColor: colors.background }]}>
         <AppText variant="title" style={styles.center} accessibilityRole="header">
-          {tr.now.retimeTitle}
+          {title}
         </AppText>
-        <AppText variant="hero" style={styles.center} accessibilityLiveRegion="polite">
-          {tr.clock(value)}
-        </AppText>
-        <View style={styles.steps}>
-          {STEPS.map((step) => {
-            const candidate = addMinutes(value, step);
-            const disabled = candidate > new Date();
-            return (
-              <Pressable
-                key={step}
-                accessibilityRole="button"
-                accessibilityLabel={`${step > 0 ? '+' : ''}${step} dk`}
-                disabled={disabled}
-                onPress={() => {
-                  setValue(candidate);
-                  setError(null);
-                }}
-                style={[styles.step, { backgroundColor: colors.surface, borderColor: colors.border }, disabled && { opacity: 0.35 }]}>
-                <AppText variant="label">{`${step > 0 ? '+' : '−'}${Math.abs(step)}`}</AppText>
-              </Pressable>
-            );
-          })}
-        </View>
+        <TimeStepper
+          value={value}
+          onChange={(v) => {
+            setValue(v);
+            setError(null);
+          }}
+        />
         {error ? (
           <AppText tone="caution" style={styles.center}>
             {error}
@@ -82,13 +67,4 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   center: { textAlign: 'center' },
-  steps: { flexDirection: 'row', gap: spacing.sm },
-  step: {
-    flex: 1,
-    minHeight: touch.button,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

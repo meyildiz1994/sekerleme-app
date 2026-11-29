@@ -44,6 +44,12 @@ export function getActions(day: DayLog, next: NextAction, shortNapWait: ShortNap
   }
 }
 
+/** Yeni oturum numarası: silinen bir kayıttan sonra da kimlikler çakışmaz */
+export function nextSessionNumber(day: DayLog): number {
+  const used = day.sessions.map((s) => Number(/-(\d+)$/.exec(s.id)?.[1] ?? 0));
+  return Math.max(day.sessions.length, ...used) + 1;
+}
+
 /** Güne kayıt eklemeyen eylemler */
 export type RecordedAction = Exclude<QuickAction, 'endShortNapWait'>;
 
@@ -53,7 +59,7 @@ export function isRecordedAction(action: QuickAction): action is RecordedAction 
 
 /** Butonun ürettiği olay. Sabah uyanışı gece uykusundayken yeni bir gün açar (bkz. startsNewDay). */
 export function toEvent(action: RecordedAction, at: Date, day: DayLog): DayEvent {
-  const n = day.sessions.length + 1;
+  const n = nextSessionNumber(day);
   switch (action) {
     case 'morningWoke':
       return { type: 'morningWoke', at };

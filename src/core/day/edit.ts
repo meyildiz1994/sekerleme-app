@@ -1,0 +1,61 @@
+/**
+ * Geçmiş kayıtları düzeltme (Günlük ekranı). Her düzeltmeden sonra günün sırası yeniden doğrulanır:
+ * sabah uyanışı ≤ yatırdım ≤ uyudu ≤ uyandı ≤ sonraki yatırdım ...
+ */
+import { DayTransitionError, type DayLog, type SleepSession } from './day';
+
+export type SessionTimeField = 'putDownAt' | 'asleepAt' | 'wokeAt';
+
+function orderedTimes(day: DayLog): Date[] {
+  const times: Date[] = [];
+  if (day.morningWakeAt) times.push(day.morningWakeAt);
+  for (const s of day.sessions) {
+    for (const t of [s.putDownAt, s.asleepAt, s.wokeAt]) if (t) times.push(t);
+  }
+  return times;
+}
+
+/** Günün kayıtları kendi içinde tutarlı mı? Tutarsızsa DayTransitionError. */
+export function assertValidDay(day: DayLog): void {
+  const times = orderedTimes(day);
+  for (let i = 1; i < times.length; i++) {
+    if (times[i] < times[i - 1]) {
+      throw new DayTransitionError('timeBeforePrevious', 'Saatler sırayla ilerlemeli.');
+    }
+  }
+  day.sessions.forEach((s, i) => {
+    const isLast = i === day.sessions.length - 1;
+    if (!isLast && s.kind === 'night') {
+      throw new DayTransitionError('invalidTransition', 'Gece uykusu günün son kaydı olmalı.');
+    }
+    if (!isLast && s.kind === 'nap' && !s.wokeAt) {
+      throw new DayTransitionError('invalidTransition', 'Sonraki uykudan önce bu uykunun bittiği saat gerekli.');
+    }
+  });
+  if (!day.morningWakeAt && day.sessions.length > 0) {
+    throw new DayTransitionError('invalidTransition', 'Sabah uyanışı silinemez, önce uykuları silin.');
+  }
+}
+
+export function setMorningWake(day: DayLog, at: Date): DayLog {
+  const next = { ...day, morningWakeAt: at };
+  assertValidDay(next);
+  return next;
+}
+
+export function updateSessionTime(day: DayLog, sessionId: string, field: SessionTimeField, at: Date): DayLog {
+  const index = day.sessions.findIndex((s) => s.id === sessionId);
+  if (index < 0) throw new DayTransitionError('invalidTransition', 'Kayıt bulunamadı.');
+  const current = day.sessions[index];
+  if (!current[field]) throw new DayTransitionError('invalidTransition', 'Bu saat henüz girilmemiş.');
+  const updated: SleepSession = { ...current, [field]: at };
+  const next = { ...day, sessions: day.sessions.map((s, i) => (i === index ? updated : s)) };
+  assertValidDay(next);
+  return next;
+}
+
+export function removeSession(day: DayLog, sessionId: string): DayLog {
+  const next = { ...day, sessions: day.sessions.filter((s) => s.id !== sessionId) };
+  assertValidDay(next);
+  return next;
+}

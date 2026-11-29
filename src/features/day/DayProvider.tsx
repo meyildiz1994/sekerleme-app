@@ -51,6 +51,8 @@ type DayContextValue = {
   retime: (at: Date) => void;
   dismissLastAction: () => void;
   /** Kısa uykudan sonra kaç dk beklenir (Ayarlar) */
+  /** Günlük ekranında bir gün düzeltildiğinde Şimdi ekranını tazele */
+  reload: () => void;
   shortNapWaitMin: number;
   setShortNapWaitMin: (minutes: number) => void;
 };
@@ -143,6 +145,12 @@ export function DayProvider({ children }: PropsWithChildren) {
     [db, babyId],
   );
 
+  const reload = useCallback(() => {
+    setLatest(load());
+    // Geçmiş bir kayıt elle düzeltildiyse son kaydın "geri al" anlık görüntüsü artık geçerli değil
+    setLastAction(null);
+  }, [load]);
+
   const undo = useCallback(() => {
     if (!lastAction) return;
     restore(lastAction.before);
@@ -186,10 +194,11 @@ export function DayProvider({ children }: PropsWithChildren) {
       undo,
       retime,
       dismissLastAction: () => setLastAction(null),
+      reload,
       shortNapWaitMin,
       setShortNapWaitMin,
     }),
-    [now, day, phase, band, state, actions, lastAction, perform, undo, retime, shortNapWaitMin, setShortNapWaitMin],
+    [now, day, phase, band, state, actions, lastAction, perform, undo, retime, reload, shortNapWaitMin, setShortNapWaitMin],
   );
 
   return <DayContext.Provider value={value}>{children}</DayContext.Provider>;
