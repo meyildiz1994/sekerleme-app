@@ -2,6 +2,7 @@
  * Geçmiş kayıtları düzeltme (Günlük ekranı). Her düzeltmeden sonra günün sırası yeniden doğrulanır:
  * sabah uyanışı ≤ yatırdım ≤ uyudu ≤ uyandı ≤ sonraki yatırdım ...
  */
+import { nextSessionNumber } from './actions';
 import { DayTransitionError, type DayLog, type NightWaking, type SleepSession } from './day';
 
 export type SessionTimeField = 'putDownAt' | 'asleepAt' | 'wokeAt';
@@ -99,4 +100,29 @@ export function updateWakingTime(day: DayLog, sessionId: string, wakingIndex: nu
 
 export function removeWaking(day: DayLog, sessionId: string, wakingIndex: number): DayLog {
   return withWakings(day, sessionId, (wakings) => wakings.filter((_, i) => i !== wakingIndex));
+}
+
+/**
+ * Unutulan bir gündüz uykusunu sonradan ekler. Kayıt, başladığı saate göre doğru sıraya yerleşir;
+ * sabah uyanışından önce, başka bir uykunun içinde ya da gece uykusundan sonra olamaz.
+ */
+export function insertNap(day: DayLog, nap: { id: string; asleepAt: Date; wokeAt: Date }): DayLog {
+  if (!day.morningWakeAt) throw new DayTransitionError('invalidTransition', 'Önce sabah uyanışı girilmeli.');
+  if (nap.wokeAt <= nap.asleepAt) throw new DayTransitionError('timeBeforePrevious', 'Uyandığı saat uyuduğu saatten sonra olmalı.');
+  const session: SleepSession = { id: nap.id, kind: 'nap', putDownAt: nap.asleepAt, asleepAt: nap.asleepAt, wokeAt: nap.wokeAt };
+  const start = (s: SleepSession) => s.putDownAt ?? s.asleepAt;
+  const index = day.sessions.findIndex((s) => {
+    const t = start(s);
+    return t !== null && t > nap.asleepAt;
+  });
+  const sessions = [...day.sessions];
+  sessions.splice(index < 0 ? sessions.length : index, 0, session);
+  const next = { ...day, sessions };
+  assertValidDay(next);
+  return next;
+}
+
+/** Eklenen kayıt için günde kullanılmamış kimlik */
+export function addedNapId(day: DayLog): string {
+  return `added-${nextSessionNumber(day)}`;
 }

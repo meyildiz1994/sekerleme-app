@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { addDays, lastSevenDays } from '@/core';
 import { useDay } from '@/features/day/DayProvider';
 import { DayView, type EditTarget } from '@/features/log/DayView';
+import { AddNapSheet } from '@/features/log/AddNapSheet';
 import { EditEntrySheet } from '@/features/log/EditEntrySheet';
 import { dayLabel } from '@/features/log/format';
 import { PlanView } from '@/features/log/PlanView';
@@ -28,6 +29,7 @@ export default function LogScreen() {
   // null: her zaman bugünü (ya da süren günü) göster
   const [pickedKey, setPickedKey] = useState<string | null>(null);
   const [editing, setEditing] = useState<EditTarget | null>(null);
+  const [adding, setAdding] = useState(false);
   const todayKey = useDay().day.dayKey;
   const { maybeShowAd } = useMonetization();
   // Günlük'e geçiş bir gezinme anıdır; kurallar uygunsa reklam burada gösterilir
@@ -78,7 +80,7 @@ export default function LogScreen() {
         </View>
       ) : null}
 
-      {view === 'day' ? <DayView log={log} summary={summary} onEdit={setEditing} /> : null}
+      {view === 'day' ? <DayView log={log} summary={summary} onEdit={setEditing} onAddNap={() => setAdding(true)} /> : null}
       {view === 'week' ? (
         <ShareableWeek title={rangeLabel}>
           <WeekView entries={lastSevenDays(summaries, selectedKey)} band={bandFor(selectedKey)} selectedKey={selectedKey} />
@@ -93,6 +95,9 @@ export default function LogScreen() {
           onSave={(next) => save(selectedKey, next)}
           onClose={() => setEditing(null)}
         />
+      ) : null}
+      {log ? (
+        <AddNapSheet visible={adding} log={log} onSave={(next) => save(selectedKey, next)} onClose={() => setAdding(false)} />
       ) : null}
     </Screen>
   );

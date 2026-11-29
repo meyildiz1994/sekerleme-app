@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { sessionSleepMinutes, type DayLog, type DaySummary, type NightWaking, type SleepSession } from '@/core';
 import { tr } from '@/i18n/tr';
-import { AppText, Card, Chip, EmptyState, spacing, useAppTheme } from '@/ui';
+import { AppText, Button, Card, Chip, EmptyState, spacing, useAppTheme } from '@/ui';
 
 import { durationOrNone } from './format';
 
@@ -15,10 +15,11 @@ type Props = {
   log: DayLog | null;
   summary: DaySummary | null;
   onEdit: (target: EditTarget) => void;
+  onAddNap: () => void;
 };
 
 /** Bir günün özeti ve kayıtları. Kayda dokununca düzeltme açılır. */
-export function DayView({ log, summary, onEdit }: Props) {
+export function DayView({ log, summary, onEdit, onAddNap }: Props) {
   const { colors } = useAppTheme();
   if (!log || !summary || !log.morningWakeAt) {
     return <EmptyState title={tr.log.emptyTitle} description={tr.log.emptyBody} />;
@@ -75,6 +76,9 @@ export function DayView({ log, summary, onEdit }: Props) {
             </View>
           );
         })}
+        <View style={styles.add}>
+          <Button variant="soft" label={tr.log.addNap} onPress={onAddNap} />
+        </View>
         <AppText variant="caption" tone="secondary" style={styles.disclaimer}>
           {tr.medicalDisclaimer}
         </AppText>
@@ -150,4 +154,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   pressed: { opacity: 0.6 },
   disclaimer: { marginTop: spacing.sm },
+  add: { marginTop: spacing.md },
 });

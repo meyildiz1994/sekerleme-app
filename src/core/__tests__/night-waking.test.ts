@@ -8,7 +8,7 @@ import {
   type DayEvent,
   type DayLog,
 } from '../day/day';
-import { removeWaking, updateWakingTime } from '../day/edit';
+import { addedNapId, insertNap, removeWaking, updateWakingTime } from '../day/edit';
 import { bundledSleepPlan } from '../plan/default-plan';
 import { selectBand } from '../plan/plan';
 import { summarizeDay } from '../stats/stats';
@@ -83,5 +83,29 @@ describe('gece uyanmaları', () => {
     expect(() => updateWakingTime(day, 'night-1', 0, 'at', at('19:00'))).toThrow(DayTransitionError);
     expect(() => updateWakingTime(day, 'night-1', 0, 'backAsleepAt', at('22:50'))).toThrow(DayTransitionError);
     expect(removeWaking(day, 'night-1', 0).sessions[0].wakings).toBeUndefined();
+  });
+});
+
+describe('unutulan uykuyu sonradan ekleme', () => {
+
+  const day = run([
+    { type: 'morningWoke', at: at('07:00') },
+    { type: 'putDown', at: at('13:00'), kind: 'nap', id: 'nap-1' },
+    { type: 'fellAsleep', at: at('13:10') },
+    { type: 'wokeUp', at: at('14:00') },
+  ]);
+
+  it('uykuyu saat sırasına göre yerleştirir', () => {
+    const next = insertNap(day, { id: addedNapId(day), asleepAt: at('09:30'), wokeAt: at('10:15') });
+    expect(next.sessions.map((s) => s.id)).toEqual(['added-2', 'nap-1']);
+    const later = insertNap(next, { id: addedNapId(next), asleepAt: at('16:00'), wokeAt: at('16:30') });
+    expect(later.sessions.map((s) => s.id)).toEqual(['added-2', 'nap-1', 'added-3']);
+  });
+
+  it('çakışan, sabahtan önceki ya da ters saatli uykuyu reddeder', () => {
+    expect(() => insertNap(day, { id: 'x', asleepAt: at('13:30'), wokeAt: at('14:30') })).toThrow(DayTransitionError);
+    expect(() => insertNap(day, { id: 'x', asleepAt: at('06:00'), wokeAt: at('06:30') })).toThrow(DayTransitionError);
+    expect(() => insertNap(day, { id: 'x', asleepAt: at('10:00'), wokeAt: at('09:30') })).toThrow(DayTransitionError);
+    expect(() => insertNap(asleepNight, { id: 'x', asleepAt: at('20:00'), wokeAt: at('20:30') })).toThrow(DayTransitionError);
   });
 });

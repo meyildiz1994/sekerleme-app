@@ -112,6 +112,10 @@ export const tr = {
     none: '–',
     entries: 'Kayıtlar',
     editHint: 'Düzeltmek için bir kayda dokun.',
+    addNap: 'Unutulan uykuyu ekle',
+    addNapTitle: 'Gündüz uykusu ekle',
+    addNapHint: 'Kaydetmeyi unuttuğun bir uykuyu saatleriyle ekle.',
+    addNapSave: 'Ekle',
     // Düzenleme
     editTitle: 'Kaydı düzelt',
     fields: { morning: 'Sabah uyandı', putDownAt: 'Yatırdım', asleepAt: 'Uyudu', wokeAt: 'Uyandı', at: 'Uyandı', backAsleepAt: 'Tekrar uyudu' },
