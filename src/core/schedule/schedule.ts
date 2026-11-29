@@ -1,0 +1,305 @@
+/**
+ * Takvim hesaplayıcı: günün planı, sıradaki aksiyon ve kurulacak bildirimler.
+ *
+ * Ana ekrandaki "Şu an ne yapmalıyım?" kartı ve bildirim planlayıcısı AYNI fonksiyonları kullanır;
+ * bu yüzden ekranda yazan saat ile bildirimin çaldığı saat hiçbir zaman ayrışmaz.
+ */
+
+import { completedNaps, getPhase, lastSession, sessionSleepMinutes, type DayLog, type SleepSession } from '../day/day';
+import type { PlanBand } from '../plan/schema';
+import { addMinutes, atLocalTime, clampDate, localDateKey, midpoint, minutesBetween, roundToMinutes } from '../time';
+
+export type TimeWindow = {
+  /** Önerilen saat (5 dakikaya yuvarlanmış) */
+  target: Date;
+  windowStart: Date;
+  windowEnd: Date;
+};
+
+export type PlannedNap = TimeWindow & {
+  kind: 'nap';
+  /** 1'den başlar */
+  index: number;
+  status: 'done' | 'inProgress' | 'upcoming';
+  /** Akşama kadar uyanıklık çok uzayacaksa önerilen kısa "köprü" uykusu */
+  isCatnap: boolean;
+  /** Tahmini ya da gerçek uyanış */
+  expectedWake: Date;
+  session?: SleepSession;
+};
+
+export type PlannedDay = {
+  /** Günün başladığı an (sabah uyanışı ya da tahmini) */
+  dayStart: Date;
+  /** Sabah uyanışı henüz girilmediyse tüm saatler plana göre tahmindir */
+  isEstimate: boolean;
+  naps: PlannedNap[];
+  /** Akşam yatışı her zaman doludur */
+  bedtime: TimeWindow;
+};
+
+export type NextAction =
+  | { type: 'logMorningWake' }
+  | ({ type: 'nextNap'; napIndex: number; minutesUntil: number } & TimeWindow)
+  | ({ type: 'bedtime'; minutesUntil: number } & TimeWindow)
+  | { type: 'settling'; napIndex: number | null; since: Date }
+  | { type: 'napInProgress'; napIndex: number; asleepAt: Date; wakeBy: Date; minutesUntilWakeBy: number }
+  | { type: 'nightSleep'; since: Date };
+
+export type ShortNapWait = { napIndex: number; napMinutes: number; until: Date };
+
+export type NowState = {
+  next: NextAction;
+  /** Son gündüz uykusu kısa sürdüyse: bebeği kaldırmadan önce beklenecek süre */
+  shortNapWait: ShortNapWait | null;
+  plan: PlannedDay;
+};
+
+export type ScheduleOptions = {
+  /** Kısa uykudan sonra bekleme zamanlayıcısı (dk). Ayarlardan değiştirilebilir. */
+  shortNapWaitMin: number;
+};
+
+/** Köprü uykusu süresi (dk) */
+export const CATNAP_MIN = 30;
+
+export const DEFAULT_SCHEDULE_OPTIONS: ScheduleOptions = { shortNapWaitMin: 10 };
+
+function windowFrom(from: Date, range: { min: number; max: number }): TimeWindow {
+  return {
+    target: roundToMinutes(addMinutes(from, midpoint(range))),
+    windowStart: addMinutes(from, range.min),
+    windowEnd: addMinutes(from, range.max),
+  };
+}
+
+function bedtimeWindow(band: PlanBand, lastWake: Date, dayDate: Date): TimeWindow {
+  const earliest = atLocalTime(dayDate, band.bedtime.earliest);
+  const latest = atLocalTime(dayDate, band.bedtime.latest);
+  const raw = windowFrom(lastWake, band.bedtimeWakeWindowMin);
+  return {
+    target: clampDate(raw.target, earliest, latest),
+    windowStart: clampDate(raw.windowStart, earliest, latest),
+    windowEnd: clampDate(raw.windowEnd, earliest, latest),
+  };
+}
+
+function wakeWindowFor(band: PlanBand, napIndex: number) {
+  const list = band.wakeWindowsMin;
+  return list[Math.min(napIndex - 1, list.length - 1)] ?? band.bedtimeWakeWindowMin;
+}
+
+/** Günün planı: tamamlanan uykular gerçek saatleriyle, kalanlar tahminle. */
+export function planDay(day: DayLog, band: PlanBand, now: Date): PlannedDay {
+  const isEstimate = !day.morningWakeAt;
+  const dayStart =
+    day.morningWakeAt ??
+    roundToMinutes(
+      addMinutes(
+        atLocalTime(now, band.morningWake.earliest),
+        minutesBetween(atLocalTime(now, band.morningWake.earliest), atLocalTime(now, band.morningWake.latest)) / 2,
+      ),
+    );
+
+  const naps: PlannedNap[] = [];
+  let cursor = dayStart;
+  let napIndex = 0;
+
+  for (const session of day.sessions) {
+    if (session.kind !== 'nap') continue;
+    napIndex += 1;
+    const window = windowFrom(cursor, wakeWindowFor(band, napIndex));
+    const start = session.asleepAt ?? session.putDownAt ?? window.target;
+    const expectedWake =
+      session.wokeAt ?? addMinutes(start, Math.min(band.typicalNapMin, band.maxNapMin));
+    naps.push({
+      kind: 'nap',
+      index: napIndex,
+      ...window,
+      status: session.wokeAt ? 'done' : 'inProgress',
+      isCatnap: false,
+      expectedWake,
+      session,
+    });
+    cursor = expectedWake;
+  }
+
+  const nightStarted = day.sessions.some((s) => s.kind === 'night');
+  if (!nightStarted) {
+    const latestBedtime = atLocalTime(dayStart, band.bedtime.latest);
+    const earliestBedtime = atLocalTime(dayStart, band.bedtime.earliest);
+    while (napIndex < band.napCount.max) {
+      let window = windowFrom(cursor, wakeWindowFor(band, napIndex + 1));
+      const fits = (start: Date, napMinutes: number) =>
+        addMinutes(start, napMinutes + band.bedtimeWakeWindowMin.min) <= latestBedtime;
+
+      let napMinutes: number;
+      let isCatnap = false;
+      if (fits(window.target, band.typicalNapMin)) {
+        napMinutes = band.typicalNapMin;
+      } else if (
+        // Uyku yapılmazsa akşama kadar uyanıklık önerilen en uzun süreyi aşıyor:
+        // uyanıklık penceresinin başında kısa bir köprü uykusu önerilir.
+        addMinutes(cursor, band.bedtimeWakeWindowMin.max) < earliestBedtime &&
+        fits(window.windowStart, CATNAP_MIN)
+      ) {
+        napMinutes = CATNAP_MIN;
+        isCatnap = true;
+        window = { ...window, target: roundToMinutes(window.windowStart) };
+      } else {
+        // Bu uyku akşam yatışını en geç saatin ötesine iter: planlanmaz, sıradaki adım yatış olur.
+        break;
+      }
+
+      const expectedWake = addMinutes(window.target, napMinutes);
+      napIndex += 1;
+      naps.push({ kind: 'nap', index: napIndex, ...window, status: 'upcoming', isCatnap, expectedWake });
+      cursor = expectedWake;
+      if (isCatnap) break;
+    }
+  }
+
+  const night = day.sessions.find((s) => s.kind === 'night');
+  const bedtime = night?.putDownAt
+    ? { target: night.putDownAt, windowStart: night.putDownAt, windowEnd: night.putDownAt }
+    : bedtimeWindow(band, cursor, dayStart);
+
+  return { dayStart, isEstimate, naps, bedtime };
+}
+
+function findShortNapWait(day: DayLog, band: PlanBand, now: Date, options: ScheduleOptions): ShortNapWait | null {
+  const last = lastSession(day);
+  if (!last || last.kind !== 'nap' || !last.wokeAt) return null;
+  const napMinutes = sessionSleepMinutes(last);
+  if (napMinutes === null || napMinutes >= band.shortNapThresholdMin) return null;
+  const until = addMinutes(last.wokeAt, options.shortNapWaitMin);
+  if (now >= until) return null;
+  return { napIndex: completedNaps(day).length, napMinutes, until };
+}
+
+export function computeNow(
+  day: DayLog,
+  band: PlanBand,
+  now: Date,
+  options: ScheduleOptions = DEFAULT_SCHEDULE_OPTIONS,
+): NowState {
+  const plan = planDay(day, band, now);
+  const phase = getPhase(day);
+  const last = lastSession(day);
+  const shortNapWait = phase === 'awake' ? findShortNapWait(day, band, now, options) : null;
+
+  let next: NextAction;
+  switch (phase) {
+    case 'notStarted':
+      next = { type: 'logMorningWake' };
+      break;
+    case 'night':
+      next = { type: 'nightSleep', since: last!.asleepAt ?? last!.putDownAt! };
+      break;
+    case 'settling':
+      next = { type: 'settling', napIndex: plan.naps.find((n) => n.status === 'inProgress')?.index ?? null, since: last!.putDownAt! };
+      break;
+    case 'napping': {
+      const wakeBy = addMinutes(last!.asleepAt!, band.maxNapMin);
+      next = {
+        type: 'napInProgress',
+        napIndex: plan.naps.find((n) => n.status === 'inProgress')?.index ?? completedNaps(day).length + 1,
+        asleepAt: last!.asleepAt!,
+        wakeBy,
+        minutesUntilWakeBy: minutesBetween(now, wakeBy),
+      };
+      break;
+    }
+    case 'awake': {
+      const upcoming = plan.naps.find((n) => n.status === 'upcoming');
+      next = upcoming
+        ? {
+            type: 'nextNap',
+            napIndex: upcoming.index,
+            target: upcoming.target,
+            windowStart: upcoming.windowStart,
+            windowEnd: upcoming.windowEnd,
+            minutesUntil: minutesBetween(now, upcoming.target),
+          }
+        : { type: 'bedtime', ...plan.bedtime, minutesUntil: minutesBetween(now, plan.bedtime.target) };
+      break;
+    }
+  }
+
+  return { next, shortNapWait, plan };
+}
+
+// ---------------------------------------------------------------------------
+// Bildirimler
+// ---------------------------------------------------------------------------
+
+export type NotificationKind = 'putDownSoon' | 'wakeUpDue' | 'bedtimeSoon' | 'shortNapRetry';
+
+export type PlannedNotification = {
+  /** Aynı bildirim için her hesaplamada aynı kalır; planlayıcı değişmeyeni yeniden kurmaz */
+  id: string;
+  kind: NotificationKind;
+  fireAt: Date;
+  /** Metin çekirdekte değil, arayüz katmanında üretilir; burada sadece parametreler var */
+  params: { napIndex?: number; target: Date };
+};
+
+export type NotificationPrefs = {
+  enabled: Record<NotificationKind, boolean>;
+  /** Yatırma zamanından kaç dk önce */
+  putDownLeadMin: number;
+  /** Akşam yatışından kaç dk önce */
+  bedtimeLeadMin: number;
+};
+
+export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
+  enabled: { putDownSoon: true, wakeUpDue: true, bedtimeSoon: true, shortNapRetry: true },
+  putDownLeadMin: 10,
+  bedtimeLeadMin: 15,
+};
+
+/** iOS en fazla 64 bekleyen bildirime izin verir; biz sadece önümüzdeki 24 saati kurarız. */
+export const NOTIFICATION_HORIZON_MIN = 24 * 60;
+
+export function buildNotifications(
+  state: NowState,
+  now: Date,
+  prefs: NotificationPrefs = DEFAULT_NOTIFICATION_PREFS,
+): PlannedNotification[] {
+  const { next, plan, shortNapWait } = state;
+  const dayKey = localDateKey(plan.dayStart);
+  const out: PlannedNotification[] = [];
+
+  const push = (kind: NotificationKind, key: string, fireAt: Date, params: PlannedNotification['params']) => {
+    if (!prefs.enabled[kind]) return;
+    if (fireAt <= now || minutesBetween(now, fireAt) > NOTIFICATION_HORIZON_MIN) return;
+    out.push({ id: `${kind}:${dayKey}:${key}`, kind, fireAt, params });
+  };
+
+  if (next.type === 'logMorningWake' || next.type === 'nightSleep') {
+    return out;
+  }
+
+  if (shortNapWait) {
+    push('shortNapRetry', `nap${shortNapWait.napIndex}`, shortNapWait.until, {
+      napIndex: shortNapWait.napIndex,
+      target: shortNapWait.until,
+    });
+  }
+
+  if (next.type === 'nextNap') {
+    push('putDownSoon', `nap${next.napIndex}`, addMinutes(next.target, -prefs.putDownLeadMin), {
+      napIndex: next.napIndex,
+      target: next.target,
+    });
+  }
+
+  if (next.type === 'napInProgress') {
+    push('wakeUpDue', `nap${next.napIndex}`, next.wakeBy, { napIndex: next.napIndex, target: next.wakeBy });
+  }
+
+  push('bedtimeSoon', 'bed', addMinutes(plan.bedtime.target, -prefs.bedtimeLeadMin), { target: plan.bedtime.target });
+
+  return out.sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime());
+}
+

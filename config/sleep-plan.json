@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "planVersion": "2026.11-ornek",
+  "isSampleData": true,
+  "sampleNotice": "ÖRNEK VERİ: Bu değerler genel kabul görmüş aralıklardan derlenmiştir ve uzman tarafından henüz gözden geçirilmemiştir.",
+  "reviewedBy": null,
+  "sources": [
+    {
+      "title": "AASM: Recommended Amount of Sleep for Pediatric Populations (2016)",
+      "url": "https://jcsm.aasm.org/doi/10.5664/jcsm.5866"
+    },
+    {
+      "title": "National Sleep Foundation: How Much Sleep Do You Really Need?",
+      "url": "https://www.thensf.org/how-many-hours-of-sleep-do-you-really-need/"
+    }
+  ],
+  "bands": [
+    {
+      "id": "m0-1",
+      "ageMonths": {
+        "from": 0,
+        "to": 2
+      },
+      "morningWake": {
+        "earliest": "06:00",
+        "latest": "08:30"
+      },
+      "napCount": {
+        "min": 4,
+        "max": 7
+      },
+      "wakeWindowsMin": [
+        {
+          "min": 35,
+          "max": 60
+        },
+        {
+          "min": 35,
+          "max": 60
+        },
+        {
+          "min": 35,
+          "max": 60
+        },
+        {
+          "min": 35,
+          "max": 60
+        },
+        {
+          "min": 35,
+          "max": 60
+        },
+        {
+          "min": 35,
+          "max": 60
+        },
+        {
+          "min": 35,
+          "max": 60
+        }
+      ],
+      "bedtimeWakeWindowMin": {
+        "min": 45,
+        "max": 75
+      },
+      "typicalNapMin": 60,
+      "maxNapMin": 120,
+      "shortNapThresholdMin": 30,
+      "bedtime": {
+        "earliest": "20:00",
+        "latest": "23:00"
+      },
+      "totalSleepHours": {
+        "min": 14,
+        "max": 17
+      },
+      "daytimeSleepHours": null
+    },
+    {
+      "id": "m2-3",
+      "ageMonths": {
+        "from": 2,
+        "to": 4
+      },
+      "morningWake": {
+        "earliest": "06:00",
+        "latest": "08:00"
+      },
+      "napCount": {
+        "min": 4,
+        "max": 5
+      },
+      "wakeWindowsMin": [
+        {
+          "min": 60,
+          "max": 90
+        },
+        {
+          "min": 60,
+          "max": 90
+        },
+        {
+          "min": 70,
+          "max": 100
+        },
+        {
+          "min": 70,
+          "max": 100
+        },
+        {
+          "min": 70,
+          "max": 100
+        }
+      ],
+      "bedtimeWakeWindowMin": {
+        "min": 75,
+        "max": 105
+      },
+      "typicalNapMin": 50,
+      "maxNapMin": 120,
+      "shortNapThresholdMin": 30,
+      "bedtime": {
+        "earliest": "19:00",
+        "latest": "21:00"
+      },
+      "totalSleepHours": {
+        "min": 14,
+        "max": 17
+      },
+      "daytimeSleepHours": {
+        "min": 4,
+        "max": 6
+      }
+    },
+    {
+      "id": "m4-5",
+      "ageMonths": {
+        "from": 4,
+        "to": 6
+      },
+      "morningWake": {
+        "earliest": "06:00",
+        "latest": "07:30"
+      },
+      "napCount": {
+        "min": 3,
+        "max": 4
+      },
+      "wakeWindowsMin": [
+        {
+          "min": 90,
+          "max": 120
+        },
+        {
+          "min": 105,
+          "max": 135
+        },
+        {
+          "min": 120,
+          "max": 150
+        },
+        {
+          "min": 120,
+          "max": 150
+        }
+      ],
+      "bedtimeWakeWindowMin": {
+        "min": 120,
+        "max": 150
+      },
+      "typicalNapMin": 60,
+      "maxNapMin": 120,
+      "shortNapThresholdMin": 40,
+      "bedtime": {
+        "earliest": "18:30",
+        "latest": "20:00"
+      },
+      "totalSleepHours": {
+        "min": 12,
+        "max": 16
+      },
+      "daytimeSleepHours": {
+        "min": 3,
+        "max": 4.5
+      }
+    },
+    {
+      "id": "m6-8",
+      "ageMonths": {
+        "from": 6,
+        "to": 9
+      },
+      "morningWake": {
+        "earliest": "06:00",
+        "latest": "07:30"
+      },
+      "napCount": {
+        "min": 2,
+        "max": 3
+      },
+      "wakeWindowsMin": [
+        {
+          "min": 120,
+          "max": 150
+        },
+        {
+          "min": 150,
+          "max": 180
+        },
+        {
+          "min": 150,
+          "max": 180
+        }
+      ],
+      "bedtimeWakeWindowMin": {
+        "min": 150,
+        "max": 180
+      },
+      "typicalNapMin": 60,
+      "maxNapMin": 120,
+      "shortNapThresholdMin": 40,
+      "bedtime": {
+        "earliest": "18:30",
+        "latest": "20:00"
+      },
+      "totalSleepHours": {
+        "min": 12,
+        "max": 16
+      },
+      "daytimeSleepHours": {
+        "min": 2.5,
+        "max": 3.5
+      }
+    },
+    {
+      "id": "m9-12",
+      "ageMonths": {
+        "from": 9,
+        "to": 13
+      },
+      "morningWake": {
+        "earliest": "06:00",
+        "latest": "07:30"
+      },
+      "napCount": {
+        "min": 2,
+        "max": 2
+      },
+      "wakeWindowsMin": [
+        {
+          "min": 150,
+          "max": 180
+        },
+        {
+          "min": 180,
+          "max": 210
+        }
+      ],
+      "bedtimeWakeWindowMin": {
+        "min": 180,
+        "max": 240
+      },
+      "typicalNapMin": 75,
+      "maxNapMin": 120,
+      "shortNapThresholdMin": 40,
+      "bedtime": {
+        "earliest": "18:30",
+        "latest": "20:00"
+      },
+      "totalSleepHours": {
+        "min": 12,
+        "max": 16
+      },
+      "daytimeSleepHours": {
+        "min": 2,
+        "max": 3
+      }
+    },
+    {
+      "id": "m13-14",
+      "ageMonths": {
+        "from": 13,
+        "to": 15
+      },
+      "morningWake": {
+        "earliest": "06:00",
+        "latest": "07:30"
+      },
+      "napCount": {
+        "min": 1,
+        "max": 2
+      },
+      "wakeWindowsMin": [
+        {
+          "min": 165,
+          "max": 195
+        },
+        {
+          "min": 195,
+          "max": 225
+        }
+      ],
+      "bedtimeWakeWindowMin": {
+        "min": 210,
+        "max": 240
+      },
+      "typicalNapMin": 70,
+      "maxNapMin": 120,
+      "shortNapThresholdMin": 40,
+      "bedtime": {
+        "earliest": "19:00",
+        "latest": "20:00"
+      },
+      "totalSleepHours": {
+        "min": 11,
+        "max": 14
+      },
+      "daytimeSleepHours": {
+        "min": 1.5,
+        "max": 3
+      }
+    },
+    {
+      "id": "m15-18",
+      "ageMonths": {
+        "from": 15,
+        "to": 19
+      },
+      "morningWake": {
+        "earliest": "06:00",
+        "latest": "07:30"
+      },
+      "napCount": {
+        "min": 1,
+        "max": 1
+      },
+      "wakeWindowsMin": [
+        {
+          "min": 300,
+          "max": 330
+        }
+      ],
+      "bedtimeWakeWindowMin": {
+        "min": 300,
+        "max": 360
+      },
+      "typicalNapMin": 90,
+      "maxNapMin": 150,
+      "shortNapThresholdMin": 45,
+      "bedtime": {
+        "earliest": "19:00",
+        "latest": "20:00"
+      },
+      "totalSleepHours": {
+        "min": 11,
+        "max": 14
+      },
+      "daytimeSleepHours": {
+        "min": 1.5,
+        "max": 2.5
+      }
+    },
+    {
+      "id": "m19-36",
+      "ageMonths": {
+        "from": 19,
+        "to": 37
+      },
+      "morningWake": {
+        "earliest": "06:00",
+        "latest": "08:00"
+      },
+      "napCount": {
+        "min": 0,
+        "max": 1
+      },
+      "wakeWindowsMin": [
+        {
+          "min": 300,
+          "max": 360
+        }
+      ],
+      "bedtimeWakeWindowMin": {
+        "min": 300,
+        "max": 360
+      },
+      "typicalNapMin": 90,
+      "maxNapMin": 150,
+      "shortNapThresholdMin": 45,
+      "bedtime": {
+        "earliest": "19:00",
+        "latest": "20:30"
+      },
+      "totalSleepHours": {
+        "min": 11,
+        "max": 14
+      },
+      "daytimeSleepHours": {
+        "min": 1,
+        "max": 2.5
+      }
+    }
+  ]
+}
