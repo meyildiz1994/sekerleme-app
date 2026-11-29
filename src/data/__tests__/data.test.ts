@@ -179,3 +179,21 @@ describe('tüm verilerimi sil', () => {
     expect(store.data.size).toBe(0);
   });
 });
+
+describe('gece uyanmaları kaydı', () => {
+  it('uyanmalar kaydedilip aynen geri okunur', () => {
+    const baby = saveBaby(db, { name: 'Ada', birthDate: '2026-05-10', dueDate: null });
+    let day = applyEvent(sampleDay(), { type: 'fellAsleep', at: at('19:30') });
+    day = applyEvent(day, { type: 'nightWoke', at: at('23:00') });
+    day = applyEvent(day, { type: 'backAsleep', at: at('23:25') });
+    day = applyEvent(day, { type: 'nightWoke', at: at('04:00', 1) });
+    saveDay(db, baby.id, '2026-11-30', day);
+    const night = getDay(db, baby.id, '2026-11-30')?.log.sessions.at(-1);
+    expect(night?.wakings).toEqual([
+      { at: at('23:00'), backAsleepAt: at('23:25') },
+      { at: at('04:00', 1), backAsleepAt: null },
+    ]);
+    const nap = getDay(db, baby.id, '2026-11-30')?.log.sessions[0];
+    expect(nap?.wakings).toBeUndefined();
+  });
+});

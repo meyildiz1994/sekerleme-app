@@ -9,6 +9,8 @@ import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'driz
 
 const timestamp = (name: string) => integer(name, { mode: 'timestamp_ms' });
 
+export type StoredWaking = { at: number; backAsleepAt: number | null };
+
 export const babies = sqliteTable('babies', {
   id: text('id').primaryKey(),
   /** Takma ad da olabilir; zorunlu değil */
@@ -51,6 +53,8 @@ export const sleepSessions = sqliteTable(
     putDownAt: timestamp('put_down_at'),
     asleepAt: timestamp('asleep_at'),
     wokeAt: timestamp('woke_at'),
+    /** Gece uyanmaları (sadece gece uykusunda), epoch ms: [{ at, backAsleepAt }] */
+    wakings: text('wakings', { mode: 'json' }).$type<StoredWaking[]>(),
   },
   (t) => [primaryKey({ columns: [t.dayId, t.id] }), index('sleep_sessions_day').on(t.dayId, t.position)],
 );

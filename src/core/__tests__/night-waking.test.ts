@@ -1,0 +1,87 @@
+import { getActions } from '../day/actions';
+import {
+  applyEvent,
+  DayTransitionError,
+  emptyDay,
+  openNightWaking,
+  sessionSleepMinutes,
+  type DayEvent,
+  type DayLog,
+} from '../day/day';
+import { removeWaking, updateWakingTime } from '../day/edit';
+import { bundledSleepPlan } from '../plan/default-plan';
+import { selectBand } from '../plan/plan';
+import { summarizeDay } from '../stats/stats';
+import { at } from '../test-utils';
+
+const run = (events: DayEvent[], day: DayLog = emptyDay()) => events.reduce(applyEvent, day);
+const bedtimeNext = { type: 'bedtime', minutesUntil: 0, target: at('19:00'), windowStart: at('18:45'), windowEnd: at('19:15') } as const;
+
+const asleepNight = run([
+  { type: 'morningWoke', at: at('07:00') },
+  { type: 'putDown', at: at('19:20'), kind: 'night', id: 'night-1' },
+  { type: 'fellAsleep', at: at('19:30') },
+]);
+
+describe('gece uyanmaları', () => {
+  it('gece uyandı → tekrar uyudu akışı uyanmayı kaydeder', () => {
+    const woke = applyEvent(asleepNight, { type: 'nightWoke', at: at('02:10', 1) });
+    expect(openNightWaking(woke)).toEqual({ at: at('02:10', 1), backAsleepAt: null });
+    expect(getActions(woke, bedtimeNext)).toEqual({ primary: 'backAsleep', secondary: ['morningWoke'] });
+
+    const back = applyEvent(woke, { type: 'backAsleep', at: at('02:35', 1) });
+    expect(openNightWaking(back)).toBeUndefined();
+    expect(back.sessions[0].wakings).toEqual([{ at: at('02:10', 1), backAsleepAt: at('02:35', 1) }]);
+    expect(getActions(back, bedtimeNext).primary).toBe('nightWoke');
+  });
+
+  it('henüz uyumadan ya da uyanma açıkken yeniden uyanma kaydedilemez', () => {
+    const down = run([
+      { type: 'morningWoke', at: at('07:00') },
+      { type: 'putDown', at: at('19:20'), kind: 'night', id: 'night-1' },
+    ]);
+    expect(() => applyEvent(down, { type: 'nightWoke', at: at('20:00') })).toThrow(DayTransitionError);
+    const woke = applyEvent(asleepNight, { type: 'nightWoke', at: at('23:00') });
+    expect(() => applyEvent(woke, { type: 'nightWoke', at: at('23:10') })).toThrow(DayTransitionError);
+    expect(() => applyEvent(asleepNight, { type: 'backAsleep', at: at('23:10') })).toThrow(DayTransitionError);
+    expect(() => applyEvent(woke, { type: 'backAsleep', at: at('22:50') })).toThrow(DayTransitionError);
+  });
+
+  it('uyanık geçen süre gece uykusundan düşülür', () => {
+    const day = run(
+      [
+        { type: 'nightWoke', at: at('23:00') },
+        { type: 'backAsleep', at: at('23:30') },
+        { type: 'nightWoke', at: at('03:00', 1) },
+        { type: 'backAsleep', at: at('03:15', 1) },
+      ],
+      asleepNight,
+    );
+    const band = selectBand(bundledSleepPlan, 6);
+    const summary = summarizeDay('2026-11-30', day, at('06:30', 1), band, null);
+    // 19:30 → 06:30 = 660 dk, 45 dk uyanık
+    expect(summary.nightSleepMin).toBe(615);
+    expect(sessionSleepMinutes({ ...day.sessions[0], wokeAt: at('06:30', 1) })).toBe(615);
+  });
+
+  it('sabaha kadar açık kalan uyanma sabaha kadar uyanık sayılır', () => {
+    const day = applyEvent(asleepNight, { type: 'nightWoke', at: at('05:30', 1) });
+    const summary = summarizeDay('2026-11-30', day, at('06:30', 1), selectBand(bundledSleepPlan, 6), null);
+    expect(summary.nightSleepMin).toBe(600);
+  });
+
+  it('uyanma saatleri düzeltilebilir ve silinebilir; sıra korunur', () => {
+    const day = run(
+      [
+        { type: 'nightWoke', at: at('23:00') },
+        { type: 'backAsleep', at: at('23:30') },
+      ],
+      asleepNight,
+    );
+    const moved = updateWakingTime(day, 'night-1', 0, 'backAsleepAt', at('23:20'));
+    expect(moved.sessions[0].wakings?.[0].backAsleepAt).toEqual(at('23:20'));
+    expect(() => updateWakingTime(day, 'night-1', 0, 'at', at('19:00'))).toThrow(DayTransitionError);
+    expect(() => updateWakingTime(day, 'night-1', 0, 'backAsleepAt', at('22:50'))).toThrow(DayTransitionError);
+    expect(removeWaking(day, 'night-1', 0).sessions[0].wakings).toBeUndefined();
+  });
+});

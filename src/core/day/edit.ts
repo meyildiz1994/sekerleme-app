@@ -2,7 +2,7 @@
  * Geçmiş kayıtları düzeltme (Günlük ekranı). Her düzeltmeden sonra günün sırası yeniden doğrulanır:
  * sabah uyanışı ≤ yatırdım ≤ uyudu ≤ uyandı ≤ sonraki yatırdım ...
  */
-import { DayTransitionError, type DayLog, type SleepSession } from './day';
+import { DayTransitionError, type DayLog, type NightWaking, type SleepSession } from './day';
 
 export type SessionTimeField = 'putDownAt' | 'asleepAt' | 'wokeAt';
 
@@ -10,7 +10,13 @@ function orderedTimes(day: DayLog): Date[] {
   const times: Date[] = [];
   if (day.morningWakeAt) times.push(day.morningWakeAt);
   for (const s of day.sessions) {
-    for (const t of [s.putDownAt, s.asleepAt, s.wokeAt]) if (t) times.push(t);
+    if (s.putDownAt) times.push(s.putDownAt);
+    if (s.asleepAt) times.push(s.asleepAt);
+    for (const w of s.wakings ?? []) {
+      times.push(w.at);
+      if (w.backAsleepAt) times.push(w.backAsleepAt);
+    }
+    if (s.wokeAt) times.push(s.wokeAt);
   }
   return times;
 }
@@ -31,6 +37,16 @@ export function assertValidDay(day: DayLog): void {
     if (!isLast && s.kind === 'nap' && !s.wokeAt) {
       throw new DayTransitionError('invalidTransition', 'Sonraki uykudan önce bu uykunun bittiği saat gerekli.');
     }
+  });
+  day.sessions.forEach((s) => {
+    if (s.wakings?.length && (s.kind !== 'night' || !s.asleepAt)) {
+      throw new DayTransitionError('invalidTransition', 'Gece uyanması yalnızca gece uykusunda olur.');
+    }
+    s.wakings?.forEach((w, i) => {
+      if (!w.backAsleepAt && i < s.wakings!.length - 1) {
+        throw new DayTransitionError('invalidTransition', 'Bu uyanmanın tekrar uyuduğu saat gerekli.');
+      }
+    });
   });
   if (!day.morningWakeAt && day.sessions.length > 0) {
     throw new DayTransitionError('invalidTransition', 'Sabah uyanışı silinemez, önce uykuları silin.');
@@ -58,4 +74,29 @@ export function removeSession(day: DayLog, sessionId: string): DayLog {
   const next = { ...day, sessions: day.sessions.filter((s) => s.id !== sessionId) };
   assertValidDay(next);
   return next;
+}
+
+export type WakingTimeField = 'at' | 'backAsleepAt';
+
+function withWakings(day: DayLog, sessionId: string, change: (w: NightWaking[]) => NightWaking[]): DayLog {
+  const index = day.sessions.findIndex((s) => s.id === sessionId);
+  if (index < 0) throw new DayTransitionError('invalidTransition', 'Kayıt bulunamadı.');
+  const current = day.sessions[index];
+  const wakings = change(current.wakings ?? []);
+  const updated: SleepSession = { ...current, wakings: wakings.length ? wakings : undefined };
+  const next = { ...day, sessions: day.sessions.map((s, i) => (i === index ? updated : s)) };
+  assertValidDay(next);
+  return next;
+}
+
+export function updateWakingTime(day: DayLog, sessionId: string, wakingIndex: number, field: WakingTimeField, at: Date): DayLog {
+  return withWakings(day, sessionId, (wakings) => {
+    const w = wakings[wakingIndex];
+    if (!w || !w[field]) throw new DayTransitionError('invalidTransition', 'Bu saat henüz girilmemiş.');
+    return wakings.map((x, i) => (i === wakingIndex ? { ...x, [field]: at } : x));
+  });
+}
+
+export function removeWaking(day: DayLog, sessionId: string, wakingIndex: number): DayLog {
+  return withWakings(day, sessionId, (wakings) => wakings.filter((_, i) => i !== wakingIndex));
 }

@@ -29,6 +29,8 @@ export const tr = {
       cancelPutDown: 'Uyumadı, kalktı',
       resumeNap: 'Tekrar uyudu',
       endShortNapWait: 'Uyumadı, kaldırdım',
+      nightWoke: 'Gece uyandı',
+      backAsleep: 'Tekrar uyudu',
     },
     status: {
       morningTitle: 'Günaydın!',
@@ -47,6 +49,10 @@ export const tr = {
       napping: (n: number) => `${n}. uyku`,
       wakeBy: (time: string) => `En geç uyandırma: ${time}`,
       night: 'İyi geceler',
+      nightWaking: 'Gece uyanık',
+      nightWakingBody: (count: number) =>
+        count > 1 ? `Bu gece ${count}. uyanma. Tekrar uyuyunca kaydet.` : 'Tekrar uyuyunca kaydet; sabahsa "Sabah uyandı"ya bas.',
+      nightWakings: (count: number) => (count === 1 ? '1 uyanma' : `${count} uyanma`),
       nightBody: (time: string) => `Uyku başlangıcı ${time}. Sabah uyanınca kaydet.`,
       unitMinutes: 'dakika',
       unitHours: 'saat',
@@ -108,7 +114,10 @@ export const tr = {
     editHint: 'Düzeltmek için bir kayda dokun.',
     // Düzenleme
     editTitle: 'Kaydı düzelt',
-    fields: { morning: 'Sabah uyandı', putDownAt: 'Yatırdım', asleepAt: 'Uyudu', wokeAt: 'Uyandı' },
+    fields: { morning: 'Sabah uyandı', putDownAt: 'Yatırdım', asleepAt: 'Uyudu', wokeAt: 'Uyandı', at: 'Uyandı', backAsleepAt: 'Tekrar uyudu' },
+    wakingRow: (n: number) => `${n}. gece uyanması`,
+    wakingOpen: 'uyanık',
+    awakeFor: (min: number) => `${min} dk uyanık`,
     deleteEntry: 'Bu kaydı sil',
     confirmDelete: 'Silmek için tekrar dokun',
     close: 'Kapat',
@@ -218,6 +227,7 @@ export const tr = {
         morningWake: 'Sabah uyanışı',
         nap: 'Gündüz uykusu',
         night: 'Gece uykusu',
+        nightWaking: 'Gece uyanması (süre = uyanık kaldığı dk)',
       },
     },
     deleteScreen: {

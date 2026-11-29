@@ -10,6 +10,13 @@
 
 export type SessionKind = 'nap' | 'night';
 
+/** Gece uykusu sırasında uyanma: "Gece uyandı" → "Tekrar uyudu" */
+export type NightWaking = {
+  at: Date;
+  /** Henüz tekrar uyumadıysa null */
+  backAsleepAt: Date | null;
+};
+
 export type SleepSession = {
   id: string;
   kind: SessionKind;
@@ -19,6 +26,8 @@ export type SleepSession = {
   asleepAt: Date | null;
   /** "Uyandı" */
   wokeAt: Date | null;
+  /** Sadece gece uykusunda; zaman sırasına göre. Eski kayıtlarda olmayabilir. */
+  wakings?: NightWaking[];
 };
 
 export type DayLog = {
@@ -50,7 +59,11 @@ export type DayEvent =
    * Kısa uykudan uyandı ama beklerken tekrar daldı: aynı uyku devam eder.
    * Aradaki birkaç dakikalık uyanıklık ayrıca tutulmaz, uyku süresine dahil sayılır.
    */
-  | { type: 'resumeNap'; at: Date };
+  | { type: 'resumeNap'; at: Date }
+  /** Gece uykusunda uyandı (sabah değil) */
+  | { type: 'nightWoke'; at: Date }
+  /** Gece uyanmasından sonra tekrar uyudu */
+  | { type: 'backAsleep'; at: Date };
 
 export class DayTransitionError extends Error {
   constructor(
@@ -76,6 +89,25 @@ export function getPhase(day: DayLog): DayPhase {
   return last.asleepAt ? 'napping' : 'settling';
 }
 
+/** Gece uykusunda şu an süren uyanma (henüz tekrar uyumadı) */
+export function openNightWaking(day: DayLog): NightWaking | undefined {
+  const last = lastSession(day);
+  if (!last || last.kind !== 'night' || last.wokeAt) return undefined;
+  const w = last.wakings?.[last.wakings.length - 1];
+  return w && !w.backAsleepAt ? w : undefined;
+}
+
+/** Uyanık geçen dakikalar: [from, until] aralığına düşen gece uyanmalarının toplamı */
+export function wakingMinutes(session: SleepSession, until: Date): number {
+  let total = 0;
+  for (const w of session.wakings ?? []) {
+    if (w.at >= until) continue;
+    const end = w.backAsleepAt && w.backAsleepAt < until ? w.backAsleepAt : until;
+    total += Math.max(0, Math.round((end.getTime() - w.at.getTime()) / 60_000));
+  }
+  return total;
+}
+
 /** Tamamlanmış gündüz uykuları */
 export function completedNaps(day: DayLog): SleepSession[] {
   return day.sessions.filter((s) => s.kind === 'nap' && s.asleepAt && s.wokeAt);
@@ -88,10 +120,11 @@ export function lastWakeAt(day: DayLog): Date | null {
   return last ? null : day.morningWakeAt;
 }
 
-/** Uyku süresi (dk). Bitmemişse null. */
+/** Uyku süresi (dk), gece uyanmaları düşülmüş. Bitmemişse null. */
 export function sessionSleepMinutes(session: SleepSession): number | null {
   if (!session.asleepAt || !session.wokeAt) return null;
-  return Math.round((session.wokeAt.getTime() - session.asleepAt.getTime()) / 60_000);
+  const total = Math.round((session.wokeAt.getTime() - session.asleepAt.getTime()) / 60_000);
+  return Math.max(0, total - wakingMinutes(session, session.wokeAt));
 }
 
 /** Uykuya dalma süresi (dk): yatırdım → uyudu */
@@ -102,7 +135,8 @@ export function settlingMinutes(session: SleepSession): number | null {
 
 function latestTime(day: DayLog): Date | null {
   const last = lastSession(day);
-  return last?.wokeAt ?? last?.asleepAt ?? last?.putDownAt ?? day.morningWakeAt;
+  const w = last?.wakings?.[last.wakings.length - 1];
+  return last?.wokeAt ?? w?.backAsleepAt ?? w?.at ?? last?.asleepAt ?? last?.putDownAt ?? day.morningWakeAt;
 }
 
 function assertAfter(day: DayLog, at: Date) {
@@ -165,5 +199,21 @@ export function applyEvent(day: DayLog, event: DayEvent): DayLog {
       if (phase !== 'awake' || !last || last.kind !== 'nap' || !last.wokeAt) throw invalid();
       assertAfter(day, event.at);
       return replaceLast(day, { ...last, wokeAt: null });
+
+    case 'nightWoke':
+      if (phase !== 'night' || !last?.asleepAt || openNightWaking(day)) throw invalid();
+      assertAfter(day, event.at);
+      return replaceLast(day, { ...last, wakings: [...(last.wakings ?? []), { at: event.at, backAsleepAt: null }] });
+
+    case 'backAsleep': {
+      const open = openNightWaking(day);
+      if (!open || !last) throw invalid();
+      assertAfter(day, event.at);
+      const wakings = last.wakings ?? [];
+      return replaceLast(day, {
+        ...last,
+        wakings: [...wakings.slice(0, -1), { ...open, backAsleepAt: event.at }],
+      });
+    }
   }
 }
