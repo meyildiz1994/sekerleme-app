@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { DatabaseProvider, settings } from '@/data/DatabaseProvider';
 import { ProfileProvider, useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
-import { AppThemeProvider, EmptyState, useAppTheme } from '@/ui';
+import { AppThemeProvider, EmptyState, useAppFonts, useAppTheme } from '@/ui';
 
 function RootNavigator() {
   const { name, colors } = useAppTheme();
@@ -36,11 +36,8 @@ function RootNavigator() {
         {/* Onay ve profil tamamlanmadan uygulamanın geri kalanı açılmaz */}
         <Stack.Protected guard={isReady}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen
-            name="ayarlar"
-            options={{ presentation: 'modal', headerShown: true, title: tr.settings.title }}
-          />
-          <Stack.Screen name="profil" options={{ headerShown: true, title: tr.profile.title }} />
+          <Stack.Screen name="ayarlar" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="profil" />
         </Stack.Protected>
         <Stack.Protected guard={!isReady}>
           <Stack.Screen name="baslangic" />
@@ -60,6 +57,8 @@ function DatabaseError() {
 }
 
 export default function RootLayout() {
+  const fontsReady = useAppFonts();
+  if (!fontsReady) return null;
   return (
     <AppThemeProvider
       initialPreference={settings.getThemePreference()}

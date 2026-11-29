@@ -3,10 +3,10 @@ import { useColorScheme } from 'react-native';
 
 import { colors, type ColorTokens, type ThemeName } from './tokens';
 
-/** Kullanıcının seçimi. Varsayılan koyu: uygulama çoğunlukla gece kullanılıyor. */
+/** Kullanıcının seçimi. Varsayılan açık; gece için koyu tema Ayarlar'dan seçilebilir. */
 export type ThemePreference = 'dark' | 'light' | 'system';
 
-export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'dark';
+export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'light';
 
 type ThemeContextValue = {
   name: ThemeName;
@@ -22,7 +22,7 @@ export function resolveThemeName(
   systemScheme: string | null | undefined,
 ): ThemeName {
   if (preference === 'system') {
-    return systemScheme === 'light' ? 'light' : 'dark';
+    return systemScheme === 'dark' ? 'dark' : 'light';
   }
   return preference;
 }

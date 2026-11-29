@@ -1,19 +1,22 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, Switch, TextInput, View } from 'react-native';
 
-import { splitAge, validateBabyProfile, type BabyProfileInput } from '@/core';
-import type { Baby } from '@/data';
+import { MAX_NAME_LENGTH, splitAge, validateBabyProfile, type BabyProfileInput } from '@/core';
 import { tr } from '@/i18n/tr';
-import { AppText, Button, Card, DateField, radius, spacing, touch, typography, useAppTheme } from '@/ui';
+import { AppText, Button, DateField, OptionPill, radius, spacing, touch, typography, useAppTheme } from '@/ui';
 
 type Props = {
-  initial: Baby | null;
+  initial: { name: string; birthDate: string | null; dueDate: string | null } | null;
   submitLabel: string;
   onSubmit: (value: { name: string; birthDate: string; dueDate: string | null }) => void;
+  /** Kurulumda ad önceki adımda soruluyor */
+  showName?: boolean;
+  /** iOS'ta doğum tarihi çarkı hep açık (kurulum) */
+  wheel?: boolean;
 };
 
-/** Profil formu: açılış akışında ve Ayarlar'dan düzenlemede aynı form kullanılır. */
-export function ProfileForm({ initial, submitLabel, onSubmit }: Props) {
+/** Doğum bilgileri formu: kurulumda ve Ayarlar'dan düzenlemede aynı kurallar kullanılır. */
+export function ProfileForm({ initial, submitLabel, onSubmit, showName = true, wheel = false }: Props) {
   const { colors } = useAppTheme();
   const [input, setInput] = useState<BabyProfileInput>({
     name: initial?.name ?? '',
@@ -24,77 +27,78 @@ export function ProfileForm({ initial, submitLabel, onSubmit }: Props) {
   const [showErrors, setShowErrors] = useState(false);
   const today = useMemo(() => new Date(), []);
   const result = validateBabyProfile(input, today);
-  const errors = !result.ok && showErrors ? result.errors : {};
-  // Doğum tarihi seçilmeden "seç" uyarısı gösterilmez; diğer hatalar tarih seçilince hemen görünür
-  const liveErrors = !result.ok ? result.errors : {};
-  const birthError = errors.birthDate ?? (liveErrors.birthDate !== 'birthDateRequired' ? liveErrors.birthDate : undefined);
-  const dueError = errors.dueDate ?? (liveErrors.dueDate !== 'dueDateRequired' ? liveErrors.dueDate : undefined);
-  const nameError = liveErrors.name;
+  const all = !result.ok ? result.errors : {};
+  // "Seç" uyarıları yalnızca kaydet'e basınca; diğer hatalar hemen görünür
+  const visible = (code: string | undefined) =>
+    code && (showErrors || (code !== 'birthDateRequired' && code !== 'dueDateRequired')) ? code : undefined;
+  const birthError = visible(all.birthDate) as keyof typeof tr.profile.errors | undefined;
+  const dueError = visible(all.dueDate) as keyof typeof tr.profile.errors | undefined;
+  const nameError = all.name;
 
   const set = (patch: Partial<BabyProfileInput>) => setInput((prev) => ({ ...prev, ...patch }));
-
-  const dateFieldProps = {
+  const dateProps = {
     placeholder: tr.profile.pickDate,
     inputHint: tr.profile.dateInputHint,
     invalidInputMessage: tr.profile.errors.invalidDate,
     monthNames: tr.months,
-    maximumDate: today,
   };
+  const age = result.ok ? splitAge(result.age.chronologicalDays) : null;
 
   return (
     <View style={styles.root}>
-      <View style={styles.group}>
-        <AppText variant="caption" tone="secondary">
-          {tr.profile.name}
-        </AppText>
-        <TextInput
-          accessibilityLabel={tr.profile.name}
-          value={input.name}
-          onChangeText={(name) => set({ name })}
-          placeholder={tr.profile.namePlaceholder}
-          placeholderTextColor={colors.textSecondary}
-          autoCapitalize="words"
-          autoCorrect={false}
-          maxLength={60}
-          style={[
-            styles.input,
-            typography.body,
-            {
-              color: colors.text,
-              backgroundColor: colors.surfaceRaised,
-              borderColor: nameError ? colors.caution : colors.border,
-            },
-          ]}
-        />
-        {nameError ? (
-          <AppText variant="caption" tone="caution">
-            {tr.profile.errors[nameError]}
+      {showName ? (
+        <View style={styles.group}>
+          <AppText variant="caption" tone="secondary" style={styles.label}>
+            {tr.profile.name}
           </AppText>
-        ) : null}
-      </View>
+          <TextInput
+            accessibilityLabel={tr.profile.name}
+            value={input.name}
+            onChangeText={(name) => set({ name })}
+            placeholder={tr.profile.namePlaceholder}
+            placeholderTextColor={colors.textSecondary}
+            autoCapitalize="words"
+            autoCorrect={false}
+            maxLength={MAX_NAME_LENGTH + 10}
+            style={[
+              styles.input,
+              typography.label,
+              { color: colors.text, backgroundColor: colors.surface, borderColor: nameError ? colors.caution : colors.border },
+            ]}
+          />
+          {nameError ? (
+            <AppText variant="caption" tone="caution" style={styles.center}>
+              {tr.profile.errors[nameError]}
+            </AppText>
+          ) : null}
+        </View>
+      ) : null}
 
       <DateField
-        label={tr.profile.birthDate}
+        label={showName ? tr.profile.birthDate : ''}
         value={input.birthDate}
         onChange={(birthDate) => set({ birthDate })}
         error={birthError ? tr.profile.errors[birthError] : undefined}
-        {...dateFieldProps}
+        maximumDate={today}
+        wheel={wheel}
+        {...dateProps}
       />
 
-      <View style={styles.switchRow}>
-        <View style={styles.switchText}>
-          <AppText>{tr.profile.preterm}</AppText>
-          <AppText variant="caption" tone="secondary">
-            {tr.profile.pretermHint}
-          </AppText>
-        </View>
-        <Switch
-          accessibilityLabel={tr.profile.preterm}
-          value={input.isPreterm}
-          onValueChange={(isPreterm) => set({ isPreterm })}
-          trackColor={{ true: colors.primary, false: colors.border }}
-        />
-      </View>
+      <OptionPill
+        label={tr.profile.preterm}
+        description={tr.profile.pretermHint}
+        selected={input.isPreterm}
+        onPress={() => set({ isPreterm: !input.isPreterm })}
+        role="switch"
+        right={
+          <Switch
+            accessibilityLabel={tr.profile.preterm}
+            value={input.isPreterm}
+            onValueChange={(isPreterm) => set({ isPreterm })}
+            trackColor={{ true: colors.primary, false: colors.border }}
+          />
+        }
+      />
 
       {input.isPreterm ? (
         <DateField
@@ -102,24 +106,19 @@ export function ProfileForm({ initial, submitLabel, onSubmit }: Props) {
           value={input.dueDate}
           onChange={(dueDate) => set({ dueDate })}
           error={dueError ? tr.profile.errors[dueError] : undefined}
-          {...dateFieldProps}
-          maximumDate={undefined}
+          {...dateProps}
         />
       ) : null}
 
-      {result.ok ? (
-        <Card accessibilityLiveRegion="polite">
-          <AppText variant="heading">
-            {(() => {
-              const { months, days } = splitAge(result.age.chronologicalDays);
-              return tr.profile.ageMonthsDays(months, days);
-            })()}
+      {result.ok && age ? (
+        <View style={styles.preview} accessibilityLiveRegion="polite">
+          <AppText variant="title" style={styles.center}>
+            {tr.profile.ageMonthsDays(age.months, age.days)}
           </AppText>
-          <AppText tone="secondary">{tr.profile.planAge(result.age.planAgeMonths, result.age.isCorrected)}</AppText>
-          <AppText variant="caption" tone="secondary">
-            {tr.medicalDisclaimer}
+          <AppText tone="secondary" style={styles.center}>
+            {tr.profile.planAge(result.age.planAgeMonths, result.age.isCorrected)}
           </AppText>
-        </Card>
+        </View>
       ) : null}
 
       <Button
@@ -129,19 +128,24 @@ export function ProfileForm({ initial, submitLabel, onSubmit }: Props) {
           else setShowErrors(true);
         }}
       />
+      <AppText variant="caption" tone="secondary" style={styles.center}>
+        {tr.medicalDisclaimer}
+      </AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { gap: spacing.lg },
+  root: { gap: spacing.md },
   group: { gap: spacing.xs },
+  label: { paddingHorizontal: spacing.md },
   input: {
     minHeight: touch.button,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    paddingHorizontal: spacing.lg,
+    textAlign: 'center',
   },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  switchText: { flex: 1, gap: spacing.xs },
+  preview: { gap: spacing.xs, paddingVertical: spacing.sm },
+  center: { textAlign: 'center' },
 });

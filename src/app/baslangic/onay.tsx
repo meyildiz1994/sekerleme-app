@@ -1,32 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { healthDataConsent, privacyNotice } from '@/content/legal';
+import { healthDataConsent } from '@/content/legal';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
-import { AppText, Button, Card, radius, Screen, spacing, touch, useAppTheme } from '@/ui';
-
-function CheckRow({ label, checked, onToggle }: { label: string; checked: boolean; onToggle: () => void }) {
-  const { colors } = useAppTheme();
-  return (
-    <Pressable
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
-      onPress={onToggle}
-      style={styles.checkRow}>
-      <View
-        style={[
-          styles.box,
-          { borderColor: checked ? colors.primary : colors.textSecondary },
-          checked && { backgroundColor: colors.primary },
-        ]}>
-        {checked ? <AppText style={{ color: colors.onPrimary }}>✓</AppText> : null}
-      </View>
-      <AppText style={styles.checkLabel}>{label}</AppText>
-    </Pressable>
-  );
-}
+import { AppText, Button, Card, CheckMark, Mascot, OptionPill, Screen, spacing, SpeechBubble, StepHeader } from '@/ui';
 
 /**
  * KVKK: aydınlatma (bilgilendirme) ile açık rıza ayrı ayrı alınır, önceden işaretli kutu yoktur.
@@ -35,58 +14,47 @@ export default function ConsentScreen() {
   const { acceptConsents } = useProfile();
   const [noticeRead, setNoticeRead] = useState(false);
   const [consent, setConsent] = useState(false);
-  const [expanded, setExpanded] = useState(false);
 
   return (
     <Screen
-      title={tr.onboarding.consentTitle}
+      topBar={<StepHeader step={1} total={3} onBack={() => router.back()} backLabel={tr.onboarding.back} />}
       footer={
         <Button
           label={tr.onboarding.continue}
           disabled={!noticeRead || !consent}
           onPress={() => {
             acceptConsents();
-            router.replace('/baslangic/profil');
+            router.replace('/baslangic/isim');
           }}
         />
       }>
-      <AppText tone="secondary">{tr.onboarding.consentIntro}</AppText>
+      <View style={styles.hero}>
+        <SpeechBubble text={tr.onboarding.consentBubble} />
+        <Mascot size={110} />
+      </View>
       <Card>
-        <AppText variant="heading">{privacyNotice.title}</AppText>
-        {(expanded ? privacyNotice.sections : privacyNotice.sections.slice(1, 4)).map((section) => (
-          <View key={section.heading} style={styles.section}>
-            <AppText variant="caption" tone="secondary">
-              {section.heading}
-            </AppText>
-            <AppText>{section.body}</AppText>
-          </View>
-        ))}
-        <Button
-          variant="text"
-          label={expanded ? tr.onboarding.hideNotice : tr.onboarding.showNotice}
-          onPress={() => setExpanded((v) => !v)}
-        />
+        <AppText>{tr.onboarding.consentSummary}</AppText>
+        <Button variant="text" label={tr.onboarding.fullNotice} onPress={() => router.push('/baslangic/aydinlatma')} />
       </Card>
-      <CheckRow label={tr.onboarding.readNotice} checked={noticeRead} onToggle={() => setNoticeRead((v) => !v)} />
-      <Card>
-        <AppText variant="heading">{healthDataConsent.title}</AppText>
-        <AppText>{healthDataConsent.body}</AppText>
-      </Card>
-      <CheckRow label={tr.onboarding.giveConsent} checked={consent} onToggle={() => setConsent((v) => !v)} />
+      <OptionPill
+        role="checkbox"
+        label={tr.onboarding.readNotice}
+        selected={noticeRead}
+        onPress={() => setNoticeRead((v) => !v)}
+        right={<CheckMark checked={noticeRead} />}
+      />
+      <OptionPill
+        role="checkbox"
+        label={tr.onboarding.giveConsent}
+        description={healthDataConsent.body}
+        selected={consent}
+        onPress={() => setConsent((v) => !v)}
+        right={<CheckMark checked={consent} />}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing.xs },
-  checkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: touch.button },
-  box: {
-    width: 28,
-    height: 28,
-    borderRadius: radius.md / 2,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkLabel: { flex: 1 },
+  hero: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
 });

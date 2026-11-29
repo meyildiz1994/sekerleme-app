@@ -1,18 +1,21 @@
 /**
- * Şekerleme tasarım tokenları.
+ * Şekerleme tasarım tokenları. Renkler logodan gelir (maskot Lokum):
+ * krem zemin ve yazı, gece moru, lokum pembesi, fıstık yeşili ve fıstık turuncusu.
  *
- * Kurallar (plan: "Tasarım sistemi kuralları"):
- * - Tek ana renk (sakin lavanta-lacivert), tek birincil buton stili.
- * - Koyu tema varsayılan; gece göz yormaması için saf beyaz metin yok.
+ * Kurallar:
+ * - Tek ana renk (gece moru; koyu temada lokum pembesi), tek birincil buton stili.
+ * - Açık tema varsayılan. Koyu tema gece kullanımı için; orada saf beyaz metin yok, krem kullanılır.
  * - Ekranlarda sabit renk kodu yazılmaz, her renk buradan gelir.
  */
 
 export type ColorTokens = {
-  /** Ekran zemini */
+  /** Ekran zemini (degradenin alt rengi) */
   background: string;
-  /** Kart ve alt sayfa zemini */
+  /** Ekran degradesinin üst rengi */
+  backgroundTop: string;
+  /** Kart, seçenek ve alan zemini */
   surface: string;
-  /** Kart içinde vurgulanan alan, basılı durum */
+  /** Seçili seçenek, konuşma balonu, vurgulu kart */
   surfaceRaised: string;
   /** İnce ayırıcı çizgi ve kenarlık */
   border: string;
@@ -30,36 +33,42 @@ export type ColorTokens = {
   positive: string;
   /** Dikkat: önerilen aralığın dışında (alarm rengi değil, yumuşak) */
   caution: string;
+  /** Lokum pembesi: süs ve vurgu (nokta, ilerleme çubuğu). Metin rengi olarak kullanılmaz. */
+  accent: string;
 };
 
 export type ThemeName = 'dark' | 'light';
 
 export const colors: Record<ThemeName, ColorTokens> = {
-  dark: {
-    background: '#0F1220',
-    surface: '#181C2E',
-    surfaceRaised: '#22273D',
-    border: '#2C3250',
-    text: '#E6E8F2',
-    textSecondary: '#9AA0B8',
-    primary: '#9AA8FF',
-    onPrimary: '#0F1220',
-    primarySoft: '#262C4D',
-    positive: '#8FD4B5',
-    caution: '#F2C38B',
-  },
   light: {
-    background: '#F6F5FB',
+    background: '#FDF8F3',
+    backgroundTop: '#FBE3DA',
     surface: '#FFFFFF',
-    surfaceRaised: '#EEEDF6',
-    border: '#E2E2EE',
-    text: '#1B1F33',
-    textSecondary: '#5B6180',
-    primary: '#4F5BD5',
-    onPrimary: '#FFFFFF',
-    primarySoft: '#E6E8FB',
-    positive: '#2E7D5B',
-    caution: '#9A5B12',
+    surfaceRaised: '#FBE4DF',
+    border: '#F1E5DF',
+    text: '#2A1B3D',
+    textSecondary: '#6A5A7A',
+    primary: '#2A1B3D',
+    onPrimary: '#FDF8F3',
+    primarySoft: '#FBE4DF',
+    positive: '#55701F',
+    caution: '#9A5413',
+    accent: '#E98E91',
+  },
+  dark: {
+    background: '#170E29',
+    backgroundTop: '#2A1A40',
+    surface: '#231738',
+    surfaceRaised: '#33234B',
+    border: '#3B2D55',
+    text: '#FCF3E4',
+    textSecondary: '#BCAECB',
+    primary: '#EEA4A3',
+    onPrimary: '#170E29',
+    primarySoft: '#3A2440',
+    positive: '#C3C76A',
+    caution: '#F4C388',
+    accent: '#EEA4A3',
   },
 };
 
@@ -74,8 +83,9 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  md: 12,
-  lg: 20,
+  md: 16,
+  lg: 24,
+  xl: 32,
   pill: 999,
 } as const;
 
@@ -84,15 +94,26 @@ export const touch = {
   /** Birincil ve ikincil butonlar */
   button: 56,
   /** Ana ekrandaki tek büyük aksiyon butonu */
-  bigAction: 88,
+  bigAction: 72,
+} as const;
+
+/** Yuvarlak, sıcak yazı tipi (Nunito, SIL Open Font License). Logodaki yuvarlak harflerle uyumlu. */
+export const fonts = {
+  regular: 'Nunito_500Medium',
+  semibold: 'Nunito_700Bold',
+  bold: 'Nunito_800ExtraBold',
+  black: 'Nunito_900Black',
 } as const;
 
 export const typography = {
-  display: { fontSize: 40, lineHeight: 46, fontWeight: '700' },
-  title: { fontSize: 24, lineHeight: 30, fontWeight: '700' },
-  heading: { fontSize: 18, lineHeight: 24, fontWeight: '600' },
-  body: { fontSize: 16, lineHeight: 22, fontWeight: '400' },
-  caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
+  /** Ana ekrandaki büyük sayı */
+  hero: { fontSize: 104, lineHeight: 108, fontFamily: fonts.black, letterSpacing: -3 },
+  display: { fontSize: 30, lineHeight: 36, fontFamily: fonts.black, letterSpacing: -0.5 },
+  title: { fontSize: 24, lineHeight: 30, fontFamily: fonts.black },
+  heading: { fontSize: 18, lineHeight: 24, fontFamily: fonts.bold },
+  label: { fontSize: 17, lineHeight: 22, fontFamily: fonts.bold },
+  body: { fontSize: 16, lineHeight: 23, fontFamily: fonts.regular },
+  caption: { fontSize: 13, lineHeight: 18, fontFamily: fonts.semibold },
 } as const;
 
 export type TypographyVariant = keyof typeof typography;

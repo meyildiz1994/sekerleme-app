@@ -1,16 +1,16 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet } from 'react-native';
 
 import { ProfileForm } from '@/features/profile/ProfileForm';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
-import { spacing, useAppTheme } from '@/ui';
+import { Button, Screen } from '@/ui';
 
 export default function EditProfileScreen() {
-  const { colors } = useAppTheme();
   const { baby, saveProfile } = useProfile();
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+    <Screen
+      title={tr.profile.title}
+      headerRight={<Button variant="text" label={tr.settings.close} onPress={() => router.back()} />}>
       <ProfileForm
         initial={baby}
         submitLabel={tr.profile.save}
@@ -19,8 +19,6 @@ export default function EditProfileScreen() {
           router.back();
         }}
       />
-    </ScrollView>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({ content: { padding: spacing.lg } });

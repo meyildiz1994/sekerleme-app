@@ -43,7 +43,7 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Şekerleme proje kuralları
 
 - Uygulama Türkçe. Görünen tüm metinler `src/i18n/tr.ts` içinde durur, ekran kodunda metin yazılmaz.
-- Renk, boşluk ve yazı boyutları sadece `src/ui/tokens.ts` üzerinden kullanılır. Tek ana renk, tek birincil buton stili. Koyu tema varsayılan.
+- Renk, boşluk ve yazı boyutları sadece `src/ui/tokens.ts` üzerinden kullanılır. Tek ana renk, tek birincil buton stili. Açık tema varsayılan, renkler logodan (krem, gece moru, lokum pembesi).
 - Uyku mantığı `src/core/` içinde saf TypeScript olarak yazılır ve test edilir; ekranlar ve bildirimler aynı çekirdek çıktısını kullanır.
 - Yaşa göre plan `config/sleep-plan.json` dosyasındadır. Uzman onayı gelene kadar "örnek veri" olarak işaretli kalır.
 - Rakip "Uyudu"nun metinleri, tabloları, yönteme özgü kuralları veya görselleri kullanılmaz.

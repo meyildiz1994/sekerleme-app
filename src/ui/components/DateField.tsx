@@ -18,6 +18,8 @@ type Props = {
   monthNames: readonly string[];
   maximumDate?: Date;
   error?: string;
+  /** iOS'ta tarih çarkı alanın altında hep açık dursun (kurulum ekranı) */
+  wheel?: boolean;
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -56,9 +58,10 @@ export function DateField({
   monthNames,
   maximumDate,
   error,
+  wheel = false,
 }: Props) {
   const { colors, name } = useAppTheme();
-  const [iosOpen, setIosOpen] = useState(false);
+  const [iosOpen, setIosOpen] = useState(wheel);
   const [webText, setWebText] = useState(() => (value ? value.split('-').reverse().join('.') : ''));
   const [webInvalid, setWebInvalid] = useState(false);
   const current = value ? fromKey(value) : (maximumDate ?? new Date());
@@ -81,17 +84,19 @@ export function DateField({
 
   const fieldStyle = [
     styles.field,
-    { backgroundColor: colors.surfaceRaised, borderColor: message ? colors.caution : colors.border },
+    { backgroundColor: colors.surface, borderColor: message ? colors.caution : colors.border },
   ];
 
   return (
     <View style={styles.root}>
-      <AppText variant="caption" tone="secondary">
-        {label}
-      </AppText>
+      {label ? (
+        <AppText variant="caption" tone="secondary" style={styles.label}>
+          {label}
+        </AppText>
+      ) : null}
       {Platform.OS === 'web' ? (
         <TextInput
-          accessibilityLabel={label}
+          accessibilityLabel={label || placeholder}
           value={webText}
           placeholder={inputHint}
           placeholderTextColor={colors.textSecondary}
@@ -102,16 +107,16 @@ export function DateField({
             setWebInvalid(text.length >= 8 && !parsed);
             if (parsed) onChange(parsed);
           }}
-          style={[fieldStyle, typography.body, { color: colors.text }]}
+          style={[fieldStyle, typography.label, styles.center, { color: colors.text }]}
         />
       ) : (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={label}
+          accessibilityLabel={label || placeholder}
           accessibilityValue={{ text: value ? formatDateKey(value, monthNames) : placeholder }}
           onPress={open}
           style={fieldStyle}>
-          <AppText tone={value ? 'default' : 'secondary'}>
+          <AppText variant="label" tone={value ? 'default' : 'secondary'} style={styles.center}>
             {value ? formatDateKey(value, monthNames) : placeholder}
           </AppText>
         </Pressable>
@@ -120,7 +125,7 @@ export function DateField({
         <DateTimePicker
           value={current}
           mode="date"
-          display="inline"
+          display={wheel ? 'spinner' : 'inline'}
           locale="tr-TR"
           maximumDate={maximumDate}
           themeVariant={name}
@@ -131,7 +136,7 @@ export function DateField({
         />
       ) : null}
       {message ? (
-        <AppText variant="caption" tone="caution" accessibilityLiveRegion="polite">
+        <AppText variant="caption" tone="caution" accessibilityLiveRegion="polite" style={styles.center}>
           {message}
         </AppText>
       ) : null}
@@ -143,9 +148,11 @@ const styles = StyleSheet.create({
   root: { gap: spacing.xs },
   field: {
     minHeight: touch.button,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    paddingHorizontal: spacing.lg,
     justifyContent: 'center',
   },
+  center: { textAlign: 'center' },
+  label: { paddingHorizontal: spacing.md },
 });
