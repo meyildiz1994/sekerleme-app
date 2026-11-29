@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Şekerleme",
+    "name": "Sekerleme",
     "slug": "sekerleme",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -18,7 +18,8 @@
         "CFBundleLocalizations": [
           "tr"
         ],
-        "NSPhotoLibraryAddUsageDescription": "Haftalık uyku özetini fotoğraflarına kaydedebilmen için kullanılır."
+        "NSPhotoLibraryAddUsageDescription": "Haftalık uyku özetini fotoğraflarına kaydedebilmen için kullanılır.",
+        "CFBundleDisplayName": "Şekerleme"
       }
     },
     "android": {
@@ -92,6 +93,9 @@
       "eas": {
         "projectId": "4eac4ac7-8227-4f60-a79d-056c3741f230"
       }
+    },
+    "locales": {
+      "tr": "./locales/tr.json"
     }
   }
 }
