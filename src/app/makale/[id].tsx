@@ -6,12 +6,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { ArticleBlock } from '@/core';
 import { Disclaimer } from '@/features/guide/Disclaimer';
 import { useGuide } from '@/features/guide/GuideProvider';
+import { useMonetization } from '@/features/monetization/MonetizationProvider';
 import { tr } from '@/i18n/tr';
 import { AppText, Card, EmptyState, IconButton, radius, Screen, spacing, useAppTheme } from '@/ui';
 
 export default function ArticleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const pack = useGuide();
+  const { maybeShowAd } = useMonetization();
   const article = pack.articles.find((a) => a.id === id);
 
   const topBar = (
@@ -19,7 +21,11 @@ export default function ArticleScreen() {
       <IconButton
         icon={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
         label={tr.guide.back}
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/rehber'))}
+        onPress={() => {
+          if (router.canGoBack()) router.back();
+          else router.replace('/rehber');
+          maybeShowAd('articleClosed');
+        }}
       />
     </View>
   );

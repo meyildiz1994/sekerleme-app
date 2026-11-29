@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { addDays, lastSevenDays } from '@/core';
@@ -8,6 +9,7 @@ import { EditEntrySheet } from '@/features/log/EditEntrySheet';
 import { dayLabel } from '@/features/log/format';
 import { PlanView } from '@/features/log/PlanView';
 import { ShareableWeek } from '@/features/log/ShareWeek';
+import { useMonetization } from '@/features/monetization/MonetizationProvider';
 import { useLogData } from '@/features/log/useLogData';
 import { WeekView } from '@/features/log/WeekView';
 import { tr } from '@/i18n/tr';
@@ -27,6 +29,13 @@ export default function LogScreen() {
   const [pickedKey, setPickedKey] = useState<string | null>(null);
   const [editing, setEditing] = useState<EditTarget | null>(null);
   const todayKey = useDay().day.dayKey;
+  const { maybeShowAd } = useMonetization();
+  // Günlük'e geçiş bir gezinme anıdır; kurallar uygunsa reklam burada gösterilir
+  useFocusEffect(
+    useCallback(() => {
+      maybeShowAd('logOpened');
+    }, [maybeShowAd]),
+  );
   const selectedKey = pickedKey && pickedKey < todayKey ? pickedKey : todayKey;
   const { days, summaries, bandFor, save } = useLogData(selectedKey);
 

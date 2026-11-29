@@ -4,11 +4,10 @@
  * TASLAK: Yayından önce bir hukukçu tarafından gözden geçirilmeli.
  *
  * Metin değişince sürümü artır: kullanıcıdan yeni metin için yeniden onay istenir.
- * Reklam adımında reklam ortağı (Google AdMob) ve reklam onayı bu metinlere eklenecek.
  */
 
 export const LEGAL_VERSIONS = {
-  privacyNotice: '2026-11-30-taslak',
+  privacyNotice: '2026-11-30-taslak-2',
   healthData: '2026-11-30-taslak',
 } as const;
 
@@ -44,8 +43,18 @@ export const privacyNotice: { title: string; sections: LegalSection[] } = {
       heading: 'Veriler nerede tutuluyor?',
       body:
         'Tüm kayıtlar yalnızca bu cihazda saklanır. Uygulamanın bu sürümü uyku kayıtlarınızı herhangi bir ' +
-        'sunucuya göndermez ve üçüncü kişilerle paylaşmaz. Uygulama yalnızca içerik (ör. rehber makaleleri) ' +
-        'indirmek için internete bağlanır; bu sırada kişisel veri gönderilmez.',
+        'sunucuya göndermez ve üçüncü kişilerle paylaşmaz. Uygulama internete yalnızca içerik (ör. rehber ' +
+        'makaleleri) indirmek, reklam göstermek ve satın almayı doğrulamak için bağlanır.',
+    },
+    {
+      heading: 'Reklamlar ve satın alma',
+      body:
+        'Uygulama ücretsizdir ve Google AdMob üzerinden tam ekran reklam gösterir. Reklamlar için Google, cihaz ' +
+        've reklam tanımlayıcısı gibi bilgileri kendi politikası çerçevesinde işleyebilir; bunun için ayrıca ' +
+        'reklam izni sorulur, iOS\'ta izleme izni de istenir. İzin vermezsen daha az kişiselleştirilmiş reklam ' +
+        'görürsün; uygulamanın tamamı yine çalışır. Bebeğinin adı, doğum tarihi ve uyku kayıtları reklam ' +
+        'ortağına hiçbir zaman gönderilmez. Reklamları kaldırmak için tek seferlik ödeme Apple ya da Google ' +
+        'üzerinden alınır; ödeme bilgilerin bize ulaşmaz.',
     },
     {
       heading: 'Hukuki sebep',

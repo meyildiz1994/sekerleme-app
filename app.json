@@ -55,7 +55,23 @@
         }
       ],
       "expo-asset",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true,
+          "userTrackingUsageDescription": "Reklamların sana daha uygun olması için kullanılır. İzin vermesen de uygulamanın tamamı çalışır."
+        }
+      ],
+      "expo-iap",
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "Reklamların sana daha uygun olması için kullanılır. İzin vermesen de uygulamanın tamamı çalışır."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -11,6 +11,7 @@ import {
   DEFAULT_SCHEDULE_OPTIONS,
   parseGuidePack,
   SHORT_NAP_WAIT_OPTIONS,
+  type AdState,
   type GuidePack,
   type NotificationPrefs,
 } from '@/core';
@@ -31,12 +32,23 @@ const KEYS = {
   guidePack: 'content.guidePack',
   /** Rehber paketinin en son kontrol edildiği an (ms) */
   guideCheckedAt: 'content.guideCheckedAt',
+  /** Tam ekran reklam sayacı (JSON) */
+  adState: 'ads.state',
+  /** Mağazanın son bildirdiği "reklamları kaldır" durumu; çevrimdışı açılış için */
+  adsRemoved: 'purchase.adsRemoved',
 } as const;
 
 export const ALL_SETTING_KEYS = Object.values(KEYS);
 
 const themePreferenceSchema = z.enum(['dark', 'light', 'system']);
 export type StoredThemePreference = z.infer<typeof themePreferenceSchema>;
+
+const adStateSchema = z.object({
+  firstLaunchAt: z.number(),
+  lastShownAt: z.number().nullable(),
+  shownDayKey: z.string().nullable(),
+  shownCount: z.number().int().min(0),
+});
 
 const leadSchema = z.number().int().min(0).max(60);
 const notificationPrefsSchema = z.object({
@@ -131,6 +143,30 @@ export function createSettings(store: KeyValueStore) {
     },
     setGuideCheckedAt(value: number) {
       safeWrite(store, KEYS.guideCheckedAt, String(value));
+    },
+    /** İlk okumada kurulum zamanı olarak "şimdi" kaydedilir */
+    getAdState(now: number): AdState {
+      const raw = safeRead(store, KEYS.adState);
+      if (raw) {
+        try {
+          const parsed = adStateSchema.safeParse(JSON.parse(raw));
+          if (parsed.success) return parsed.data;
+        } catch {
+          // bozuk kayıt: aşağıda yeniden oluşturulur
+        }
+      }
+      const initial: AdState = { firstLaunchAt: now, lastShownAt: null, shownDayKey: null, shownCount: 0 };
+      safeWrite(store, KEYS.adState, JSON.stringify(initial));
+      return initial;
+    },
+    setAdState(value: AdState) {
+      safeWrite(store, KEYS.adState, JSON.stringify(value));
+    },
+    getAdsRemoved(): boolean {
+      return safeRead(store, KEYS.adsRemoved) === 'true';
+    },
+    setAdsRemoved(value: boolean) {
+      safeWrite(store, KEYS.adsRemoved, value ? 'true' : 'false');
     },
     clear() {
       for (const key of ALL_SETTING_KEYS) store.removeItemSync(key);
