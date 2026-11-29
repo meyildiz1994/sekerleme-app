@@ -7,6 +7,7 @@ import { DayView, type EditTarget } from '@/features/log/DayView';
 import { EditEntrySheet } from '@/features/log/EditEntrySheet';
 import { dayLabel } from '@/features/log/format';
 import { PlanView } from '@/features/log/PlanView';
+import { ShareableWeek } from '@/features/log/ShareWeek';
 import { useLogData } from '@/features/log/useLogData';
 import { WeekView } from '@/features/log/WeekView';
 import { tr } from '@/i18n/tr';
@@ -70,7 +71,9 @@ export default function LogScreen() {
 
       {view === 'day' ? <DayView log={log} summary={summary} onEdit={setEditing} /> : null}
       {view === 'week' ? (
-        <WeekView entries={lastSevenDays(summaries, selectedKey)} band={bandFor(selectedKey)} selectedKey={selectedKey} />
+        <ShareableWeek title={rangeLabel}>
+          <WeekView entries={lastSevenDays(summaries, selectedKey)} band={bandFor(selectedKey)} selectedKey={selectedKey} />
+        </ShareableWeek>
       ) : null}
       {view === 'plan' ? <PlanView /> : null}
 

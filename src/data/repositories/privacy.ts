@@ -1,3 +1,6 @@
+import { getBaby, type Baby } from './baby';
+import { listConsents, type ConsentRecord } from './consent';
+import { listDays, type StoredDay } from './day';
 import { babies, consents, days, sleepSessions } from '../schema';
 import type { Settings } from '../settings';
 import type { AppDatabase } from '../types';
@@ -14,4 +17,22 @@ export function deleteAllData(db: AppDatabase, settings: Settings): void {
     tx.delete(consents).run();
   });
   settings.clear();
+}
+
+export type ExportedData = {
+  exportedAt: Date;
+  baby: Baby | null;
+  days: StoredDay[];
+  consents: ConsentRecord[];
+};
+
+/** KVKK veri taşınabilirliği: cihazdaki tüm kişisel veriler tek seferde */
+export function exportAllData(db: AppDatabase, now = new Date()): ExportedData {
+  const baby = getBaby(db);
+  return {
+    exportedAt: now,
+    baby,
+    days: baby ? listDays(db, baby.id, '0000-01-01', '9999-12-31') : [],
+    consents: listConsents(db),
+  };
 }
