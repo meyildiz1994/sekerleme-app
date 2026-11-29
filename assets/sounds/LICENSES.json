@@ -1,0 +1,63 @@
+{
+  "_note": "Her ses dosyasının kaynağı ve lisansı. Lisansı olmayan dosya testlerde reddedilir (src/content/__tests__/sounds.test.ts).",
+  "files": {
+    "beyaz-gurultu.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30"
+    },
+    "pembe-gurultu.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30"
+    },
+    "kahverengi-gurultu.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30"
+    },
+    "yagmur.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30"
+    },
+    "dalgalar.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30"
+    },
+    "sss.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30"
+    },
+    "kalp-atisi.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30"
+    },
+    "ninni-brahms.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30",
+      "composition": "Johannes Brahms, Wiegenlied Op. 49 No. 4 (1868)",
+      "compositionStatus": "Kamu malı (besteci 1897'de öldü)"
+    },
+    "ninni-yildiz.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30",
+      "composition": "Ah! vous dirai-je, maman (18. yüzyıl Fransız halk ezgisi)",
+      "compositionStatus": "Kamu malı (anonim, geleneksel)"
+    }
+  }
+}

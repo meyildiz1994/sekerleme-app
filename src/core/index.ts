@@ -9,3 +9,4 @@ export * from './day/actions';
 export * from './notifications/notifications';
 export * from './stats/stats';
 export * from './day/edit';
+export * from './audio/sleepTimer';
