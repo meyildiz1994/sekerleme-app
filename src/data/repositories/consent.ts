@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 
 import { consents } from '../schema';
 import type { AppDatabase } from '../types';
@@ -21,4 +21,14 @@ export function getLatestConsent(db: AppDatabase, kind: ConsentKind): ConsentRec
 export function hasValidConsent(db: AppDatabase, kind: ConsentKind, currentVersion: string): boolean {
   const latest = getLatestConsent(db, kind);
   return !!latest && latest.granted && latest.version === currentVersion;
+}
+
+/** Tüm onay ve geri çekme kayıtları, eskiden yeniye (veri dışa aktarma için) */
+export function listConsents(db: AppDatabase): ConsentRecord[] {
+  return db
+    .select()
+    .from(consents)
+    .orderBy(asc(consents.id))
+    .all()
+    .map((row) => ({ kind: row.kind, version: row.version, granted: row.granted, at: row.at }));
 }

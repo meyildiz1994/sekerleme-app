@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { DatabaseProvider, settings } from '@/data/DatabaseProvider';
+import { AppResetBoundary } from '@/features/data/AppReset';
 import { DayProvider } from '@/features/day/DayProvider';
 import { GuideProvider } from '@/features/guide/GuideProvider';
 import { PlayerProvider } from '@/features/music/PlayerProvider';
@@ -52,6 +53,9 @@ function RootNavigator() {
           />
           <Stack.Screen name="profil" />
           <Stack.Screen name="makale/[id]" />
+          <Stack.Screen name="veri-sil" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="lisanslar" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="yasal" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={!isReady}>
           <Stack.Screen name="baslangic" />
@@ -78,17 +82,19 @@ export default function RootLayout() {
       initialPreference={settings.getThemePreference()}
       onPreferenceChange={settings.setThemePreference}>
       <DatabaseProvider renderError={() => <DatabaseError />}>
-        <ProfileProvider>
-          <DayProvider>
-            <NotificationsProvider>
-              <PlayerProvider>
-                <GuideProvider>
-                  <RootNavigator />
-                </GuideProvider>
-              </PlayerProvider>
-            </NotificationsProvider>
-          </DayProvider>
-        </ProfileProvider>
+        <AppResetBoundary>
+          <ProfileProvider>
+            <DayProvider>
+              <NotificationsProvider>
+                <PlayerProvider>
+                  <GuideProvider>
+                    <RootNavigator />
+                  </GuideProvider>
+                </PlayerProvider>
+              </NotificationsProvider>
+            </DayProvider>
+          </ProfileProvider>
+        </AppResetBoundary>
       </DatabaseProvider>
     </AppThemeProvider>
   );
