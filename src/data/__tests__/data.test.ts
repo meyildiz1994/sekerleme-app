@@ -17,6 +17,8 @@ import {
   type AppDatabase,
 } from '..';
 import { babies, consents, days, sleepSessions } from '../schema';
+import { DEFAULT_NOTIFICATION_PREFS } from '@/core';
+
 import { createSettings } from '../settings';
 import { createMemoryStore, createTestDb } from '../test-db';
 
@@ -126,6 +128,17 @@ describe('ayarlar', () => {
     store.setItemSync('settings.themePreference', 'mor');
     expect(settings.getThemePreference()).toBeNull();
   });
+
+  it('bildirim tercihlerini saklar, bozuk değerde varsayılana döner', () => {
+    const store = createMemoryStore();
+    const settings = createSettings(store);
+    expect(settings.getNotificationPrefs()).toEqual(DEFAULT_NOTIFICATION_PREFS);
+    const changed = { ...DEFAULT_NOTIFICATION_PREFS, bedtimeLeadMin: 30 };
+    settings.setNotificationPrefs(changed);
+    expect(createSettings(store).getNotificationPrefs()).toEqual(changed);
+    store.setItemSync('settings.notificationPrefs', '{bozuk');
+    expect(settings.getNotificationPrefs()).toEqual(DEFAULT_NOTIFICATION_PREFS);
+  });
 });
 
 describe('tüm verilerimi sil', () => {
@@ -136,6 +149,7 @@ describe('tüm verilerimi sil', () => {
     saveDay(db, id, '2026-11-30', sampleDay());
     recordConsent(db, { kind: 'healthData', version: 'v1', granted: true, at: at('08:00') });
     settings.setThemePreference('light');
+    settings.setNotificationPrefs(DEFAULT_NOTIFICATION_PREFS);
 
     deleteAllData(db, settings);
 

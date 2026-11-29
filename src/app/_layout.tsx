@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { DatabaseProvider, settings } from '@/data/DatabaseProvider';
 import { DayProvider } from '@/features/day/DayProvider';
+import { NotificationsProvider } from '@/features/notifications/NotificationsProvider';
 import { ProfileProvider, useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
 import { AppThemeProvider, EmptyState, useAppFonts, useAppTheme } from '@/ui';
@@ -76,7 +77,9 @@ export default function RootLayout() {
       <DatabaseProvider renderError={() => <DatabaseError />}>
         <ProfileProvider>
           <DayProvider>
-            <RootNavigator />
+            <NotificationsProvider>
+              <RootNavigator />
+            </NotificationsProvider>
           </DayProvider>
         </ProfileProvider>
       </DatabaseProvider>

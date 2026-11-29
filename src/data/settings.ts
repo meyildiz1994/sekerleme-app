@@ -6,6 +6,8 @@
  */
 import { z } from 'zod';
 
+import { DEFAULT_NOTIFICATION_PREFS, type NotificationPrefs } from '@/core';
+
 export type KeyValueStore = {
   getItemSync(key: string): string | null;
   setItemSync(key: string, value: string): void;
@@ -14,12 +16,25 @@ export type KeyValueStore = {
 
 const KEYS = {
   themePreference: 'settings.themePreference',
+  notificationPrefs: 'settings.notificationPrefs',
 } as const;
 
 export const ALL_SETTING_KEYS = Object.values(KEYS);
 
 const themePreferenceSchema = z.enum(['dark', 'light', 'system']);
 export type StoredThemePreference = z.infer<typeof themePreferenceSchema>;
+
+const leadSchema = z.number().int().min(0).max(60);
+const notificationPrefsSchema = z.object({
+  enabled: z.object({
+    putDownSoon: z.boolean(),
+    wakeUpDue: z.boolean(),
+    bedtimeSoon: z.boolean(),
+    shortNapRetry: z.boolean(),
+  }),
+  putDownLeadMin: leadSchema,
+  bedtimeLeadMin: leadSchema,
+});
 
 /** Bir ayar okunamazsa varsayılan kullanılır; ayar yüzünden uygulama açılmaz hale gelmez. */
 function safeRead(store: KeyValueStore, key: string): string | null {
@@ -41,6 +56,24 @@ export function createSettings(store: KeyValueStore) {
         store.setItemSync(KEYS.themePreference, value);
       } catch {
         // Ayar kaydedilemese de uygulama çalışmaya devam eder (ör. web önizlemesi ilk saniye)
+      }
+    },
+    /** Kayıtlı değilse ya da bozuksa varsayılanlar */
+    getNotificationPrefs(): NotificationPrefs {
+      const raw = safeRead(store, KEYS.notificationPrefs);
+      if (!raw) return DEFAULT_NOTIFICATION_PREFS;
+      try {
+        const parsed = notificationPrefsSchema.safeParse(JSON.parse(raw));
+        return parsed.success ? parsed.data : DEFAULT_NOTIFICATION_PREFS;
+      } catch {
+        return DEFAULT_NOTIFICATION_PREFS;
+      }
+    },
+    setNotificationPrefs(value: NotificationPrefs) {
+      try {
+        store.setItemSync(KEYS.notificationPrefs, JSON.stringify(notificationPrefsSchema.parse(value)));
+      } catch {
+        // Kaydedilemezse bir sonraki açılışta varsayılanlar kullanılır
       }
     },
     clear() {

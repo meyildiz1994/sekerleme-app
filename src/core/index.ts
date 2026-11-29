@@ -6,3 +6,4 @@ export * from './schedule/schedule';
 export * from './time';
 export * from './profile/profile';
 export * from './day/actions';
+export * from './notifications/notifications';

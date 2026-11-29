@@ -98,6 +98,59 @@ export const tr = {
     profile: 'Bebek profili',
     editProfile: 'Profili düzenle',
   },
+  notifications: {
+    channelName: 'Uyku hatırlatmaları',
+    channelDescription: 'Yatırma, uyandırma ve gece yatışı hatırlatmaları',
+    content: {
+      putDownSoon: (p: { napIndex?: number; target: Date }) => ({
+        title: 'Uyku vakti yaklaşıyor',
+        body: `${p.napIndex ?? ''}. gündüz uykusu için önerilen saat ${tr.clock(p.target)}. Uyku işaretlerini izle.`,
+      }),
+      wakeUpDue: (p: { napIndex?: number; target: Date }) => ({
+        title: 'Uyandırma saati',
+        body: `${p.napIndex ?? ''}. uyku plandaki en uzun süresine ulaştı. Gece uykusunu korumak için nazikçe uyandırabilirsin.`,
+      }),
+      bedtimeSoon: (p: { target: Date }) => ({
+        title: 'Gece yatışı yaklaşıyor',
+        body: `Önerilen yatış ${tr.clock(p.target)}. Akşam rutinine başlayabilirsin.`,
+      }),
+      shortNapRetry: (_p: { target: Date }) => ({
+        title: 'Tekrar deneme zamanı',
+        body: 'Kısa uykunun ardından tekrar yatırmayı deneyebilirsin.',
+      }),
+    },
+    // Ayarlar ekranı
+    section: 'Bildirimler',
+    kinds: {
+      putDownSoon: 'Gündüz uykusu öncesi',
+      wakeUpDue: 'Uyandırma saati',
+      bedtimeSoon: 'Gece yatışı öncesi',
+      shortNapRetry: 'Kısa uykudan sonra tekrar dene',
+    },
+    leadTime: (minutes: number) => `${minutes} dk önce`,
+    // Bildirim sağlığı
+    health: {
+      needsPermission: {
+        title: 'Hatırlatmaları aç',
+        body: 'Uyku ve yatış saatinden önce haber verebilmemiz için bildirim izni gerekiyor.',
+        action: 'İzin ver',
+      },
+      blocked: {
+        title: 'Bildirimler kapalı',
+        body: 'Hatırlatmalar gelmeyecek. Telefonun ayarlarından Şekerleme için bildirimleri açabilirsin.',
+        action: 'Ayarları aç',
+      },
+      mayBeLate: {
+        title: 'Hatırlatmalar gecikebilir',
+        body: 'Telefonun pil tasarrufu bildirimleri birkaç dakika geciktirebilir. Tam saatinde gelmesi için "Alarm ve hatırlatıcılar" iznini aç.',
+        action: 'İzni aç',
+      },
+      ok: 'Hatırlatmalar açık ve zamanında gelecek.',
+      off: 'Tüm hatırlatmalar kapalı.',
+      unsupported: 'Bildirimler telefonda çalışır, web önizlemesinde gösterilmez.',
+      dismiss: 'Şimdi değil',
+    },
+  },
   onboarding: {
     welcomeBody: 'Bebeğinin uykusunu tek dokunuşla kaydet, sıradaki uykunun ne zaman olacağını bil.',
     start: 'Başlayalım',
