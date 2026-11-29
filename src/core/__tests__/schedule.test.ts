@@ -1,0 +1,183 @@
+import { applyEvent, emptyDay, type DayEvent, type DayLog } from '../day/day';
+import { bundledSleepPlan } from '../plan/default-plan';
+import { selectBand } from '../plan/plan';
+import { buildNotifications, computeNow } from '../schedule/schedule';
+import { addMinutes, atLocalTime } from '../time';
+import { at, hhmm } from '../test-utils';
+
+const band6m = selectBand(bundledSleepPlan, 6);
+const run = (events: DayEvent[]) => events.reduce(applyEvent, emptyDay() as DayLog);
+
+describe('computeNow: 6 aylık bebek (örnek veri, bant m6-8)', () => {
+  const morning = run([{ type: 'morningWoke', at: at('07:00') }]);
+
+  it('sabah uyanışı yoksa önce onu ister, ama plan ve akşam yatışı yine dolu', () => {
+    const state = computeNow(emptyDay(), band6m, at('06:30'));
+    expect(state.next.type).toBe('logMorningWake');
+    expect(state.plan.isEstimate).toBe(true);
+    expect(state.plan.naps.length).toBeGreaterThan(0);
+    expect(state.plan.bedtime.target).toBeInstanceOf(Date);
+  });
+
+  it('sabah 07:00 uyanınca 1. uyku için yatırma zamanını verir', () => {
+    const state = computeNow(morning, band6m, at('08:52'));
+    // Uyanıklık 120–150 dk, orta nokta 135 dk → 09:15
+    expect(state.next).toMatchObject({ type: 'nextNap', napIndex: 1, minutesUntil: 23 });
+    if (state.next.type === 'nextNap') {
+      expect(hhmm(state.next.target)).toBe('09:15');
+      expect(hhmm(state.next.windowStart)).toBe('09:00');
+      expect(hhmm(state.next.windowEnd)).toBe('09:30');
+    }
+  });
+
+  it('gündüz uykusunda en geç uyandırma saatini verir', () => {
+    const day = run([
+      { type: 'morningWoke', at: at('07:00') },
+      { type: 'putDown', at: at('09:10'), kind: 'nap', id: 'n1' },
+      { type: 'fellAsleep', at: at('09:20') },
+    ]);
+    const state = computeNow(day, band6m, at('10:00'));
+    expect(state.next).toMatchObject({ type: 'napInProgress', napIndex: 1 });
+    if (state.next.type === 'napInProgress') {
+      expect(hhmm(state.next.wakeBy)).toBe('11:20');
+      expect(state.next.minutesUntilWakeBy).toBe(80);
+    }
+  });
+
+  it('gerçek kayıtlara göre sonraki uyku saatini yeniden hesaplar', () => {
+    const day = run([
+      { type: 'morningWoke', at: at('07:00') },
+      { type: 'putDown', at: at('09:10'), kind: 'nap', id: 'n1' },
+      { type: 'fellAsleep', at: at('09:20') },
+      { type: 'wokeUp', at: at('10:40') },
+    ]);
+    const state = computeNow(day, band6m, at('11:00'));
+    // 2. uyanıklık 150–180 dk, orta 165 → 10:40 + 2:45 = 13:25
+    expect(state.next).toMatchObject({ type: 'nextNap', napIndex: 2 });
+    if (state.next.type === 'nextNap') expect(hhmm(state.next.target)).toBe('13:25');
+  });
+
+  it('kalan uyku sığmıyorsa sıradaki adım akşam yatışıdır ve yatış aralık içindedir', () => {
+    const day = run([
+      { type: 'morningWoke', at: at('07:00') },
+      { type: 'putDown', at: at('09:15'), kind: 'nap', id: 'n1' },
+      { type: 'fellAsleep', at: at('09:15') },
+      { type: 'wokeUp', at: at('10:30') },
+      { type: 'putDown', at: at('13:15'), kind: 'nap', id: 'n2' },
+      { type: 'fellAsleep', at: at('13:20') },
+      { type: 'wokeUp', at: at('14:50') },
+    ]);
+    const state = computeNow(day, band6m, at('15:00'));
+    expect(state.next.type).toBe('bedtime');
+    const bed = state.plan.bedtime.target;
+    expect(bed >= atLocalTime(bed, band6m.bedtime.earliest)).toBe(true);
+    expect(bed <= atLocalTime(bed, band6m.bedtime.latest)).toBe(true);
+  });
+
+  it('kısa uykudan sonra bekleme zamanlayıcısını önerir', () => {
+    const day = run([
+      { type: 'morningWoke', at: at('07:00') },
+      { type: 'putDown', at: at('09:15'), kind: 'nap', id: 'n1' },
+      { type: 'fellAsleep', at: at('09:20') },
+      { type: 'wokeUp', at: at('09:45') },
+    ]);
+    const state = computeNow(day, band6m, at('09:47'), { shortNapWaitMin: 10 });
+    expect(state.shortNapWait).toMatchObject({ napIndex: 1, napMinutes: 25 });
+    expect(hhmm(state.shortNapWait!.until)).toBe('09:55');
+
+    // Bekleme süresi geçince öneri kalkar
+    expect(computeNow(day, band6m, at('09:56')).shortNapWait).toBeNull();
+  });
+
+  it('gece uykusu başladıysa yeni aksiyon önermez', () => {
+    const day = run([
+      { type: 'morningWoke', at: at('07:00') },
+      { type: 'putDown', at: at('19:00'), kind: 'night', id: 'night' },
+    ]);
+    const state = computeNow(day, band6m, at('19:05'));
+    expect(state.next.type).toBe('nightSleep');
+    expect(hhmm(state.plan.bedtime.target)).toBe('19:00');
+  });
+});
+
+describe('buildNotifications', () => {
+  const morning = run([{ type: 'morningWoke', at: at('07:00') }]);
+
+  it('yatırma zamanından 10 dk önce ve akşam yatışından 15 dk önce bildirim kurar', () => {
+    const now = at('08:00');
+    const list = buildNotifications(computeNow(morning, band6m, now), now);
+    const putDown = list.find((n) => n.kind === 'putDownSoon');
+    const bedtime = list.find((n) => n.kind === 'bedtimeSoon');
+    expect(putDown && hhmm(putDown.fireAt)).toBe('09:05');
+    expect(bedtime).toBeDefined();
+    expect(list.every((n) => n.fireAt > now)).toBe(true);
+  });
+
+  it('aynı durum için kimlikler değişmez', () => {
+    const a = buildNotifications(computeNow(morning, band6m, at('08:00')), at('08:00'));
+    const b = buildNotifications(computeNow(morning, band6m, at('08:30')), at('08:30'));
+    expect(a.map((n) => n.id)).toEqual(b.map((n) => n.id));
+  });
+
+  it('uyurken "uyandırma zamanı" bildirimi kurar', () => {
+    const day = run([
+      { type: 'morningWoke', at: at('07:00') },
+      { type: 'fellAsleep', at: at('09:20'), id: 'n1' },
+    ]);
+    const now = at('09:30');
+    const wake = buildNotifications(computeNow(day, band6m, now), now).find((n) => n.kind === 'wakeUpDue');
+    expect(wake && hhmm(wake.fireAt)).toBe('11:20');
+  });
+
+  it('kapatılan bildirim türünü kurmaz, geçmiş saate kurmaz', () => {
+    const now = at('09:10');
+    const list = buildNotifications(computeNow(morning, band6m, now), now, {
+      enabled: { putDownSoon: true, wakeUpDue: true, bedtimeSoon: false, shortNapRetry: true },
+      putDownLeadMin: 10,
+      bedtimeLeadMin: 15,
+    });
+    // 09:05 geçti, yatış kapalı
+    expect(list).toHaveLength(0);
+  });
+
+  it('gün başlamadıysa ya da gece uykusundaysa bildirim kurmaz', () => {
+    expect(buildNotifications(computeNow(emptyDay(), band6m, at('06:00')), at('06:00'))).toHaveLength(0);
+  });
+});
+
+describe('her yaş bandında "ideal gün" simülasyonu', () => {
+  const cases = bundledSleepPlan.bands.flatMap((b) => [30, 90].map((offset) => [b.id, offset, b] as const));
+  it.each(cases)(
+    '%s, en erken uyanıştan %i dk sonra: uyku sayısı aralıkta, akşam yatışı dolu ve aralık içinde',
+    (_id, offset, band) => {
+      const wake = addMinutes(atLocalTime(at('00:00'), band.morningWake.earliest), offset);
+      let day = applyEvent(emptyDay(), { type: 'morningWoke', at: wake });
+      let now = addMinutes(wake, 1);
+
+      for (let guard = 0; guard < 10; guard++) {
+        const state = computeNow(day, band, now);
+        if (state.next.type !== 'nextNap') break;
+        const planned = state.plan.naps.find((n) => n.index === (state.next as { napIndex: number }).napIndex)!;
+        day = applyEvent(day, { type: 'fellAsleep', at: planned.target, id: `n${planned.index}` });
+        day = applyEvent(day, { type: 'wokeUp', at: planned.expectedWake });
+        now = addMinutes(planned.expectedWake, 1);
+      }
+
+      const final = computeNow(day, band, now);
+      expect(final.next.type).toBe('bedtime');
+      const napCount = day.sessions.length;
+      expect(napCount).toBeGreaterThanOrEqual(band.napCount.min);
+      expect(napCount).toBeLessThanOrEqual(band.napCount.max);
+
+      const bed = final.plan.bedtime.target;
+      expect(bed >= atLocalTime(bed, band.bedtime.earliest)).toBe(true);
+      expect(bed <= atLocalTime(bed, band.bedtime.latest)).toBe(true);
+
+      // Son uyanıştan yatışa kadar süre, önerilen uyanıklık aralığından en fazla 15 dk sapar
+      const lastWake = day.sessions.at(-1)?.wokeAt ?? day.morningWakeAt!;
+      const gap = (bed.getTime() - lastWake.getTime()) / 60_000;
+      expect(gap).toBeGreaterThanOrEqual(band.bedtimeWakeWindowMin.min - 15);
+      expect(gap).toBeLessThanOrEqual(band.bedtimeWakeWindowMin.max + 15);
+    },
+  );
+});
