@@ -8,6 +8,8 @@ export type StatusView = {
   unit?: string;
   body?: string;
   mood: MascotMood;
+  /** Saniye saniye geri sayım gösterilecekse hedef an (hero yerine) */
+  countdownTo?: Date;
 };
 
 /** Geri sayım/geçen süre: 60 dakikanın altı "45 dakika", üstü "1:20 saat" */
@@ -25,6 +27,15 @@ function amount(minutes: number, elapsed: boolean): { hero: string; unit: string
 export function describeStatus(state: NowState, day: DayLog, now: Date): StatusView {
   const s = tr.now.status;
   const next = state.next;
+  if (state.shortNapWait) {
+    const wait = state.shortNapWait;
+    return {
+      label: s.shortNapWait,
+      countdownTo: wait.until,
+      body: s.shortNapWaitBody(wait.napMinutes, tr.clock(wait.until)),
+      mood: 'yawning',
+    };
+  }
   switch (next.type) {
     case 'logMorningWake':
       return { label: s.morningTitle, body: s.morningBody, mood: 'waving' };

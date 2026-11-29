@@ -13,17 +13,19 @@ import {
   startsNewDay,
   toEvent,
   DayTransitionError,
+  isRecordedAction,
   type ActionSet,
   type DayLog,
   type DayPhase,
   type NowState,
   type PlanBand,
   type QuickAction,
+  type RecordedAction,
   type StoredDayRef,
 } from '@/core';
 import { bundledSleepPlan } from '@/core/plan/default-plan';
 import { deleteDay, getDay, getLatestDay, saveDay, toBirthInfo } from '@/data';
-import { useData } from '@/data/DatabaseProvider';
+import { settings, useData } from '@/data/DatabaseProvider';
 import { useProfile } from '@/features/profile/ProfileProvider';
 
 import { useNow } from './useNow';
@@ -31,7 +33,7 @@ import { useNow } from './useNow';
 /** Bir kayıttan önceki hâl: geri almak için. log null ise o gün hiç yoktu. */
 type Snapshot = { dayKey: string; log: DayLog | null };
 
-export type LastAction = { action: QuickAction; at: Date; before: Snapshot[] };
+export type LastAction = { action: RecordedAction; at: Date; before: Snapshot[] };
 
 type DayContextValue = {
   now: Date;
@@ -48,6 +50,9 @@ type DayContextValue = {
   /** Son kaydın saatini değiştir */
   retime: (at: Date) => void;
   dismissLastAction: () => void;
+  /** Kısa uykudan sonra kaç dk beklenir (Ayarlar) */
+  shortNapWaitMin: number;
+  setShortNapWaitMin: (minutes: number) => void;
 };
 
 const DayContext = createContext<DayContextValue | null>(null);
@@ -73,9 +78,18 @@ export function DayProvider({ children }: PropsWithChildren) {
     const months = baby ? getAge(toBirthInfo(baby), new Date(`${todayKey}T12:00:00`)).planAgeMonths : 0;
     return selectBand(bundledSleepPlan, months);
   }, [baby, todayKey]);
-  const state = computeNow(day.log, band, now);
+  const [shortNapWaitMin, setWaitState] = useState(() => settings.getShortNapWaitMin());
+  const [dismissed, setDismissed] = useState(() => settings.getShortNapDismissed());
+  const dismissedShortNapId = dismissed?.startsWith(`${day.dayKey}/`) ? dismissed.slice(day.dayKey.length + 1) : null;
+  const state = computeNow(day.log, band, now, { shortNapWaitMin, dismissedShortNapId });
   const phase = getPhase(day.log);
-  const actions = getActions(day.log, state.next);
+  const shortNapWait = state.shortNapWait;
+  const actions = getActions(day.log, state.next, shortNapWait);
+
+  const setShortNapWaitMin = useCallback((minutes: number) => {
+    settings.setShortNapWaitMin(minutes);
+    setWaitState(minutes);
+  }, [setWaitState]);
 
   const snapshot = useCallback(
     (dayKey: string): Snapshot => ({ dayKey, log: getDay(db, babyId, dayKey)?.log ?? null }),
@@ -84,7 +98,7 @@ export function DayProvider({ children }: PropsWithChildren) {
 
   /** Kaydı uygular; veritabanına yazmadan önce hesaplar ki hata olursa hiçbir şey değişmesin. */
   const compute = useCallback(
-    (base: StoredDayRef, action: QuickAction, at: Date): StoredDayRef => {
+    (base: StoredDayRef, action: RecordedAction, at: Date): StoredDayRef => {
       if (startsNewDay(action, base.log)) {
         const dayKey = dayKeyFor(at);
         if (dayKey <= base.dayKey) {
@@ -100,6 +114,15 @@ export function DayProvider({ children }: PropsWithChildren) {
   const perform = useCallback(
     (action: QuickAction, at: Date = new Date()) => {
       if (!babyId) return;
+      if (!isRecordedAction(action)) {
+        // "Kaldırdım": kayıt eklenmez, sadece bu uykunun beklemesi kapanır
+        if (shortNapWait) {
+          const value = `${day.dayKey}/${shortNapWait.sessionId}`;
+          settings.setShortNapDismissed(value);
+          setDismissed(value);
+        }
+        return;
+      }
       const base = resolveCurrentDay(load(), at);
       const next = compute(base, action, at);
       const before = [snapshot(next.dayKey)];
@@ -107,7 +130,7 @@ export function DayProvider({ children }: PropsWithChildren) {
       setLatest(load());
       setLastAction({ action, at, before });
     },
-    [babyId, compute, db, load, snapshot],
+    [babyId, compute, db, load, snapshot, shortNapWait, day.dayKey, setDismissed],
   );
 
   const restore = useCallback(
@@ -163,8 +186,10 @@ export function DayProvider({ children }: PropsWithChildren) {
       undo,
       retime,
       dismissLastAction: () => setLastAction(null),
+      shortNapWaitMin,
+      setShortNapWaitMin,
     }),
-    [now, day, phase, band, state, actions, lastAction, perform, undo, retime],
+    [now, day, phase, band, state, actions, lastAction, perform, undo, retime, shortNapWaitMin, setShortNapWaitMin],
   );
 
   return <DayContext.Provider value={value}>{children}</DayContext.Provider>;

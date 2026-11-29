@@ -27,6 +27,8 @@ export const tr = {
       fellAsleep: 'Uyudu',
       wokeUp: 'Uyandı',
       cancelPutDown: 'Uyumadı, kalktı',
+      resumeNap: 'Tekrar uyudu',
+      endShortNapWait: 'Uyumadı, kaldırdım',
     },
     status: {
       morningTitle: 'Günaydın!',
@@ -50,9 +52,10 @@ export const tr = {
       unitHours: 'saat',
       unitMinutesElapsed: 'dakikadır',
       unitHoursElapsed: 'saattir',
+      shortNapWait: 'Kısa uyku · biraz bekle',
+      shortNapWaitBody: (minutes: number, until: string) =>
+        `${minutes < 1 ? 'Çok kısa bir uykuydu' : `${minutes} dakikalık kısa bir uykuydu`}. Saat ${until} olana kadar kaldırmadan bekle; kendi kendine tekrar dalabilir.`,
     },
-    shortNap: (minutes: number, until: string) =>
-      `Kısa bir uykuydu (${minutes} dk). Kaldırmadan önce ${until} saatine kadar bekle, tekrar dalabilir.`,
     saved: (label: string, time: string) => `${label} · ${time}`,
     changeTime: 'Saati değiştir',
     undo: 'Geri al',
@@ -115,8 +118,8 @@ export const tr = {
         body: `Önerilen yatış ${tr.clock(p.target)}. Akşam rutinine başlayabilirsin.`,
       }),
       shortNapRetry: (_p: { target: Date }) => ({
-        title: 'Tekrar deneme zamanı',
-        body: 'Kısa uykunun ardından tekrar yatırmayı deneyebilirsin.',
+        title: 'Bekleme süresi doldu',
+        body: 'Tekrar dalmadıysa artık kaldırabilirsin. Dalarsa uygulamada "Tekrar uyudu"ya dokun.',
       }),
     },
     // Ayarlar ekranı
@@ -125,9 +128,13 @@ export const tr = {
       putDownSoon: 'Gündüz uykusu öncesi',
       wakeUpDue: 'Uyandırma saati',
       bedtimeSoon: 'Gece yatışı öncesi',
-      shortNapRetry: 'Kısa uykudan sonra tekrar dene',
+      shortNapRetry: 'Kısa uykudan sonra bekleme bitti',
     },
     leadTime: (minutes: number) => `${minutes} dk önce`,
+    // Kısa uyku bekleme süresi (Ayarlar)
+    shortNapSection: 'Kısa uyku',
+    shortNapWaitLabel: 'Kısa uykudan sonra kaldırmadan önce bekle',
+    shortNapWaitOption: (minutes: number) => `${minutes} dk`,
     // Bildirim sağlığı
     health: {
       needsPermission: {

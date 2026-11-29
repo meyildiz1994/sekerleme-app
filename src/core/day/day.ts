@@ -45,7 +45,12 @@ export type DayEvent =
   | { type: 'fellAsleep'; at: Date; id?: string }
   | { type: 'wokeUp'; at: Date }
   /** Yatırıldı ama uyumadı, kalktı */
-  | { type: 'cancelPutDown' };
+  | { type: 'cancelPutDown' }
+  /**
+   * Kısa uykudan uyandı ama beklerken tekrar daldı: aynı uyku devam eder.
+   * Aradaki birkaç dakikalık uyanıklık ayrıca tutulmaz, uyku süresine dahil sayılır.
+   */
+  | { type: 'resumeNap'; at: Date };
 
 export class DayTransitionError extends Error {
   constructor(
@@ -155,5 +160,10 @@ export function applyEvent(day: DayLog, event: DayEvent): DayLog {
     case 'cancelPutDown':
       if ((phase !== 'settling' && phase !== 'night') || !last || last.asleepAt) throw invalid();
       return { ...day, sessions: day.sessions.slice(0, -1) };
+
+    case 'resumeNap':
+      if (phase !== 'awake' || !last || last.kind !== 'nap' || !last.wokeAt) throw invalid();
+      assertAfter(day, event.at);
+      return replaceLast(day, { ...last, wokeAt: null });
   }
 }
