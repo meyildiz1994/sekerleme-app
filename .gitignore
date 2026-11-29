@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# CI anahtar dosyasi
+asc_api_key.p8
