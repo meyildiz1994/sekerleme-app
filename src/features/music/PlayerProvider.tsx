@@ -1,3 +1,4 @@
+import { Asset } from 'expo-asset';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
@@ -24,6 +25,16 @@ function setVolume(player: AudioPlayer, volume: number) {
 }
 function setLoop(player: AudioPlayer, loop: boolean) {
   player.loop = loop;
+}
+
+// Kilit ekranı görseli: Lokum. Yerel dosya adresi (file://) olarak bir kez hazırlanır.
+let artworkUrl: Promise<string | undefined> | null = null;
+function lockScreenArtwork(): Promise<string | undefined> {
+  artworkUrl ??= Asset.fromModule(require('../../../assets/images/lokum/kilit-ekrani.png'))
+    .downloadAsync()
+    .then((a) => a.localUri ?? a.uri)
+    .catch(() => undefined);
+  return artworkUrl;
 }
 
 const PlayerContext = createContext<PlayerContextValue | null>(null);
@@ -64,8 +75,9 @@ export function PlayerProvider({ children }: PropsWithChildren) {
       setLoop(player, true);
       setVolume(player, timerVolume(Date.now(), timerEndsAt));
       player.play();
+      const artwork = await lockScreenArtwork();
       try {
-        player.setActiveForLockScreen(true, { title: sound.title, artist: tr.appName });
+        player.setActiveForLockScreen(true, { title: sound.title, artist: tr.appName, artworkUrl: artwork });
       } catch {
         // Kilit ekranı kontrolleri bazı platformlarda yok (web)
       }
