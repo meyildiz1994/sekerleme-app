@@ -3,6 +3,7 @@ export { Button } from './components/Button';
 export { Card } from './components/Card';
 export { Chip } from './components/Chip';
 export { DateField, formatDateKey, parseTurkishDate } from './components/DateField';
+export { parseClock, TimeField } from './components/TimeField';
 export { EmptyState } from './components/EmptyState';
 export { IconButton } from './components/IconButton';
 export { ListRow } from './components/ListRow';
