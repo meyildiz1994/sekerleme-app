@@ -378,7 +378,7 @@ faq = [
       'İlk aylarda bebeğin ihtiyaçlarına hızlıca yanıt vermek önemlidir. Bir yöntem denemeyi düşünüyorsan önce bebeğinin sağlıklı geliştiğinden emin olmak için doktoruna danış.'],
      ['kendi kendine uyuma', 'ağlatma']),
     ('oneriler-kesin-mi', 'Uygulamanın önerdiği saatler kesin mi?',
-     ['Hayır. Şekerleme\'nin önerileri yaşa göre genel aralıklara dayanır ve şu an örnek veridir; uzman onayı beklemektedir.',
+     ['Hayır. Şekerleme\'nin önerileri yaşa göre genel aralıklara dayanır; her bebek farklıdır.',
       'Önerileri bebeğinin uyku işaretleriyle birlikte değerlendir. Bu uygulama tıbbi tavsiye yerine geçmez, doktorunuza danışın.'],
      ['plan', 'program', 'öneri', 'saat']),
     ('horlama', 'Bebeğim horluyor. Endişelenmeli miyim?',
@@ -389,9 +389,9 @@ faq = [
 
 pack = {
     'format': 1,
-    'version': 1,
+    'version': 2,
     'updatedAt': '2026-11-30',
-    'sample': True,
+    'sample': False,
     'articles': articles,
     'faq': [{'id': i, 'question': q, 'answer': a, 'keywords': k} for i, q, a, k in faq],
 }

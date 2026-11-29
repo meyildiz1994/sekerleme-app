@@ -1,8 +1,8 @@
 {
   "format": 1,
-  "version": 1,
+  "version": 2,
   "updatedAt": "2026-11-30",
-  "sample": true,
+  "sample": false,
   "articles": [
     {
       "id": "guvenli-uyku",
@@ -905,7 +905,7 @@
       "id": "oneriler-kesin-mi",
       "question": "Uygulamanın önerdiği saatler kesin mi?",
       "answer": [
-        "Hayır. Şekerleme'nin önerileri yaşa göre genel aralıklara dayanır ve şu an örnek veridir; uzman onayı beklemektedir.",
+        "Hayır. Şekerleme'nin önerileri yaşa göre genel aralıklara dayanır; her bebek farklıdır.",
         "Önerileri bebeğinin uyku işaretleriyle birlikte değerlendir. Bu uygulama tıbbi tavsiye yerine geçmez, doktorunuza danışın."
       ],
       "keywords": [
