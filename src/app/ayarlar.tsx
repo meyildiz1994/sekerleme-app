@@ -1,7 +1,8 @@
+import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { tr } from '@/i18n/tr';
-import { AppText, Card, radius, spacing, touch, useAppTheme, type ThemePreference } from '@/ui';
+import { AppText, Button, Card, radius, spacing, touch, useAppTheme, type ThemePreference } from '@/ui';
 
 const OPTIONS: { value: ThemePreference; label: string }[] = [
   { value: 'dark', label: tr.settings.themeDark },
@@ -34,12 +35,18 @@ export default function SettingsScreen() {
           })}
         </View>
       </Card>
+      <Card>
+        <AppText variant="heading">{tr.settings.profile}</AppText>
+        <Link href="/profil" asChild>
+          <Button label={tr.settings.editProfile} variant="text" />
+        </Link>
+      </Card>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, padding: spacing.lg },
+  root: { flex: 1, padding: spacing.lg, gap: spacing.md },
   segment: { flexDirection: 'row', borderRadius: radius.pill, padding: spacing.xs, gap: spacing.xs },
   option: {
     flex: 1,

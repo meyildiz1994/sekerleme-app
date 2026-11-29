@@ -4,11 +4,13 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { DatabaseProvider, settings } from '@/data/DatabaseProvider';
+import { ProfileProvider, useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
 import { AppThemeProvider, EmptyState, useAppTheme } from '@/ui';
 
 function RootNavigator() {
   const { name, colors } = useAppTheme();
+  const { isReady } = useProfile();
 
   // Gezinme çubuklarının renkleri de tasarım tokenlarından gelir.
   const navigationTheme = useMemo(() => {
@@ -31,11 +33,18 @@ function RootNavigator() {
     <ThemeProvider value={navigationTheme}>
       <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen
-          name="ayarlar"
-          options={{ presentation: 'modal', headerShown: true, title: tr.settings.title }}
-        />
+        {/* Onay ve profil tamamlanmadan uygulamanın geri kalanı açılmaz */}
+        <Stack.Protected guard={isReady}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="ayarlar"
+            options={{ presentation: 'modal', headerShown: true, title: tr.settings.title }}
+          />
+          <Stack.Screen name="profil" options={{ headerShown: true, title: tr.profile.title }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!isReady}>
+          <Stack.Screen name="baslangic" />
+        </Stack.Protected>
       </Stack>
     </ThemeProvider>
   );
@@ -56,7 +65,9 @@ export default function RootLayout() {
       initialPreference={settings.getThemePreference()}
       onPreferenceChange={settings.setThemePreference}>
       <DatabaseProvider renderError={() => <DatabaseError />}>
-        <RootNavigator />
+        <ProfileProvider>
+          <RootNavigator />
+        </ProfileProvider>
       </DatabaseProvider>
     </AppThemeProvider>
   );

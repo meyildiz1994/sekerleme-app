@@ -21,14 +21,27 @@ export const ALL_SETTING_KEYS = Object.values(KEYS);
 const themePreferenceSchema = z.enum(['dark', 'light', 'system']);
 export type StoredThemePreference = z.infer<typeof themePreferenceSchema>;
 
+/** Bir ayar okunamazsa varsayılan kullanılır; ayar yüzünden uygulama açılmaz hale gelmez. */
+function safeRead(store: KeyValueStore, key: string): string | null {
+  try {
+    return store.getItemSync(key);
+  } catch {
+    return null;
+  }
+}
+
 export function createSettings(store: KeyValueStore) {
   return {
     getThemePreference(): StoredThemePreference | null {
-      const parsed = themePreferenceSchema.safeParse(store.getItemSync(KEYS.themePreference));
+      const parsed = themePreferenceSchema.safeParse(safeRead(store, KEYS.themePreference));
       return parsed.success ? parsed.data : null;
     },
     setThemePreference(value: StoredThemePreference) {
-      store.setItemSync(KEYS.themePreference, value);
+      try {
+        store.setItemSync(KEYS.themePreference, value);
+      } catch {
+        // Ayar kaydedilemese de uygulama çalışmaya devam eder (ör. web önizlemesi ilk saniye)
+      }
     },
     clear() {
       for (const key of ALL_SETTING_KEYS) store.removeItemSync(key);
