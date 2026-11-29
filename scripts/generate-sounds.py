@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""
+Şekerleme uyku seslerini sıfırdan üretir (sadece numpy + ffmpeg).
+
+Hiçbir kayıt ya da örnek kullanılmaz: gürültüler matematiksel olarak sentezlenir, ninniler
+telif süresi dolmuş (kamu malı) ezgilerin notalarından bu betikle çalınır. Bu yüzden seslerin
+tek sahibi projedir; lisans bilgisi assets/sounds/LICENSES.json içindedir.
+
+Çalıştırma:  python3 scripts/generate-sounds.py   (ffmpeg gerekir)
+Aynı tohum (seed) ile her seferinde aynı dosyalar üretilir.
+"""
+import os
+import subprocess
+import tempfile
+import wave
+
+import numpy as np
+
+OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'sounds')
+NOISE_RATE = 22050
+MUSIC_RATE = 44100
+LOOP_SECONDS = 120
+rng = np.random.default_rng(20261130)
+
+
+def normalize(x, peak=0.5):
+    x = x - np.mean(x)
+    return x * (peak / (np.max(np.abs(x)) + 1e-9))
+
+
+def seamless(x, rate, fade_s=2.0):
+    """Sonu başa çapraz geçişle bağlar: döngüde tık ya da boşluk duyulmaz."""
+    n = int(fade_s * rate)
+    head, body, tail = x[:n], x[n:-n], x[-n:]
+    t = np.linspace(0, 1, n)
+    # Eşit güçte çapraz geçiş (gürültüde ses seviyesi düşmesin)
+    joined = tail * np.cos(t * np.pi / 2) + head * np.sin(t * np.pi / 2)
+    return np.concatenate([body, joined])
+
+
+def lowpass(x, rate, cutoff):
+    """FFT ile yumuşak alçak geçiren süzgeç"""
+    spec = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / rate)
+    spec *= 1 / np.sqrt(1 + (f / cutoff) ** 4)
+    return np.fft.irfft(spec, len(x))
+
+
+def bandpass(x, rate, lo, hi):
+    spec = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / rate)
+    spec *= (1 / np.sqrt(1 + (lo / np.maximum(f, 1)) ** 4)) * (1 / np.sqrt(1 + (f / hi) ** 4))
+    return np.fft.irfft(spec, len(x))
+
+
+def colored(n, rate, exponent):
+    """1/f^exponent gürültü: 0 beyaz, 1 pembe, 2 kahverengi"""
+    spec = np.fft.rfft(rng.standard_normal(n))
+    f = np.fft.rfftfreq(n, 1 / rate)
+    f[0] = f[1]
+    spec /= f ** (exponent / 2)
+    return np.fft.irfft(spec, n)
+
+
+def noise_len(rate):
+    return int((LOOP_SECONDS + 2.0) * rate)
+
+
+def white():
+    n = noise_len(NOISE_RATE)
+    # Kulağı yormasın diye en tizler biraz kısılır
+    return normalize(lowpass(rng.standard_normal(n), NOISE_RATE, 8000), 0.35)
+
+
+def pink():
+    return normalize(colored(noise_len(NOISE_RATE), NOISE_RATE, 1.0), 0.45)
+
+
+def brown():
+    x = colored(noise_len(NOISE_RATE), NOISE_RATE, 2.0)
+    return normalize(bandpass(x, NOISE_RATE, 25, 4000), 0.5)
+
+
+def rain():
+    rate = NOISE_RATE
+    n = noise_len(rate)
+    bed = bandpass(colored(n, rate, 0.6), rate, 300, 7000)
+    # Damlalar: rastgele zamanlarda kısa, sönümlenen tıkırtılar
+    drops = np.zeros(n)
+    count = int(LOOP_SECONDS * 40)
+    pos = rng.integers(0, n - 400, count)
+    env = np.exp(-np.arange(400) / 40)
+    for p in pos:
+        drops[p:p + 400] += env * rng.standard_normal(400) * rng.uniform(0.2, 1.0)
+    drops = bandpass(drops, rate, 1500, 8000)
+    # Yavaş yoğunluk değişimi: yağmur bir artıp bir azalır
+    t = np.arange(n) / rate
+    swell = 1 + 0.15 * np.sin(2 * np.pi * t / 23) + 0.1 * np.sin(2 * np.pi * t / 37)
+    return normalize((normalize(bed, 1) + 0.35 * normalize(drops, 1)) * swell, 0.45)
+
+
+def waves():
+    rate = NOISE_RATE
+    n = noise_len(rate)
+    x = bandpass(colored(n, rate, 1.4), rate, 40, 3000)
+    t = np.arange(n) / rate
+    # Yaklaşık 9-11 saniyelik dalgalar
+    phase = 2 * np.pi * t / 10 + 0.6 * np.sin(2 * np.pi * t / 47)
+    env = 0.25 + 0.75 * (0.5 - 0.5 * np.cos(phase)) ** 1.6
+    return normalize(x * env, 0.5)
+
+
+def shush():
+    rate = NOISE_RATE
+    n = noise_len(rate)
+    x = bandpass(rng.standard_normal(n), rate, 1800, 6500)
+    t = np.arange(n) / rate
+    # "Şşşş... şşşş..." yaklaşık 1,6 saniyede bir, nefes gibi
+    cycle = (t % 1.6) / 1.6
+    env = np.where(cycle < 0.75, np.clip(np.sin(np.pi * cycle / 0.75), 0, None) ** 0.6, 0.0)
+    env = lowpass(env, rate, 30)
+    return normalize(x * (0.08 + env), 0.35)
+
+
+def heartbeat():
+    rate = NOISE_RATE
+    n = noise_len(rate)
+    t = np.arange(n) / rate
+    out = np.zeros(n)
+    beat = 60 / 68  # dakikada 68 atım
+    thump_len = int(0.18 * rate)
+    tt = np.arange(thump_len) / rate
+
+    def thump(freq, amp):
+        return amp * np.sin(2 * np.pi * freq * tt * (1 - 0.3 * tt / tt[-1])) * np.exp(-tt / 0.045)
+
+    lub, dub = thump(55, 1.0), thump(70, 0.7)
+    start = 0.0
+    while start < t[-1] - 1:
+        a = int(start * rate)
+        b = int((start + 0.28) * rate)
+        out[a:a + thump_len] += lub
+        out[b:b + thump_len] += dub
+        start += beat
+    # Rahim içi gibi boğuk bir zemin
+    bed = bandpass(colored(n, rate, 1.6), rate, 30, 500)
+    return normalize(lowpass(out, rate, 300) + 0.25 * normalize(bed, 1), 0.6)
+
+
+# ---------------------------------------------------------------------------
+# Ninniler: müzik kutusu tınısı
+# ---------------------------------------------------------------------------
+
+NOTES = {'C': -9, 'D': -7, 'E': -5, 'F': -4, 'G': -2, 'A': 0, 'B': 2}
+
+
+def freq(note):
+    """'C4', 'G#4', 'C5' gibi nota adından frekans (A4 = 440 Hz)"""
+    name, octave = note[:-1], int(note[-1])
+    semis = NOTES[name[0]] + (1 if '#' in name else 0) + (octave - 4) * 12
+    return 440 * 2 ** (semis / 12)
+
+
+def music_box(f, dur, rate):
+    length = dur + 1.8
+    t = np.arange(int(length * rate)) / rate
+    tone = (
+        np.sin(2 * np.pi * f * t)
+        + 0.35 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t / 0.4)
+        + 0.12 * np.sin(2 * np.pi * 3.01 * f * t) * np.exp(-t / 0.2)
+    )
+    env = np.minimum(1, t / 0.004) * np.exp(-t / 0.9)
+    return tone * env
+
+
+def render(melody, bpm, rate=MUSIC_RATE, repeats=3, gap_beats=3):
+    beat = 60 / bpm
+    total_beats = sum(d for _, d in melody)
+    song_len = (total_beats + gap_beats) * beat
+    out = np.zeros(int((song_len * repeats + 4) * rate))
+    pos = 0.0
+    for _ in range(repeats):
+        for note, d in melody:
+            if note != 'R':
+                tone = music_box(freq(note), d * beat, rate)
+                a = int(pos * rate)
+                out[a:a + len(tone)] += tone[: len(out) - a]
+            pos += d * beat
+        pos += gap_beats * beat
+    # Basit yankı: odada çalıyormuş gibi yumuşatır
+    for delay, gain in ((0.11, 0.25), (0.23, 0.15), (0.37, 0.08)):
+        d = int(delay * rate)
+        out[d:] += gain * out[:-d].copy()
+    out = lowpass(out, rate, 5000)
+    fade = int(3 * rate)
+    out[-fade:] *= np.linspace(1, 0, fade)
+    return normalize(out, 0.45)
+
+
+# Brahms, "Wiegenlied" Op. 49 No. 4 (1868). Besteci 1897'de öldü: kamu malı.
+BRAHMS = [
+    ('E4', .5), ('E4', .5), ('G4', 2), ('E4', .5), ('E4', .5), ('G4', 2),
+    ('E4', .5), ('G4', .5), ('C5', 1), ('B4', 1.5), ('A4', .5), ('A4', 1), ('G4', 1),
+    ('D4', .5), ('E4', .5), ('F4', 1), ('D4', 1), ('D4', .5), ('E4', .5), ('F4', 2),
+    ('D4', .5), ('F4', .5), ('B4', .5), ('A4', .5), ('G4', 1), ('B4', 1), ('C5', 2),
+    ('C4', .5), ('C4', .5), ('C5', 2), ('A4', .5), ('F4', .5), ('G4', 2),
+    ('E4', .5), ('C4', .5), ('F4', 1), ('G4', 1), ('A4', 1), ('G4', 2),
+    ('C4', .5), ('C4', .5), ('C5', 2), ('A4', .5), ('F4', .5), ('G4', 2),
+    ('E4', .5), ('C4', .5), ('F4', 1), ('E4', 1), ('D4', 1), ('C4', 2),
+]
+
+# "Ah! vous dirai-je, maman" (18. yy Fransız halk ezgisi; "Twinkle, Twinkle, Little Star"): kamu malı.
+TWINKLE = [
+    (n, 1) if i % 7 != 6 else (n, 2)
+    for i, n in enumerate(
+        'C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4 '
+        'G4 G4 F4 F4 E4 E4 D4 G4 G4 F4 F4 E4 E4 D4 '
+        'C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4'.split()
+    )
+]
+
+
+def encode(samples, rate, name, bitrate):
+    pcm = (np.clip(samples, -1, 1) * 32767).astype('<i2')
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
+        path = tmp.name
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(pcm.tobytes())
+    target = os.path.join(OUT, f'{name}.m4a')
+    subprocess.run(
+        ['ffmpeg', '-y', '-loglevel', 'error', '-i', path, '-c:a', 'aac', '-b:a', bitrate, '-map_metadata', '-1', target],
+        check=True,
+    )
+    os.remove(path)
+    print(f'{name}.m4a  {os.path.getsize(target) // 1024} KB')
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for name, make in (
+        ('beyaz-gurultu', white),
+        ('pembe-gurultu', pink),
+        ('kahverengi-gurultu', brown),
+        ('yagmur', rain),
+        ('dalgalar', waves),
+        ('sss', shush),
+        ('kalp-atisi', heartbeat),
+    ):
+        encode(seamless(make(), NOISE_RATE), NOISE_RATE, name, '64k')
+    encode(render(BRAHMS, 66), MUSIC_RATE, 'ninni-brahms', '96k')
+    encode(render(TWINKLE, 80), MUSIC_RATE, 'ninni-yildiz', '96k')
+
+
+if __name__ == '__main__':
+    main()
