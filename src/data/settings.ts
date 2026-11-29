@@ -6,7 +6,7 @@
  */
 import { z } from 'zod';
 
-import { DEFAULT_NOTIFICATION_PREFS, type NotificationPrefs } from '@/core';
+import { DEFAULT_NOTIFICATION_PREFS, DEFAULT_SCHEDULE_OPTIONS, SHORT_NAP_WAIT_OPTIONS, type NotificationPrefs } from '@/core';
 
 export type KeyValueStore = {
   getItemSync(key: string): string | null;
@@ -17,6 +17,9 @@ export type KeyValueStore = {
 const KEYS = {
   themePreference: 'settings.themePreference',
   notificationPrefs: 'settings.notificationPrefs',
+  shortNapWaitMin: 'settings.shortNapWaitMin',
+  /** "<gün>/<uyku kimliği>": beklemesi bitirilen son kısa uyku */
+  shortNapDismissed: 'state.shortNapDismissed',
 } as const;
 
 export const ALL_SETTING_KEYS = Object.values(KEYS);
@@ -42,6 +45,14 @@ function safeRead(store: KeyValueStore, key: string): string | null {
     return store.getItemSync(key);
   } catch {
     return null;
+  }
+}
+
+function safeWrite(store: KeyValueStore, key: string, value: string) {
+  try {
+    store.setItemSync(key, value);
+  } catch {
+    // Kaydedilemese de uygulama çalışmaya devam eder
   }
 }
 
@@ -75,6 +86,19 @@ export function createSettings(store: KeyValueStore) {
       } catch {
         // Kaydedilemezse bir sonraki açılışta varsayılanlar kullanılır
       }
+    },
+    getShortNapWaitMin(): number {
+      const value = Number(safeRead(store, KEYS.shortNapWaitMin));
+      return (SHORT_NAP_WAIT_OPTIONS as readonly number[]).includes(value) ? value : DEFAULT_SCHEDULE_OPTIONS.shortNapWaitMin;
+    },
+    setShortNapWaitMin(value: number) {
+      safeWrite(store, KEYS.shortNapWaitMin, String(value));
+    },
+    getShortNapDismissed(): string | null {
+      return safeRead(store, KEYS.shortNapDismissed);
+    },
+    setShortNapDismissed(value: string) {
+      safeWrite(store, KEYS.shortNapDismissed, value);
     },
     clear() {
       for (const key of ALL_SETTING_KEYS) store.removeItemSync(key);

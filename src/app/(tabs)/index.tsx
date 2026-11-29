@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DayTransitionError, type QuickAction } from '@/core';
 import { useDay } from '@/features/day/DayProvider';
+import { Countdown } from '@/features/day/Countdown';
 import { RetimeSheet } from '@/features/day/RetimeSheet';
 import { describeStatus } from '@/features/day/status';
 import { Timeline } from '@/features/day/Timeline';
@@ -68,7 +69,7 @@ export default function NowScreen() {
               <AppText variant="caption" style={styles.toastText} numberOfLines={1}>
                 {tr.now.saved(tr.now.actions[lastAction.action], tr.clock(lastAction.at))}
               </AppText>
-              {lastAction.action !== 'cancelPutDown' ? (
+              {lastAction.action !== 'cancelPutDown' && lastAction.action !== 'resumeNap' ? (
                 <ToastLink label={tr.now.changeTime} onPress={() => setRetimeOpen(true)} />
               ) : null}
               <ToastLink label={tr.now.undo} onPress={undo} />
@@ -96,6 +97,7 @@ export default function NowScreen() {
         <AppText variant="label" style={styles.center}>
           {status.label}
         </AppText>
+        {status.countdownTo ? <Countdown to={status.countdownTo} /> : null}
         {status.hero ? (
           <AppText variant="hero" style={styles.center} accessibilityRole="text">
             {status.hero}
@@ -114,12 +116,6 @@ export default function NowScreen() {
       </View>
 
       <HealthBanner />
-
-      {state.shortNapWait ? (
-        <Card tone="soft">
-          <AppText>{tr.now.shortNap(state.shortNapWait.napMinutes, tr.clock(state.shortNapWait.until))}</AppText>
-        </Card>
-      ) : null}
 
       <Timeline day={day.log} plan={state.plan} isSamplePlan={isSamplePlan} />
 

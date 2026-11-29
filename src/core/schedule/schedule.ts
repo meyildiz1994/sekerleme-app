@@ -46,7 +46,7 @@ export type NextAction =
   | { type: 'napInProgress'; napIndex: number; asleepAt: Date; wakeBy: Date; minutesUntilWakeBy: number }
   | { type: 'nightSleep'; since: Date };
 
-export type ShortNapWait = { napIndex: number; napMinutes: number; until: Date };
+export type ShortNapWait = { napIndex: number; sessionId: string; napMinutes: number; until: Date };
 
 export type NowState = {
   next: NextAction;
@@ -58,12 +58,17 @@ export type NowState = {
 export type ScheduleOptions = {
   /** Kısa uykudan sonra bekleme zamanlayıcısı (dk). Ayarlardan değiştirilebilir. */
   shortNapWaitMin: number;
+  /** Kullanıcı "Kaldırdım" dediyse o uykunun beklemesi gösterilmez */
+  dismissedShortNapId?: string | null;
 };
 
 /** Köprü uykusu süresi (dk) */
 export const CATNAP_MIN = 30;
 
-export const DEFAULT_SCHEDULE_OPTIONS: ScheduleOptions = { shortNapWaitMin: 10 };
+export const DEFAULT_SCHEDULE_OPTIONS: ScheduleOptions = { shortNapWaitMin: 10, dismissedShortNapId: null };
+
+/** Ayarlardan seçilebilen bekleme süreleri (dk) */
+export const SHORT_NAP_WAIT_OPTIONS = [5, 10, 15, 20] as const;
 
 function windowFrom(from: Date, range: { min: number; max: number }): TimeWindow {
   return {
@@ -170,11 +175,12 @@ export function planDay(day: DayLog, band: PlanBand, now: Date): PlannedDay {
 function findShortNapWait(day: DayLog, band: PlanBand, now: Date, options: ScheduleOptions): ShortNapWait | null {
   const last = lastSession(day);
   if (!last || last.kind !== 'nap' || !last.wokeAt) return null;
+  if (options.dismissedShortNapId === last.id) return null;
   const napMinutes = sessionSleepMinutes(last);
   if (napMinutes === null || napMinutes >= band.shortNapThresholdMin) return null;
   const until = addMinutes(last.wokeAt, options.shortNapWaitMin);
   if (now >= until) return null;
-  return { napIndex: completedNaps(day).length, napMinutes, until };
+  return { napIndex: completedNaps(day).length, sessionId: last.id, napMinutes, until };
 }
 
 export function computeNow(

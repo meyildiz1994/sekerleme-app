@@ -1,24 +1,35 @@
 /**
  * Şimdi ekranındaki butonlar: o anki duruma göre hangi kayıtlar yapılabilir, hangi gün kullanılır.
  */
-import type { NextAction } from '../schedule/schedule';
+import type { NextAction, ShortNapWait } from '../schedule/schedule';
 import { localDateKey } from '../time';
 import { getPhase, lastSession, type DayEvent, type DayLog } from './day';
 
-export type QuickAction = 'morningWoke' | 'putDownNap' | 'putDownNight' | 'fellAsleep' | 'wokeUp' | 'cancelPutDown';
+export type QuickAction =
+  | 'morningWoke'
+  | 'putDownNap'
+  | 'putDownNight'
+  | 'fellAsleep'
+  | 'wokeUp'
+  | 'cancelPutDown'
+  /** Kısa uykudan sonra beklerken tekrar daldı */
+  | 'resumeNap'
+  /** Beklemeyi bitir: tekrar dalmadı, kaldırıldı. Güne kayıt eklemez. */
+  | 'endShortNapWait';
 
 export type ActionSet = { primary: QuickAction; secondary: QuickAction[] };
 
 /** Gece yarısından sonra bu saate kadar önceki gün sürer (geç yatış, gece uyanması) */
 export const DAY_ROLLOVER_HOUR = 4;
 
-export function getActions(day: DayLog, next: NextAction): ActionSet {
+export function getActions(day: DayLog, next: NextAction, shortNapWait: ShortNapWait | null = null): ActionSet {
   const phase = getPhase(day);
   const last = lastSession(day);
   switch (phase) {
     case 'notStarted':
       return { primary: 'morningWoke', secondary: [] };
     case 'awake':
+      if (shortNapWait) return { primary: 'resumeNap', secondary: ['endShortNapWait'] };
       return next.type === 'bedtime'
         ? { primary: 'putDownNight', secondary: ['fellAsleep', 'putDownNap'] }
         : { primary: 'putDownNap', secondary: ['fellAsleep', 'putDownNight'] };
@@ -33,8 +44,15 @@ export function getActions(day: DayLog, next: NextAction): ActionSet {
   }
 }
 
+/** Güne kayıt eklemeyen eylemler */
+export type RecordedAction = Exclude<QuickAction, 'endShortNapWait'>;
+
+export function isRecordedAction(action: QuickAction): action is RecordedAction {
+  return action !== 'endShortNapWait';
+}
+
 /** Butonun ürettiği olay. Sabah uyanışı gece uykusundayken yeni bir gün açar (bkz. startsNewDay). */
-export function toEvent(action: QuickAction, at: Date, day: DayLog): DayEvent {
+export function toEvent(action: RecordedAction, at: Date, day: DayLog): DayEvent {
   const n = day.sessions.length + 1;
   switch (action) {
     case 'morningWoke':
@@ -49,6 +67,8 @@ export function toEvent(action: QuickAction, at: Date, day: DayLog): DayEvent {
       return { type: 'wokeUp', at };
     case 'cancelPutDown':
       return { type: 'cancelPutDown' };
+    case 'resumeNap':
+      return { type: 'resumeNap', at };
   }
 }
 

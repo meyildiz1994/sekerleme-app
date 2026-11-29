@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { getAge, splitAge } from '@/core';
 import { toBirthInfo } from '@/data';
+import { ShortNapSettings } from '@/features/day/ShortNapSettings';
 import { NotificationSettings } from '@/features/notifications/NotificationSettings';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
@@ -60,6 +61,8 @@ export default function SettingsScreen() {
           );
         })}
       </View>
+
+      <ShortNapSettings />
 
       <NotificationSettings />
     </Screen>
