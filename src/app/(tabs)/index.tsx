@@ -7,6 +7,7 @@ import { useDay } from '@/features/day/DayProvider';
 import { RetimeSheet } from '@/features/day/RetimeSheet';
 import { describeStatus } from '@/features/day/status';
 import { Timeline } from '@/features/day/Timeline';
+import { HealthBanner } from '@/features/notifications/HealthBanner';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
 import { AppText, Button, Card, IconButton, Mascot, Screen, fonts, spacing } from '@/ui';
@@ -111,6 +112,8 @@ export default function NowScreen() {
           </AppText>
         ) : null}
       </View>
+
+      <HealthBanner />
 
       {state.shortNapWait ? (
         <Card tone="soft">

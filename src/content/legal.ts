@@ -1,8 +1,7 @@
 /**
  * KVKK metinleri.
  *
- * TASLAK: Yayından önce bir hukukçu tarafından gözden geçirilmeli. Köşeli parantezli alanlar
- * (veri sorumlusu bilgileri) doldurulmalı.
+ * TASLAK: Yayından önce bir hukukçu tarafından gözden geçirilmeli.
  *
  * Metin değişince sürümü artır: kullanıcıdan yeni metin için yeniden onay istenir.
  * Reklam adımında reklam ortağı (Google AdMob) ve reklam onayı bu metinlere eklenecek.
@@ -13,7 +12,11 @@ export const LEGAL_VERSIONS = {
   healthData: '2026-11-30-taslak',
 } as const;
 
-export const CONTROLLER_PLACEHOLDER = '[Veri sorumlusunun adı / unvanı ve iletişim adresi]';
+/** Web sitesindeki gizlilik politikasıyla aynı: https://meyildiz.net/apps/sekerleme/privacy.html */
+export const CONTROLLER_NAME = 'Mehmed Emre Yıldız';
+export const CONTROLLER_CONTACT = 'Gun Sazak cad, Gulsima Apt no 85, 38000 Kayseri · hello@meyildiz.net';
+export const PRIVACY_POLICY_URL = 'https://meyildiz.net/apps/sekerleme/privacy.html';
+export const SUPPORT_URL = 'https://meyildiz.net/apps/sekerleme/support.html';
 
 export type LegalSection = { heading: string; body: string };
 
@@ -22,7 +25,7 @@ export const privacyNotice: { title: string; sections: LegalSection[] } = {
   sections: [
     {
       heading: 'Veri sorumlusu',
-      body: `6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında veri sorumlusu ${CONTROLLER_PLACEHOLDER}'dır.`,
+      body: `6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında veri sorumlusu ${CONTROLLER_NAME}'dır. İletişim: ${CONTROLLER_CONTACT}.`,
     },
     {
       heading: 'Hangi verileri işliyoruz?',
@@ -55,7 +58,7 @@ export const privacyNotice: { title: string; sections: LegalSection[] } = {
       body:
         'KVKK md. 11 uyarınca verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini ve silinmesini isteme ' +
         'gibi haklara sahipsiniz. Veriler cihazınızda olduğu için Ayarlar > "Tüm verilerimi sil" ile hepsini ' +
-        `anında silebilirsiniz. Diğer talepleriniz için: ${CONTROLLER_PLACEHOLDER}.`,
+        `anında silebilirsiniz. Diğer talepleriniz için: hello@meyildiz.net. Ayrıntılı gizlilik politikası: ${PRIVACY_POLICY_URL}`,
     },
   ],
 };

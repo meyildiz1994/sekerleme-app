@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { getAge, splitAge } from '@/core';
 import { toBirthInfo } from '@/data';
+import { NotificationSettings } from '@/features/notifications/NotificationSettings';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
 import { AppText, Card, IconButton, Mascot, radius, Screen, spacing, touch, useAppTheme, type ThemePreference } from '@/ui';
@@ -59,6 +60,8 @@ export default function SettingsScreen() {
           );
         })}
       </View>
+
+      <NotificationSettings />
     </Screen>
   );
 }
