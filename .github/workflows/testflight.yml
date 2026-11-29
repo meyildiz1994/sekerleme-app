@@ -48,6 +48,13 @@ jobs:
         run: |
           printf '%s' "$ASC_API_KEY_P8" > "$EXPO_ASC_API_KEY_PATH"
 
+      # İlk derlemede dağıtım sertifikası ve profil yok; EAS bunları yalnızca etkileşimli
+      # modda oluşturuyor. Sahte terminalde varsayılan yanıtlarla (Enter) bir kez kurulur,
+      # sonraki çalıştırmalarda "zaten kurulu" deyip geçer.
+      - name: İmza sertifikası ve profili hazırla
+        timeout-minutes: 10
+        run: yes '' | script -qefc "eas credentials:configure-build --platform ios --profile production" /dev/null
+
       - name: iOS derlemesi
         run: eas build --platform ios --profile production --non-interactive
 
