@@ -5,7 +5,7 @@ import { getAge, splitAge } from '@/core';
 import { toBirthInfo } from '@/data';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
-import { AppText, Button, Card, Chip, Mascot, Screen, spacing, useAppTheme } from '@/ui';
+import { AppText, Card, Chip, IconButton, Mascot, Screen, spacing, useAppTheme } from '@/ui';
 
 /**
  * Ana ekran: "Şu an ne yapmalıyım?"
@@ -23,7 +23,7 @@ export default function NowScreen() {
       title={tr.now.greeting(baby?.name ?? '')}
       headerRight={
         <Link href="/ayarlar" asChild>
-          <Button label={tr.now.settings} variant="text" />
+          <IconButton icon={{ ios: 'gearshape', android: 'settings', web: 'settings' }} label={tr.now.settings} />
         </Link>
       }>
       <View style={styles.center}>

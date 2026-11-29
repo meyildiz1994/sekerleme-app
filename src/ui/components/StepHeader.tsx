@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useAppTheme } from '../theme';
 import { spacing } from '../tokens';
 import { AppText } from './AppText';
+import { IconButton } from './IconButton';
 
 type Props = {
   step: number;
@@ -20,11 +21,7 @@ export function StepHeader({ step, total, onBack, backLabel, rightLabel, onRight
     <View style={styles.root}>
       <View style={styles.side}>
         {onBack ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={backLabel} onPress={onBack} hitSlop={12} style={styles.hit}>
-            <AppText variant="title" style={[styles.chevron, { color: colors.text }]}>
-              ‹
-            </AppText>
-          </Pressable>
+          <IconButton icon={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} label={backLabel} onPress={onBack} />
         ) : null}
       </View>
       <View style={styles.dots} accessibilityLabel={`${step} / ${total}`}>
@@ -57,7 +54,6 @@ const styles = StyleSheet.create({
   side: { width: 72 },
   right: { alignItems: 'flex-end' },
   hit: { minHeight: 44, minWidth: 44, justifyContent: 'center' },
-  chevron: { fontSize: 40, lineHeight: 44 },
   dots: { flex: 1, flexDirection: 'row', justifyContent: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   current: { width: 24 },

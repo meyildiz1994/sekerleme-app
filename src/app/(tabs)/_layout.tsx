@@ -1,64 +1,42 @@
-import { Tabs } from 'expo-router';
-import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { NativeTabs } from 'expo-router/native-tabs';
 
 import { tr } from '@/i18n/tr';
-import { AppText, spacing, useAppTheme } from '@/ui';
+import { useAppTheme } from '@/ui';
 
-type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
-
-const LABELS: Record<string, string> = {
-  index: tr.tabs.now,
-  gunluk: tr.tabs.log,
-  muzik: tr.tabs.music,
-  rehber: tr.tabs.guide,
-};
-
-/** Sade, yazılı sekme çubuğu: seçili sekme kalın ve koyu. */
-function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
-  const { colors } = useAppTheme();
-  return (
-    <View
-      style={[
-        styles.bar,
-        { backgroundColor: colors.background, borderTopColor: colors.border, paddingBottom: Math.max(insets.bottom, spacing.sm) },
-      ]}
-      accessibilityRole="tablist">
-      {state.routes.map((route, index) => {
-        const focused = state.index === index;
-        return (
-          <Pressable
-            key={route.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: focused }}
-            onPress={() => {
-              if (!focused) navigateToTab(route.key);
-            }}
-            style={styles.tab}>
-            <AppText variant={focused ? 'label' : 'body'} tone={focused ? 'default' : 'secondary'}>
-              {LABELS[route.name] ?? route.name}
-            </AppText>
-            <View style={[styles.indicator, focused && { backgroundColor: colors.accent }]} />
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
+/**
+ * Yerel sekme çubuğu. iOS 26'da sistemin Liquid Glass sekme çubuğu çizilir ve aşağı kaydırınca
+ * küçülür; eski iOS'ta standart sekme çubuğu, Android'de Material 3 alt gezinme kullanılır.
+ */
 export default function TabsLayout() {
+  const { colors } = useAppTheme();
+
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
-      <Tabs.Screen name="index" />
-      <Tabs.Screen name="gunluk" />
-      <Tabs.Screen name="muzik" />
-      <Tabs.Screen name="rehber" />
-    </Tabs>
+    <NativeTabs
+      minimizeBehavior="onScrollDown"
+      tintColor={colors.primary}
+      backgroundColor={colors.surface}
+      indicatorColor={colors.primarySoft}
+      iconColor={{ default: colors.textSecondary, selected: colors.primary }}
+      labelStyle={{ default: { color: colors.textSecondary }, selected: { color: colors.primary } }}>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>{tr.tabs.now}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'moon.stars', selected: 'moon.stars.fill' }} md="bedtime" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="gunluk">
+        <NativeTabs.Trigger.Label>{tr.tabs.log}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'calendar', selected: 'calendar' }} md="calendar_month" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="muzik">
+        <NativeTabs.Trigger.Label>{tr.tabs.music}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'music.note', selected: 'music.note' }} md="music_note" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="rehber">
+        <NativeTabs.Trigger.Label>{tr.tabs.guide}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} md="menu_book" />
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }
-
-const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.sm },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, gap: 4 },
-  indicator: { width: 6, height: 6, borderRadius: 3 },
-});

@@ -5,7 +5,7 @@ import { getAge, splitAge } from '@/core';
 import { toBirthInfo } from '@/data';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
-import { AppText, Button, Card, Mascot, radius, Screen, spacing, touch, useAppTheme, type ThemePreference } from '@/ui';
+import { AppText, Card, IconButton, Mascot, radius, Screen, spacing, touch, useAppTheme, type ThemePreference } from '@/ui';
 
 const OPTIONS: { value: ThemePreference; label: string }[] = [
   { value: 'light', label: tr.settings.themeLight },
@@ -21,7 +21,9 @@ export default function SettingsScreen() {
   return (
     <Screen
       title={tr.settings.title}
-      headerRight={<Button variant="text" label={tr.settings.close} onPress={() => router.back()} />}>
+      headerRight={
+        <IconButton icon={{ ios: 'xmark', android: 'close', web: 'close' }} label={tr.settings.close} onPress={() => router.back()} />
+      }>
       <Link href="/profil" asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.settings.editProfile}>
           <Card style={styles.babyRow}>

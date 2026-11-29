@@ -33,7 +33,7 @@ export function Screen({ title, headerRight, topBar, footer, scroll = true, cent
         locations={[0, 0.55]}
         style={StyleSheet.absoluteFill}
       />
-      <SafeAreaView edges={['top', 'left', 'right']} style={styles.root}>
+      <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.root}>
         {topBar}
         {title ? (
           <View style={styles.header}>
@@ -69,5 +69,5 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.md, flexGrow: 1 },
   centered: { justifyContent: 'center', alignItems: 'center' },
-  footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm },
+  footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm, gap: spacing.sm },
 });
