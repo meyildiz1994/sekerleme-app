@@ -1,4 +1,4 @@
-import { lastSession, minutesBetween, type DayLog, type NowState } from '@/core';
+import { lastSession, minutesBetween, openNightWaking, type DayLog, type NowState } from '@/core';
 import { tr } from '@/i18n/tr';
 import type { MascotMood } from '@/ui';
 
@@ -69,6 +69,11 @@ export function describeStatus(state: NowState, day: DayLog, now: Date): StatusV
       const asleep = lastSession(day)?.asleepAt;
       if (!asleep) {
         return { label: s.settlingNight, ...amount(minutesBetween(next.since, now), true), mood: 'yawning' };
+      }
+      const waking = openNightWaking(day);
+      if (waking) {
+        const count = lastSession(day)?.wakings?.length ?? 1;
+        return { label: s.nightWaking, ...amount(minutesBetween(waking.at, now), true), body: s.nightWakingBody(count), mood: 'yawning' };
       }
       return { label: s.night, ...amount(minutesBetween(asleep, now), true), body: s.nightBody(tr.clock(asleep)), mood: 'sleeping' };
     }

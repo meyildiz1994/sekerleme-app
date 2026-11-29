@@ -1,12 +1,15 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { sessionSleepMinutes, type DayLog, type DaySummary, type SleepSession } from '@/core';
+import { sessionSleepMinutes, type DayLog, type DaySummary, type NightWaking, type SleepSession } from '@/core';
 import { tr } from '@/i18n/tr';
 import { AppText, Card, Chip, EmptyState, spacing, useAppTheme } from '@/ui';
 
 import { durationOrNone } from './format';
 
-export type EditTarget = { kind: 'morning' } | { kind: 'session'; session: SleepSession; label: string };
+export type EditTarget =
+  | { kind: 'morning' }
+  | { kind: 'session'; session: SleepSession; label: string }
+  | { kind: 'waking'; sessionId: string; index: number; waking: NightWaking; label: string };
 
 type Props = {
   log: DayLog | null;
@@ -55,12 +58,21 @@ export function DayView({ log, summary, onEdit }: Props) {
         {log.sessions.map((s) => {
           const label = s.kind === 'nap' ? tr.now.napRow(++napNo) : tr.now.nightRow;
           return (
-            <Row
-              key={s.id}
-              label={label}
-              value={sessionText(s)}
-              onPress={() => onEdit({ kind: 'session', session: s, label })}
-            />
+            <View key={s.id}>
+              <Row label={label} value={sessionText(s)} onPress={() => onEdit({ kind: 'session', session: s, label })} />
+              {(s.wakings ?? []).map((w, i) => {
+                const wakingLabel = tr.log.wakingRow(i + 1);
+                return (
+                  <Row
+                    key={`${s.id}-w${i}`}
+                    label={wakingLabel}
+                    value={wakingText(w)}
+                    nested
+                    onPress={() => onEdit({ kind: 'waking', sessionId: s.id, index: i, waking: w, label: wakingLabel })}
+                  />
+                );
+              })}
+            </View>
           );
         })}
         <AppText variant="caption" tone="secondary" style={styles.disclaimer}>
@@ -79,6 +91,12 @@ function sessionText(s: SleepSession): string {
   return tr.clock(start);
 }
 
+function wakingText(w: NightWaking): string {
+  if (!w.backAsleepAt) return `${tr.clock(w.at)} · ${tr.log.wakingOpen}`;
+  const min = Math.round((w.backAsleepAt.getTime() - w.at.getTime()) / 60_000);
+  return `${tr.clock(w.at)}–${tr.clock(w.backAsleepAt)} · ${tr.log.awakeFor(min)}`;
+}
+
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <View style={styles.stat}>
@@ -95,16 +113,18 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   );
 }
 
-function Row({ label, value, onPress }: { label: string; value: string; onPress: () => void }) {
+function Row({ label, value, onPress, nested }: { label: string; value: string; onPress: () => void; nested?: boolean }) {
   const { colors } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}, ${value}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, { borderTopColor: colors.border }, pressed && styles.pressed]}>
-      <View style={[styles.dot, { backgroundColor: colors.accent }]} />
-      <AppText style={styles.flex}>{label}</AppText>
+      style={({ pressed }) => [styles.row, nested && styles.nested, { borderTopColor: colors.border }, pressed && styles.pressed]}>
+      <View style={[styles.dot, nested && styles.smallDot, { backgroundColor: nested ? colors.caution : colors.accent }]} />
+      <AppText style={styles.flex} tone={nested ? 'secondary' : undefined}>
+        {label}
+      </AppText>
       <AppText variant="label">{value}</AppText>
       <AppText tone="secondary">›</AppText>
     </Pressable>
@@ -125,6 +145,8 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   dot: { width: 10, height: 10, borderRadius: 5 },
+  nested: { paddingLeft: spacing.lg },
+  smallDot: { width: 6, height: 6, borderRadius: 3 },
   flex: { flex: 1 },
   pressed: { opacity: 0.6 },
   disclaimer: { marginTop: spacing.sm },

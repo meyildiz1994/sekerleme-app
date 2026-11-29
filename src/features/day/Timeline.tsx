@@ -27,7 +27,9 @@ function rows(day: DayLog, plan: PlannedDay): Row[] {
         done: true,
       });
     } else {
-      result.push({ key: s.id, label: tr.now.nightRow, value: tr.clock(start), done: true });
+      const count = s.wakings?.length ?? 0;
+      const value = count ? `${tr.clock(start)} · ${tr.now.status.nightWakings(count)}` : tr.clock(start);
+      result.push({ key: s.id, label: tr.now.nightRow, value, done: true });
     }
   }
   if (!day.sessions.some((s) => s.kind === 'night')) {

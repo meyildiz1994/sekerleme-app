@@ -3,7 +3,7 @@
  */
 import type { NextAction, ShortNapWait } from '../schedule/schedule';
 import { localDateKey } from '../time';
-import { getPhase, lastSession, type DayEvent, type DayLog } from './day';
+import { getPhase, lastSession, openNightWaking, type DayEvent, type DayLog } from './day';
 
 export type QuickAction =
   | 'morningWoke'
@@ -15,7 +15,10 @@ export type QuickAction =
   /** Kısa uykudan sonra beklerken tekrar daldı */
   | 'resumeNap'
   /** Beklemeyi bitir: tekrar dalmadı, kaldırıldı. Güne kayıt eklemez. */
-  | 'endShortNapWait';
+  | 'endShortNapWait'
+  /** Gece uyanması */
+  | 'nightWoke'
+  | 'backAsleep';
 
 export type ActionSet = { primary: QuickAction; secondary: QuickAction[] };
 
@@ -38,9 +41,10 @@ export function getActions(day: DayLog, next: NextAction, shortNapWait: ShortNap
     case 'napping':
       return { primary: 'wokeUp', secondary: [] };
     case 'night':
-      return last?.asleepAt
-        ? { primary: 'morningWoke', secondary: [] }
-        : { primary: 'fellAsleep', secondary: ['cancelPutDown'] };
+      if (!last?.asleepAt) return { primary: 'fellAsleep', secondary: ['cancelPutDown'] };
+      return openNightWaking(day)
+        ? { primary: 'backAsleep', secondary: ['morningWoke'] }
+        : { primary: 'nightWoke', secondary: ['morningWoke'] };
   }
 }
 
@@ -75,6 +79,10 @@ export function toEvent(action: RecordedAction, at: Date, day: DayLog): DayEvent
       return { type: 'cancelPutDown' };
     case 'resumeNap':
       return { type: 'resumeNap', at };
+    case 'nightWoke':
+      return { type: 'nightWoke', at };
+    case 'backAsleep':
+      return { type: 'backAsleep', at };
   }
 }
 

@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gte, inArray, lte } from 'drizzle-orm';
 
 import type { DayLog, SleepSession } from '@/core';
 
-import { days, sleepSessions } from '../schema';
+import { days, sleepSessions, type StoredWaking } from '../schema';
 import { createId, type AppDatabase } from '../types';
 
 export type StoredDay = {
@@ -15,7 +15,19 @@ export type StoredDay = {
 type SessionRow = typeof sleepSessions.$inferSelect;
 
 function toSession(row: SessionRow): SleepSession {
-  return { id: row.id, kind: row.kind, putDownAt: row.putDownAt, asleepAt: row.asleepAt, wokeAt: row.wokeAt };
+  const session: SleepSession = { id: row.id, kind: row.kind, putDownAt: row.putDownAt, asleepAt: row.asleepAt, wokeAt: row.wokeAt };
+  if (row.wakings?.length) {
+    session.wakings = row.wakings.map((w) => ({
+      at: new Date(w.at),
+      backAsleepAt: w.backAsleepAt === null ? null : new Date(w.backAsleepAt),
+    }));
+  }
+  return session;
+}
+
+function toWakingsColumn(session: SleepSession): StoredWaking[] | null {
+  if (!session.wakings?.length) return null;
+  return session.wakings.map((w) => ({ at: w.at.getTime(), backAsleepAt: w.backAsleepAt?.getTime() ?? null }));
 }
 
 function loadSessions(db: AppDatabase, dayIds: string[]): Map<string, SleepSession[]> {
@@ -92,7 +104,7 @@ export function saveDay(db: AppDatabase, babyId: string, dayKey: string, log: Da
     }
     if (log.sessions.length > 0) {
       tx.insert(sleepSessions)
-        .values(log.sessions.map((s, position) => ({ ...s, dayId: id, position })))
+        .values(log.sessions.map((s, position) => ({ ...s, wakings: toWakingsColumn(s), dayId: id, position })))
         .run();
     }
     return { id, dayKey, log };

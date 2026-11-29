@@ -4,10 +4,13 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import {
   DayTransitionError,
   removeSession,
+  removeWaking,
   setMorningWake,
   updateSessionTime,
+  updateWakingTime,
   type DayLog,
   type SessionTimeField,
+  type WakingTimeField,
 } from '@/core';
 import { TimeStepper } from '@/features/day/TimeStepper';
 import { tr } from '@/i18n/tr';
@@ -22,8 +25,9 @@ type Props = {
   onClose: () => void;
 };
 
-type Field = 'morning' | SessionTimeField;
+type Field = 'morning' | SessionTimeField | WakingTimeField;
 const SESSION_FIELDS: SessionTimeField[] = ['putDownAt', 'asleepAt', 'wokeAt'];
+const WAKING_FIELDS: WakingTimeField[] = ['at', 'backAsleepAt'];
 
 /** Geçmiş bir kaydı düzeltme: önce hangi saat, sonra ±5/±15 dk. Kayıt silinebilir. */
 export function EditEntrySheet({ target, log, onSave, onClose }: Props) {
@@ -52,10 +56,24 @@ export function EditEntrySheet({ target, log, onSave, onClose }: Props) {
   const save = () => {
     if (!target || !field) return;
     if (field === 'morning') apply(() => setMorningWake(log, value));
-    else if (target.kind === 'session') apply(() => updateSessionTime(log, target.session.id, field, value));
+    else if (target.kind === 'session' && field !== 'at' && field !== 'backAsleepAt') {
+      apply(() => updateSessionTime(log, target.session.id, field, value));
+    } else if (target.kind === 'waking' && (field === 'at' || field === 'backAsleepAt')) {
+      apply(() => updateWakingTime(log, target.sessionId, target.index, field, value));
+    }
   };
 
-  const title = target?.kind === 'session' ? target.label : tr.log.fields.morning;
+  const title = target && target.kind !== 'morning' ? target.label : tr.log.fields.morning;
+  const fieldRows: { key: Field; at: Date | null }[] =
+    target?.kind === 'session'
+      ? SESSION_FIELDS.map((f) => ({ key: f, at: target.session[f] }))
+      : target?.kind === 'waking'
+        ? WAKING_FIELDS.map((f) => ({ key: f, at: target.waking[f] }))
+        : [];
+  const remove = () => {
+    if (target?.kind === 'session') apply(() => removeSession(log, target.session.id));
+    else if (target?.kind === 'waking') apply(() => removeWaking(log, target.sessionId, target.index));
+  };
 
   return (
     <Modal visible={target !== null} transparent animationType="slide" onRequestClose={onClose} onShow={reset}>
@@ -81,10 +99,9 @@ export function EditEntrySheet({ target, log, onSave, onClose }: Props) {
             ) : null}
             <Button label={tr.now.retimeSave} onPress={save} />
           </>
-        ) : target?.kind === 'session' ? (
+        ) : fieldRows.length ? (
           <>
-            {SESSION_FIELDS.map((f) => {
-              const at = target.session[f];
+            {fieldRows.map(({ key: f, at }) => {
               if (!at) return null;
               return (
                 <Pressable
@@ -111,7 +128,7 @@ export function EditEntrySheet({ target, log, onSave, onClose }: Props) {
               label={confirmDelete ? tr.log.confirmDelete : tr.log.deleteEntry}
               onPress={() => {
                 if (!confirmDelete) setConfirmDelete(true);
-                else apply(() => removeSession(log, target.session.id));
+                else remove();
               }}
             />
           </>

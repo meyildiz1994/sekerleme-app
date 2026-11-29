@@ -23,6 +23,9 @@ export function toExportJson(data: ExportedData): string {
           putDownAt: iso(s.putDownAt),
           asleepAt: iso(s.asleepAt),
           wokeAt: iso(s.wokeAt),
+          ...(s.wakings?.length
+            ? { wakings: s.wakings.map((w) => ({ at: iso(w.at), backAsleepAt: iso(w.backAsleepAt) })) }
+            : {}),
         })),
       })),
       consents: data.consents.map((c) => ({ kind: c.kind, version: c.version, granted: c.granted, at: iso(c.at) })),
@@ -73,6 +76,10 @@ export function toSessionsCsv(data: ExportedData): string {
         formatDateTime(s.wokeAt),
         minutes,
       ]);
+      for (const w of s.wakings ?? []) {
+        const awake = w.backAsleepAt ? Math.round((w.backAsleepAt.getTime() - w.at.getTime()) / 60000) : '';
+        rows.push([date, t.nightWaking, '', formatDateTime(w.backAsleepAt), formatDateTime(w.at), awake]);
+      }
     }
   }
   return '﻿' + rows.map((r) => r.map(cell).join(';')).join('\r\n') + '\r\n';

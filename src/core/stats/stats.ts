@@ -4,7 +4,7 @@
  * Bir "gün" sabah uyanışıyla başlar ve ertesi sabahın uyanışıyla biter: o akşam başlayan gece
  * uykusu bu güne sayılır. Böylece "toplam uyku" 24 saatlik bir dönemi kapsar.
  */
-import type { DayLog, SleepSession } from '../day/day';
+import { wakingMinutes, type DayLog, type SleepSession } from '../day/day';
 import type { PlanBand } from '../plan/schema';
 import { minutesBetween } from '../time';
 
@@ -33,7 +33,8 @@ function sleptMinutes(s: SleepSession, end: Date | null): number | null {
   if (!s.asleepAt) return null;
   const until = s.wokeAt ?? end;
   if (!until || until < s.asleepAt) return null;
-  return minutesBetween(s.asleepAt, until);
+  // Gece uyanmaları uykudan düşülür
+  return Math.max(0, minutesBetween(s.asleepAt, until) - wakingMinutes(s, until));
 }
 
 export function compareToRange(minutes: number, hours: { min: number; max: number }): Comparison {
