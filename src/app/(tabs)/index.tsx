@@ -1,22 +1,56 @@
 import { Link } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { getAge, splitAge } from '@/core';
-import { toBirthInfo } from '@/data';
+import { DayTransitionError, type QuickAction } from '@/core';
+import { useDay } from '@/features/day/DayProvider';
+import { RetimeSheet } from '@/features/day/RetimeSheet';
+import { describeStatus } from '@/features/day/status';
+import { Timeline } from '@/features/day/Timeline';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
-import { AppText, Card, Chip, IconButton, Mascot, Screen, spacing, useAppTheme } from '@/ui';
+import { AppText, Button, Card, IconButton, Mascot, Screen, fonts, spacing } from '@/ui';
 
-/**
- * Ana ekran: "Şu an ne yapmalıyım?"
- * Adım 5'te büyük sayı sıradaki uykuya kalan süreyi gösterecek; şimdilik bebeğin yaşı.
- */
+const TOAST_MS = 12_000;
+
+/** Bildirim şeridindeki küçük bağlantı; dokunma alanı 44pt kalır. */
+function ToastLink({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      hitSlop={8}
+      style={({ pressed }) => [styles.toastLink, pressed && styles.pressed]}>
+      <AppText variant="caption" style={styles.toastLinkText}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
+/** Ana ekran: "Şu an ne yapmalıyım?" Tek büyük buton, altta günün özeti. */
 export default function NowScreen() {
-  const { colors } = useAppTheme();
   const { baby } = useProfile();
-  const ageInfo = baby ? getAge(toBirthInfo(baby), new Date()) : null;
-  const age = ageInfo ? splitAge(ageInfo.chronologicalDays) : null;
-  const showMonths = !!age && age.months > 0;
+  const { now, day, state, actions, lastAction, perform, undo, retime, dismissLastAction, isSamplePlan } = useDay();
+  const [error, setError] = useState<string | null>(null);
+  const [retimeOpen, setRetimeOpen] = useState(false);
+  const status = describeStatus(state, day.log, now);
+
+  // Kaydedildi bildirimi bir süre sonra kendiliğinden kapanır
+  useEffect(() => {
+    if (!lastAction || retimeOpen) return;
+    const timer = setTimeout(dismissLastAction, TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [lastAction, retimeOpen, dismissLastAction]);
+
+  const run = (action: QuickAction) => {
+    try {
+      setError(null);
+      perform(action);
+    } catch (e) {
+      setError(e instanceof DayTransitionError ? tr.now.errors[e.code] : tr.now.errors.invalidTransition);
+    }
+  };
 
   return (
     <Screen
@@ -25,35 +59,94 @@ export default function NowScreen() {
         <Link href="/ayarlar" asChild>
           <IconButton icon={{ ios: 'gearshape', android: 'settings', web: 'settings' }} label={tr.now.settings} />
         </Link>
+      }
+      footer={
+        <>
+          {lastAction ? (
+            <Card tone="soft" style={styles.toast} accessibilityLiveRegion="polite">
+              <AppText variant="caption" style={styles.toastText} numberOfLines={1}>
+                {tr.now.saved(tr.now.actions[lastAction.action], tr.clock(lastAction.at))}
+              </AppText>
+              {lastAction.action !== 'cancelPutDown' ? (
+                <ToastLink label={tr.now.changeTime} onPress={() => setRetimeOpen(true)} />
+              ) : null}
+              <ToastLink label={tr.now.undo} onPress={undo} />
+            </Card>
+          ) : null}
+          {error ? (
+            <AppText tone="caution" style={styles.center}>
+              {error}
+            </AppText>
+          ) : null}
+          <Button size="big" label={tr.now.actions[actions.primary]} onPress={() => run(actions.primary)} />
+          {actions.secondary.length > 0 ? (
+            <View style={styles.secondary}>
+              {actions.secondary.map((action) => (
+                <View key={action} style={styles.secondaryItem}>
+                  <Button variant="soft" label={tr.now.actions[action]} onPress={() => run(action)} />
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </>
       }>
-      <View style={styles.center}>
-        <Mascot mood="happy" size={190} />
-        {ageInfo ? (
-          <View style={styles.chips}>
-            <Chip dotColor={colors.accent} label={tr.now.planChip(ageInfo.planAgeMonths, ageInfo.isCorrected)} />
-          </View>
+      <View style={styles.status}>
+        <Mascot mood={status.mood} size={150} />
+        <AppText variant="label" style={styles.center}>
+          {status.label}
+        </AppText>
+        {status.hero ? (
+          <AppText variant="hero" style={styles.center} accessibilityRole="text">
+            {status.hero}
+          </AppText>
         ) : null}
-        {age ? (
-          <View style={styles.hero}>
-            <AppText variant="label">{tr.now.ageLabel}</AppText>
-            <AppText variant="hero">{showMonths ? age.months : age.days}</AppText>
-            <AppText variant="title">{showMonths ? tr.now.unitMonths : tr.now.unitDays}</AppText>
-            {showMonths && age.days > 0 ? (
-              <AppText tone="secondary">{tr.now.plusDays(age.days)}</AppText>
-            ) : null}
-          </View>
+        {status.unit ? (
+          <AppText variant="title" style={styles.center}>
+            {status.unit}
+          </AppText>
+        ) : null}
+        {status.body ? (
+          <AppText tone="secondary" style={[styles.center, styles.body]}>
+            {status.body}
+          </AppText>
         ) : null}
       </View>
-      <Card tone="soft">
-        <AppText variant="heading">{tr.now.planComingTitle}</AppText>
-        <AppText tone="secondary">{tr.now.planComingBody}</AppText>
-      </Card>
+
+      {state.shortNapWait ? (
+        <Card tone="soft">
+          <AppText>{tr.now.shortNap(state.shortNapWait.napMinutes, tr.clock(state.shortNapWait.until))}</AppText>
+        </Card>
+      ) : null}
+
+      <Timeline day={day.log} plan={state.plan} isSamplePlan={isSamplePlan} />
+
+      {lastAction ? (
+        <RetimeSheet
+          visible={retimeOpen}
+          initial={lastAction.at}
+          onSave={retime}
+          onClose={() => setRetimeOpen(false)}
+        />
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
-  chips: { flexDirection: 'row', gap: spacing.sm },
-  hero: { alignItems: 'center' },
+  status: { alignItems: 'center', paddingVertical: spacing.sm },
+  center: { textAlign: 'center' },
+  body: { paddingHorizontal: spacing.md, marginTop: spacing.xs },
+  secondary: { flexDirection: 'row', gap: spacing.sm },
+  secondaryItem: { flex: 1 },
+  toast: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
+    gap: spacing.xs,
+  },
+  toastText: { flex: 1 },
+  toastLink: { minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm },
+  toastLinkText: { fontFamily: fonts.bold, textDecorationLine: 'underline' },
+  pressed: { opacity: 0.6 },
 });
