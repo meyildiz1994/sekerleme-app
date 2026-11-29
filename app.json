@@ -9,7 +9,17 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.sekerleme.app",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "tr",
+        "CFBundleLocalizations": [
+          "tr"
+        ],
+        "NSPhotoLibraryAddUsageDescription": "Haftalık uyku özetini fotoğraflarına kaydedebilmen için kullanılır."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -76,6 +86,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "meyildiz",
+    "extra": {
+      "eas": {
+        "projectId": "4eac4ac7-8227-4f60-a79d-056c3741f230"
+      }
     }
   }
 }

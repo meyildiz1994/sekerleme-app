@@ -1,0 +1,59 @@
+# iOS derlemesini EAS'te alır ve TestFlight'a gönderir.
+# Elle çalışır: GitHub > Actions > "TestFlight" > Run workflow.
+# Gerekli gizli değişkenler (Settings > Secrets and variables > Actions):
+#   EXPO_TOKEN        expo.dev > Account settings > Access tokens
+#   ASC_API_KEY_P8    App Store Connect API anahtarının .p8 dosyasının içeriği
+# Anahtar kimliği ve Issuer ID gizli değil, aşağıda açık yazılı ("Sekerleme EAS" anahtarı).
+name: TestFlight
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_ASC_API_KEY_PATH: ${{ github.workspace }}/asc_api_key.p8
+      EXPO_ASC_KEY_ID: 22677JN8XJ
+      EXPO_ASC_ISSUER_ID: 6decd3bc-7ecf-4b09-a566-29c944aea395
+      EXPO_APPLE_TEAM_ID: G73Q59X7Y6
+      EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Kontroller (tip, lint, test)
+        run: npm run check
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: App Store Connect anahtarını yaz
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          printf '%s' "$ASC_API_KEY_P8" > "$EXPO_ASC_API_KEY_PATH"
+
+      - name: iOS derlemesi
+        run: eas build --platform ios --profile production --non-interactive
+
+      - name: TestFlight'a gönder
+        run: eas submit --platform ios --profile production --latest --non-interactive
+
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f "$EXPO_ASC_API_KEY_PATH"
