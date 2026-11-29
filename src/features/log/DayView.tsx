@@ -98,7 +98,7 @@ function sessionText(s: SleepSession): string {
 function wakingText(w: NightWaking): string {
   if (!w.backAsleepAt) return `${tr.clock(w.at)} · ${tr.log.wakingOpen}`;
   const min = Math.round((w.backAsleepAt.getTime() - w.at.getTime()) / 60_000);
-  return `${tr.clock(w.at)}–${tr.clock(w.backAsleepAt)} · ${tr.log.awakeFor(min)}`;
+  return `${tr.clock(w.at)}–${tr.clock(w.backAsleepAt)} · ${tr.duration(min)}`;
 }
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {

@@ -119,9 +119,8 @@ export const tr = {
     // Düzenleme
     editTitle: 'Kaydı düzelt',
     fields: { morning: 'Sabah uyandı', putDownAt: 'Yatırdım', asleepAt: 'Uyudu', wokeAt: 'Uyandı', at: 'Uyandı', backAsleepAt: 'Tekrar uyudu' },
-    wakingRow: (n: number) => `${n}. gece uyanması`,
+    wakingRow: (n: number) => `${n}. uyanma`,
     wakingOpen: 'uyanık',
-    awakeFor: (min: number) => `${min} dk uyanık`,
     deleteEntry: 'Bu kaydı sil',
     confirmDelete: 'Silmek için tekrar dokun',
     close: 'Kapat',
