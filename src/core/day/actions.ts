@@ -1,0 +1,86 @@
+/**
+ * Şimdi ekranındaki butonlar: o anki duruma göre hangi kayıtlar yapılabilir, hangi gün kullanılır.
+ */
+import type { NextAction } from '../schedule/schedule';
+import { localDateKey } from '../time';
+import { getPhase, lastSession, type DayEvent, type DayLog } from './day';
+
+export type QuickAction = 'morningWoke' | 'putDownNap' | 'putDownNight' | 'fellAsleep' | 'wokeUp' | 'cancelPutDown';
+
+export type ActionSet = { primary: QuickAction; secondary: QuickAction[] };
+
+/** Gece yarısından sonra bu saate kadar önceki gün sürer (geç yatış, gece uyanması) */
+export const DAY_ROLLOVER_HOUR = 4;
+
+export function getActions(day: DayLog, next: NextAction): ActionSet {
+  const phase = getPhase(day);
+  const last = lastSession(day);
+  switch (phase) {
+    case 'notStarted':
+      return { primary: 'morningWoke', secondary: [] };
+    case 'awake':
+      return next.type === 'bedtime'
+        ? { primary: 'putDownNight', secondary: ['fellAsleep', 'putDownNap'] }
+        : { primary: 'putDownNap', secondary: ['fellAsleep', 'putDownNight'] };
+    case 'settling':
+      return { primary: 'fellAsleep', secondary: ['cancelPutDown'] };
+    case 'napping':
+      return { primary: 'wokeUp', secondary: [] };
+    case 'night':
+      return last?.asleepAt
+        ? { primary: 'morningWoke', secondary: [] }
+        : { primary: 'fellAsleep', secondary: ['cancelPutDown'] };
+  }
+}
+
+/** Butonun ürettiği olay. Sabah uyanışı gece uykusundayken yeni bir gün açar (bkz. startsNewDay). */
+export function toEvent(action: QuickAction, at: Date, day: DayLog): DayEvent {
+  const n = day.sessions.length + 1;
+  switch (action) {
+    case 'morningWoke':
+      return { type: 'morningWoke', at };
+    case 'putDownNap':
+      return { type: 'putDown', at, kind: 'nap', id: `nap-${n}` };
+    case 'putDownNight':
+      return { type: 'putDown', at, kind: 'night', id: `night-${n}` };
+    case 'fellAsleep':
+      return { type: 'fellAsleep', at, id: `nap-${n}` };
+    case 'wokeUp':
+      return { type: 'wokeUp', at };
+    case 'cancelPutDown':
+      return { type: 'cancelPutDown' };
+  }
+}
+
+/** "Sabah uyandı" mevcut günü değil, yeni bir günü mü başlatır? */
+export function startsNewDay(action: QuickAction, day: DayLog): boolean {
+  return action === 'morningWoke' && getPhase(day) !== 'notStarted';
+}
+
+/** Gün anahtarı: gece yarısından sonra ilk saatlerde hâlâ önceki gün sayılır. */
+export function dayKeyFor(now: Date): string {
+  const d = new Date(now);
+  if (d.getHours() < DAY_ROLLOVER_HOUR) d.setDate(d.getDate() - 1);
+  return localDateKey(d);
+}
+
+export type StoredDayRef = { dayKey: string; log: DayLog };
+
+/**
+ * Şimdi ekranında hangi gün gösterilir?
+ * - Son gün bugünün günüyse ya da gece uykusu sürüyorsa: o gün devam eder.
+ * - Son gün eskide kaldıysa (ör. gece kaydı unutuldu): bugün için boş gün açılır.
+ */
+export function resolveCurrentDay(latest: StoredDayRef | null, now: Date): StoredDayRef {
+  const todayKey = dayKeyFor(now);
+  if (!latest) return { dayKey: todayKey, log: { morningWakeAt: null, sessions: [] } };
+  if (latest.dayKey === todayKey) return latest;
+  const phase = getPhase(latest.log);
+  if (phase === 'night' && latest.dayKey < todayKey) {
+    // Gece uykusu ertesi sabaha kadar sürer; en fazla bir gün geriden gelebilir
+    const prev = new Date(now);
+    prev.setDate(prev.getDate() - 1);
+    if (latest.dayKey >= dayKeyFor(prev)) return latest;
+  }
+  return { dayKey: todayKey, log: { morningWakeAt: null, sessions: [] } };
+}
