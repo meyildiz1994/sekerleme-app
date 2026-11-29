@@ -8,6 +8,7 @@ import { NotificationSettings } from '@/features/notifications/NotificationSetti
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { AboutSection } from '@/features/settings/AboutSection';
 import { DataSection } from '@/features/settings/DataSection';
+import { PremiumRow } from '@/features/settings/PremiumRow';
 import { tr } from '@/i18n/tr';
 import { AppText, Card, IconButton, Mascot, radius, Screen, spacing, touch, useAppTheme, type ThemePreference } from '@/ui';
 
@@ -42,6 +43,8 @@ export default function SettingsScreen() {
           </Card>
         </Pressable>
       </Link>
+
+      <PremiumRow />
 
       <AppText variant="heading" style={styles.sectionTitle}>
         {tr.settings.appearance}
