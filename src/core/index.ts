@@ -10,3 +10,4 @@ export * from './notifications/notifications';
 export * from './stats/stats';
 export * from './day/edit';
 export * from './audio/sleepTimer';
+export * from './guide/guide';

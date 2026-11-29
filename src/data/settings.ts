@@ -6,7 +6,14 @@
  */
 import { z } from 'zod';
 
-import { DEFAULT_NOTIFICATION_PREFS, DEFAULT_SCHEDULE_OPTIONS, SHORT_NAP_WAIT_OPTIONS, type NotificationPrefs } from '@/core';
+import {
+  DEFAULT_NOTIFICATION_PREFS,
+  DEFAULT_SCHEDULE_OPTIONS,
+  parseGuidePack,
+  SHORT_NAP_WAIT_OPTIONS,
+  type GuidePack,
+  type NotificationPrefs,
+} from '@/core';
 
 export type KeyValueStore = {
   getItemSync(key: string): string | null;
@@ -20,6 +27,10 @@ const KEYS = {
   shortNapWaitMin: 'settings.shortNapWaitMin',
   /** "<gün>/<uyku kimliği>": beklemesi bitirilen son kısa uyku */
   shortNapDismissed: 'state.shortNapDismissed',
+  /** Sunucudan indirilen son geçerli Rehber paketi (JSON) */
+  guidePack: 'content.guidePack',
+  /** Rehber paketinin en son kontrol edildiği an (ms) */
+  guideCheckedAt: 'content.guideCheckedAt',
 } as const;
 
 export const ALL_SETTING_KEYS = Object.values(KEYS);
@@ -99,6 +110,27 @@ export function createSettings(store: KeyValueStore) {
     },
     setShortNapDismissed(value: string) {
       safeWrite(store, KEYS.shortNapDismissed, value);
+    },
+    /** Kayıtlı paket bozuksa ya da bu sürüm anlayamıyorsa null */
+    getGuidePack(): GuidePack | null {
+      const raw = safeRead(store, KEYS.guidePack);
+      if (!raw) return null;
+      try {
+        return parseGuidePack(JSON.parse(raw));
+      } catch {
+        return null;
+      }
+    },
+    setGuidePack(pack: GuidePack) {
+      safeWrite(store, KEYS.guidePack, JSON.stringify(pack));
+    },
+    getGuideCheckedAt(): number | null {
+      const raw = safeRead(store, KEYS.guideCheckedAt);
+      const value = raw === null ? NaN : Number(raw);
+      return Number.isFinite(value) ? value : null;
+    },
+    setGuideCheckedAt(value: number) {
+      safeWrite(store, KEYS.guideCheckedAt, String(value));
     },
     clear() {
       for (const key of ALL_SETTING_KEYS) store.removeItemSync(key);

@@ -150,8 +150,39 @@ export const tr = {
   },
   guide: {
     title: 'Rehber',
-    emptyTitle: 'Makaleler yakında',
-    emptyBody: 'Uzman onaylı makaleler ve sık sorulan sorular burada olacak.',
+    tabs: { articles: 'Makaleler', faq: 'Sorular' },
+    ageFilters: {
+      all: 'Tümü',
+      '0-3': '0–3 ay',
+      '4-6': '4–6 ay',
+      '7-12': '7–12 ay',
+      '13-36': '1–3 yaş',
+    } as Record<string, string>,
+    ageFilterLabel: 'Yaşa göre filtrele',
+    readMinutes: (minutes: number) => `${minutes} dk okuma`,
+    /** to hariç (ay) */
+    ageRange: (from: number, to: number) => {
+      const last = to - 1;
+      if (from === 0 && last >= 36) return 'Tüm yaşlar';
+      if (last >= 24 && last % 12 === 0) {
+        return from % 12 === 0 ? `${from / 12}–${last / 12} yaş` : `${from} ay – ${last / 12} yaş`;
+      }
+      return `${from}–${last} ay`;
+    },
+    noArticles: 'Bu yaş için henüz makale yok.',
+    searchPlaceholder: 'Sorularda ara',
+    searchLabel: 'Sık sorulan sorularda ara',
+    noResults: (query: string) => `"${query}" için sonuç bulunamadı.`,
+    sampleNotice: 'Örnek içerik: uzman onayı bekliyor.',
+    sources: 'Kaynaklar',
+    sourcesNote: 'Bu metin aşağıdaki kaynaklardaki önerilere dayanılarak hazırlanmıştır.',
+    openSource: (title: string) => `${title} kaynağını aç`,
+    back: 'Geri',
+    callout: { tip: 'İpucu', safety: 'Güvenlik' },
+    notFoundTitle: 'Makale bulunamadı',
+    notFoundBody: 'Bu makale kaldırılmış ya da güncellenmiş olabilir.',
+    expand: 'Cevabı göster',
+    collapse: 'Cevabı gizle',
   },
   settings: {
     title: 'Ayarlar',
