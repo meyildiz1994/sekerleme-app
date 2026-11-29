@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type PropsWithChildren } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type PropsWithChildren } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { colors, type ColorTokens, type ThemeName } from './tokens';
@@ -27,17 +27,30 @@ export function resolveThemeName(
   return preference;
 }
 
-type Props = PropsWithChildren<{ initialPreference?: ThemePreference }>;
+type Props = PropsWithChildren<{
+  initialPreference?: ThemePreference | null;
+  /** Seçim değişince çağrılır; tercih burada kalıcı olarak saklanır (ui katmanı depoyu bilmez). */
+  onPreferenceChange?: (preference: ThemePreference) => void;
+}>;
 
-// TODO(adım 3): tercih MMKV'de saklanacak; şimdilik uygulama açık kaldıkça hatırlanıyor.
-export function AppThemeProvider({ children, initialPreference = DEFAULT_THEME_PREFERENCE }: Props) {
+export function AppThemeProvider({ children, initialPreference, onPreferenceChange }: Props) {
   const systemScheme = useColorScheme();
-  const [preference, setPreference] = useState<ThemePreference>(initialPreference);
+  const [preference, setPreferenceState] = useState<ThemePreference>(
+    initialPreference ?? DEFAULT_THEME_PREFERENCE,
+  );
+
+  const setPreference = useCallback(
+    (next: ThemePreference) => {
+      setPreferenceState(next);
+      onPreferenceChange?.(next);
+    },
+    [onPreferenceChange],
+  );
 
   const value = useMemo<ThemeContextValue>(() => {
     const name = resolveThemeName(preference, systemScheme);
     return { name, colors: colors[name], preference, setPreference };
-  }, [preference, systemScheme]);
+  }, [preference, systemScheme, setPreference]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

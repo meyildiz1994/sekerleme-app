@@ -1,9 +1,11 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
 
+import { DatabaseProvider, settings } from '@/data/DatabaseProvider';
 import { tr } from '@/i18n/tr';
-import { AppThemeProvider, useAppTheme } from '@/ui';
+import { AppThemeProvider, EmptyState, useAppTheme } from '@/ui';
 
 function RootNavigator() {
   const { name, colors } = useAppTheme();
@@ -39,10 +41,27 @@ function RootNavigator() {
   );
 }
 
+function DatabaseError() {
+  const { colors } = useAppTheme();
+  return (
+    <View style={[styles.error, { backgroundColor: colors.background }]}>
+      <EmptyState title={tr.errors.databaseTitle} description={tr.errors.databaseBody} />
+    </View>
+  );
+}
+
 export default function RootLayout() {
   return (
-    <AppThemeProvider>
-      <RootNavigator />
+    <AppThemeProvider
+      initialPreference={settings.getThemePreference()}
+      onPreferenceChange={settings.setThemePreference}>
+      <DatabaseProvider renderError={() => <DatabaseError />}>
+        <RootNavigator />
+      </DatabaseProvider>
     </AppThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  error: { flex: 1, justifyContent: 'center' },
+});
