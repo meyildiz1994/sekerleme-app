@@ -1,0 +1,932 @@
+{
+  "format": 1,
+  "version": 1,
+  "updatedAt": "2026-11-30",
+  "sample": true,
+  "articles": [
+    {
+      "id": "guvenli-uyku",
+      "title": "Güvenli uykunun temel kuralları",
+      "summary": "Her uykuda sırtüstü, düz ve boş bir yatak. İlk yılın en önemli alışkanlığı.",
+      "ageMonths": {
+        "from": 0,
+        "to": 13
+      },
+      "readMinutes": 4,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Bebeklerde ani bebek ölümü riskini azaltmanın en etkili yolu, uyku ortamını basit ve güvenli tutmaktır. Aşağıdaki kurallar gündüz uykuları için de geçerlidir."
+        },
+        {
+          "type": "heading",
+          "text": "Her uykuda"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Bebeğini her zaman sırtüstü yatır. Yan ya da yüzüstü yatırma.",
+            "Sert, düz ve eğimsiz bir yatak kullan. Yatağın üstünde sadece gergin bir çarşaf olsun.",
+            "Yatakta yastık, yorgan, battaniye, kenar koruması ve oyuncak bulunmasın.",
+            "Bebeğin başı açık kalsın, üstünü fazla örtme. Battaniye yerine uyku tulumu tercih edebilirsin."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Nerede uyumalı"
+        },
+        {
+          "type": "paragraph",
+          "text": "Bebeğin senin odanda ama kendi yatağında uyuması önerilir; bu en az ilk 6 ay için idealdir. Aynı yatağı paylaşmak, özellikle ilk aylarda, riski artırır."
+        },
+        {
+          "type": "callout",
+          "tone": "safety",
+          "text": "Bebekle birlikte kanepede ya da koltukta uyumak çok tehlikelidir. Uykunun bastırdığını hissedersen bebeği kendi yatağına sırtüstü yatır."
+        },
+        {
+          "type": "heading",
+          "text": "Riski artıranlar"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Hamilelikte ve doğumdan sonra sigara dumanı. Bebeğin bulunduğu ortamda kimse sigara içmesin.",
+            "Odanın ya da bebeğin aşırı ısınması.",
+            "Oto koltuğu, puset, salıncak gibi oturur pozisyondaki eşyalarda uzun süre uyumak. Bebek buralarda uyuyakalırsa fırsat bulunca düz bir yatağa al.",
+            "Eğimli bebek yatakları ve ağırlıklı uyku tulumları."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Koruyucu olanlar"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Anne sütü riski azaltır.",
+            "Uykuya yatırırken emzik vermek riski azaltabilir. Emzirme oturduktan sonra başlanması önerilir; bebek uyuyunca düşerse geri takmana gerek yok.",
+            "Uyanıkken, gözetim altında yüzüstü oyun zamanı boyun ve omuz kaslarını güçlendirir."
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "text": "Bebeğin kendi kendine sırtüstünden yüzüstüne ve geri dönebiliyorsa, uykuda döndüğü pozisyonda kalabilir. Yine de her uykuya sırtüstü yatırmaya devam et."
+        }
+      ],
+      "sources": [
+        {
+          "title": "AAP / HealthyChildren: Güvenli uyku rehberi",
+          "url": "https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/A-Parents-Guide-to-Safe-Sleep.aspx"
+        },
+        {
+          "title": "AAP (2022): Uykuyla ilişkili bebek ölümlerini azaltma önerileri",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35726558/"
+        },
+        {
+          "title": "NHS: Ani bebek ölümü riskini azaltmak",
+          "url": "https://www.nhs.uk/baby/caring-for-a-newborn/reduce-the-risk-of-sudden-infant-death-syndrome/"
+        },
+        {
+          "title": "The Lullaby Trust: Güvenli uyku önerileri",
+          "url": "https://www.lullabytrust.org.uk/safer-sleep-advice/"
+        }
+      ]
+    },
+    {
+      "id": "uyku-ortami",
+      "title": "Uyku ortamını hazırlamak",
+      "summary": "Serin, karanlık ve sessiz bir oda; doğru kıyafet ve güvenli beyaz gürültü.",
+      "ageMonths": {
+        "from": 0,
+        "to": 37
+      },
+      "readMinutes": 3,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Uyku ortamı, bebeğin uykuya dalmasını ve uykuda kalmasını kolaylaştırır. Büyük değişiklikler gerekmez; birkaç küçük ayar çoğu zaman yeter."
+        },
+        {
+          "type": "heading",
+          "text": "Sıcaklık ve kıyafet"
+        },
+        {
+          "type": "paragraph",
+          "text": "Bebek odası için 16 ile 20 derece arası uygun kabul edilir. Bebeğin ısınıp ısınmadığını ense ya da göğsüne dokunarak anlayabilirsin; elleri ve ayakları biraz serin olabilir, bu normaldir."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Terleme, nemli saçlar ve kızarıklık fazla ısındığını gösterebilir. Bir kat kıyafet azalt.",
+            "Uykuda bere, şapka ya da kapüşon kullanma.",
+            "Yatağı kalorifer, soba ve doğrudan güneş alan yerlerden uzak tut."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Işık"
+        },
+        {
+          "type": "paragraph",
+          "text": "Gündüzleri doğal ışık ve günlük sesler, geceleri karanlık ve sakinlik, bebeğin gece ile gündüzü ayırt etmesine yardım eder. Gece beslemelerinde loş ve sıcak renkli bir ışık yeterlidir."
+        },
+        {
+          "type": "heading",
+          "text": "Beyaz gürültü"
+        },
+        {
+          "type": "paragraph",
+          "text": "Düzenli ve sakin bir arka plan sesi bazı bebeklerin uykuya geçişini kolaylaştırabilir. Kullanacaksan:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Ses kaynağını bebeğin yatağının içine ya da hemen yanına koyma; en az 2 metre uzakta tut.",
+            "Sesi kısık tut. Yanında rahatça konuşabileceğin bir seviye yeterlidir.",
+            "Mümkünse bir zamanlayıcıyla kapanmasını sağla."
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "safety",
+          "text": "Telefon, tablet ve kablolu cihazları bebeğin yatağına koyma."
+        }
+      ],
+      "sources": [
+        {
+          "title": "The Lullaby Trust: Bebek odası sıcaklığı",
+          "url": "https://www.lullabytrust.org.uk/safer-sleep-advice/baby-room-temperature/"
+        },
+        {
+          "title": "The Lullaby Trust: Güvenli uyku önerileri",
+          "url": "https://www.lullabytrust.org.uk/safer-sleep-advice/"
+        },
+        {
+          "title": "NHS: Bebeğinin uyumasına yardım etmek",
+          "url": "https://www.nhs.uk/baby/caring-for-a-newborn/helping-your-baby-to-sleep/"
+        },
+        {
+          "title": "AAP / HealthyChildren: Güvenli uyku rehberi",
+          "url": "https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/A-Parents-Guide-to-Safe-Sleep.aspx"
+        }
+      ]
+    },
+    {
+      "id": "yenidogan-uykusu",
+      "title": "Yenidoğanın uykusu: ilk üç ay",
+      "summary": "Gece ile gündüz henüz ayrışmaz. Kısa uykular, sık beslenme ve çok uyku normaldir.",
+      "ageMonths": {
+        "from": 0,
+        "to": 4
+      },
+      "readMinutes": 3,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "İlk aylarda bebekler günün büyük kısmını uyuyarak geçirir. Dünya Sağlık Örgütü bu dönem için gündüz uykuları dahil günde 14 ile 17 saat uykuyu önerir. Ancak bu uyku, gece ve gündüze dağılmış kısa parçalar halindedir."
+        },
+        {
+          "type": "heading",
+          "text": "Bu dönemde beklenenler"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Uykular birkaç dakikadan birkaç saate kadar değişebilir.",
+            "Bebek acıktığında uyanır; gece beslenmeleri bu yaşta gereklidir.",
+            "Uyanık kalabildiği süre kısadır. Çoğu yenidoğan bir saat kadar uyanık kaldıktan sonra yeniden yorulur.",
+            "İç saati henüz oturmadığı için düzenli bir program beklemek erkendir."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Neler yardımcı olur"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Gündüzleri perdeleri aç, günlük sesleri kısma. Geceleri ışığı az, konuşmayı kısa tut.",
+            "Uyku işaretlerini fark ettiğinde yatırmayı dene.",
+            "Bazen uyanık ama uykulu iken yatırmayı dene; olmazsa sorun değil."
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "text": "Bu aylarda en önemli şey bebeğin beslenmesi, güvenli uyuması ve senin de dinlenebilmen. Program ve rutin için acele etme."
+        },
+        {
+          "type": "callout",
+          "tone": "safety",
+          "text": "Beslenme sıklığı ve kilo alımıyla ilgili soruların için doktoruna danış. Uzun uyuyan bir yenidoğanın beslenmek için uyandırılması gerekip gerekmediğini de doktorun söyleyebilir."
+        }
+      ],
+      "sources": [
+        {
+          "title": "DSÖ: 5 yaş altı çocuklarda hareket, oturma ve uyku rehberi",
+          "url": "https://www.who.int/publications/i/item/9789241550536"
+        },
+        {
+          "title": "NHS: Bebeğinin uyumasına yardım etmek",
+          "url": "https://www.nhs.uk/baby/caring-for-a-newborn/helping-your-baby-to-sleep/"
+        },
+        {
+          "title": "AAP / HealthyChildren: Bebeğini uyutmak",
+          "url": "https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/Getting-Your-Baby-to-Sleep.aspx"
+        }
+      ]
+    },
+    {
+      "id": "uyku-isaretleri",
+      "title": "Uyku işaretlerini tanımak",
+      "summary": "Esneme, boş bakış, göz ovuşturma. Bebeği aşırı yorulmadan yatırmanın anahtarı.",
+      "ageMonths": {
+        "from": 0,
+        "to": 13
+      },
+      "readMinutes": 2,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Bebekler yoruldukça bunu davranışlarıyla gösterir. İlk işaretlerde yatırmak, uykuya geçişi çoğu zaman kolaylaştırır."
+        },
+        {
+          "type": "heading",
+          "text": "Erken işaretler"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Esneme",
+            "Bir noktaya boş boş bakma, ilginin azalması",
+            "Hareketlerin yavaşlaması, daha sessiz olma",
+            "Kaşlarda kızarıklık"
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Geç işaretler"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Göz ve kulak ovuşturma",
+            "Huysuzluk, mızmızlanma",
+            "Yüzünü göğsüne gömme, sırtını kamburlaştırma",
+            "Ağlama"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Geç işaretler göründüğünde bebek aşırı yorulmuş olabilir; bu durumda sakinleşmesi biraz daha uzun sürebilir. Odayı karartmak, sesleri azaltmak ve yakınlık sakinleşmesine yardım eder."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "text": "Şekerleme, yaşa göre önerilen uyanık kalma süresine göre bir saat önerir. Bu öneriyi bebeğinin işaretleriyle birlikte değerlendir; işaretler daha önce geliyorsa onlara güven."
+        }
+      ],
+      "sources": [
+        {
+          "title": "NHS: Bebeğinin uyumasına yardım etmek",
+          "url": "https://www.nhs.uk/baby/caring-for-a-newborn/helping-your-baby-to-sleep/"
+        },
+        {
+          "title": "AAP / HealthyChildren: Bebeğini uyutmak",
+          "url": "https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/Getting-Your-Baby-to-Sleep.aspx"
+        }
+      ]
+    },
+    {
+      "id": "uyku-rutini",
+      "title": "Yatma vakti rutini",
+      "summary": "Her akşam aynı sırayla yapılan kısa ve sakin adımlar, uykuya geçişi kolaylaştırır.",
+      "ageMonths": {
+        "from": 0,
+        "to": 37
+      },
+      "readMinutes": 3,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Rutin, bebeğe uykunun yaklaştığını haber veren tanıdık bir sıradır. Birkaç haftalık olduğunda başlayabilirsin; bebek büyüdükçe daha da işe yarar."
+        },
+        {
+          "type": "heading",
+          "text": "Örnek bir akşam"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Ilık bir banyo ya da yüz ve ellerin silinmesi",
+            "Bez değişimi ve pijama",
+            "Beslenme",
+            "Kısa bir kitap, şarkı ya da ninni",
+            "Işıklar kısık, sakin bir iyi geceler ve yatağa"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Adımların ne olduğundan çok her akşam aynı sırayla ve benzer saatte yapılması önemlidir. Toplamda 20 ile 30 dakika genelde yeterlidir."
+        },
+        {
+          "type": "heading",
+          "text": "İpuçları"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Rutinin son adımlarını bebeğin uyuyacağı odada yap.",
+            "Ekranları rutinden çıkar. İki yaş altı çocuklar için ekran süresi önerilmez.",
+            "Bakımı paylaşıyorsanız herkes aynı adımları izlesin.",
+            "Seyahatte ya da hastalıkta rutinin kısa bir halini kullan."
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "text": "Gündüz uykuları için de birkaç adımdan oluşan kısa bir rutin kullanabilirsin: bez, perde, uyku tulumu ve yatak."
+        }
+      ],
+      "sources": [
+        {
+          "title": "NHS: Bebeğinin uyumasına yardım etmek",
+          "url": "https://www.nhs.uk/baby/caring-for-a-newborn/helping-your-baby-to-sleep/"
+        },
+        {
+          "title": "AAP / HealthyChildren: Bebeğini uyutmak",
+          "url": "https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/Getting-Your-Baby-to-Sleep.aspx"
+        },
+        {
+          "title": "AAP / HealthyChildren: Yatma vakti sorunları",
+          "url": "https://www.healthychildren.org/English/healthy-living/sleep/Pages/Bedtime-Trouble.aspx"
+        },
+        {
+          "title": "DSÖ: 5 yaş altı çocuklarda hareket, oturma ve uyku rehberi",
+          "url": "https://www.who.int/publications/i/item/9789241550536"
+        }
+      ]
+    },
+    {
+      "id": "kisa-gunduz-uykulari",
+      "title": "Kısa gündüz uykuları",
+      "summary": "30–45 dakikada uyanan bebekler çok yaygındır. Neden olur, ne yapılabilir?",
+      "ageMonths": {
+        "from": 0,
+        "to": 13
+      },
+      "readMinutes": 3,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Bebeklerin uykusu kısa döngülerden oluşur. Bir döngü bitince kısa bir uyanıklık olur; bazı bebekler bu noktada yeniden uykuya geçer, bazıları tamamen uyanır. Bu yüzden 30 ile 45 dakikalık gündüz uykuları, özellikle ilk 6 ayda çok yaygındır."
+        },
+        {
+          "type": "heading",
+          "text": "Kısa uykuyu kolaylaştıranlar"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Fazla yorgunluk ya da henüz yeterince yorulmamış olmak",
+            "Açlık, gaz ya da ıslak bez",
+            "Ani ses ve ışık",
+            "Gelişim dönemleri: dönme, emekleme, ayağa kalkma"
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Ne yapabilirsin"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Uyandığında hemen kucağa almadan birkaç dakika bekle; bazı bebekler kendiliğinden yeniden uyur.",
+            "Odayı karanlık tut, gerekirse beyaz gürültüyü güvenli şekilde kullan.",
+            "Bir sonraki uykuyu biraz daha erken planla; kısa uykudan sonra bebek daha çabuk yorulur."
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "text": "Şekerleme'de kısa bir uykudan sonra \"Yeniden uyudu\" diyebilir ve bekleme süresini Ayarlar'dan değiştirebilirsin."
+        },
+        {
+          "type": "paragraph",
+          "text": "Kısa uykular genelde gelişimle birlikte uzar. Bebeğin genel olarak mutlu, iyi besleniyor ve kilo alıyorsa kısa uykular çoğu zaman bir sorun işareti değildir."
+        }
+      ],
+      "sources": [
+        {
+          "title": "NHS: Bebeğinin uyumasına yardım etmek",
+          "url": "https://www.nhs.uk/baby/caring-for-a-newborn/helping-your-baby-to-sleep/"
+        },
+        {
+          "title": "AAP / HealthyChildren: Bebeğini uyutmak",
+          "url": "https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/Getting-Your-Baby-to-Sleep.aspx"
+        }
+      ]
+    },
+    {
+      "id": "gece-uyanmalari",
+      "title": "Gece uyanmaları",
+      "summary": "Bebeklerin gece uyanması normaldir. Kısa, sakin ve karanlık müdahaleler işini kolaylaştırır.",
+      "ageMonths": {
+        "from": 0,
+        "to": 13
+      },
+      "readMinutes": 3,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Bebekler de yetişkinler gibi gece birkaç kez kısa süre uyanır. Fark şu ki bebekler yeniden uykuya geçmek için çoğu zaman yardıma ihtiyaç duyar. İlk aylarda gece beslenmeleri de gereklidir."
+        },
+        {
+          "type": "heading",
+          "text": "Gece uyanmalarını kolaylaştırmak"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Işığı loş tut, göz teması ve konuşmayı az tut.",
+            "Bezi sadece gerekiyorsa değiştir.",
+            "Beslenmeden sonra bebeği sırtüstü, kendi yatağına geri yatır.",
+            "Ağlamaya hemen müdahale etmeden önce birkaç saniye dinle; bazı sesler uykuda çıkar."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Gece beslenmeleri ne zaman azalır?"
+        },
+        {
+          "type": "paragraph",
+          "text": "Bu, bebeğin büyümesine, beslenme şekline ve kilo alımına bağlıdır. Gece beslenmelerini azaltmayı düşünüyorsan önce doktoruna danış."
+        },
+        {
+          "type": "callout",
+          "tone": "safety",
+          "text": "Gece beslerken uykunun bastırdığını hissedersen bebeği yatağına geri koy. Bebeği kucakta ya da yanında yastıklar, battaniyeler arasında uyurken bırakma."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "text": "Uykusuz geceler yorucudur. Mümkünse gece görevlerini paylaşın ve gündüz bebek uyurken sen de dinlen."
+        }
+      ],
+      "sources": [
+        {
+          "title": "AAP / HealthyChildren: Gece boyu uyumak",
+          "url": "https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/Sleeping-Through-the-Night.aspx"
+        },
+        {
+          "title": "NHS: Bebeğinin uyumasına yardım etmek",
+          "url": "https://www.nhs.uk/baby/caring-for-a-newborn/helping-your-baby-to-sleep/"
+        },
+        {
+          "title": "AAP / HealthyChildren: Uykusuz ebeveynler için güvenli uyku",
+          "url": "https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/safe-sleep-tips-for-sleep-deprived-parents.aspx"
+        }
+      ]
+    },
+    {
+      "id": "uyku-duzeni-degisimleri",
+      "title": "Uyku düzeninin değiştiği dönemler",
+      "summary": "Dönemsel gerilemeler, diş çıkarma ve gündüz uykusu sayısının azalması.",
+      "ageMonths": {
+        "from": 3,
+        "to": 25
+      },
+      "readMinutes": 4,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Bebeğin uykusu düz bir çizgide ilerlemez. Bir süre iyi giden uyku, birden bozulabilir. Bu dönemler çoğu zaman geçicidir ve gelişimin bir parçasıdır."
+        },
+        {
+          "type": "heading",
+          "text": "Neden bozulabilir"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Uyku yapısının olgunlaşması: 3 ile 5 ay arasında bebeklerin uykusu yetişkinlere benzemeye başlar ve gece uyanmaları bir süre artabilir.",
+            "Yeni beceriler: dönme, oturma, emekleme, ayağa kalkma ve yürüme.",
+            "Ayrılık kaygısı: genelde 8 ile 10 ay arasında belirginleşir.",
+            "Diş çıkarma, hastalık, seyahat ve aşılar."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Ne yapabilirsin"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Rutinine sadık kal; tutarlılık bu dönemlerde daha da önemlidir.",
+            "Yeni becerileri gündüz bolca çalıştır.",
+            "Geçici çözümlerin kalıcı alışkanlığa dönüşmemesine dikkat et."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Gündüz uykusu sayısı azalırken"
+        },
+        {
+          "type": "paragraph",
+          "text": "Bebekler büyüdükçe gündüz uykuları azalır. Genelde ilk yılın ikinci yarısında iki uykuya, 12 ile 18 ay arasında da tek uykuya geçilir. Her bebeğin zamanı farklıdır."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Uykuya dalmak her gün daha uzun sürüyorsa,",
+            "Uykulardan birini sık sık reddediyorsa,",
+            "Gündüz uykusu yüzünden akşam yatışı çok geç kalıyorsa,"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "bir uykuyu bırakmanın zamanı gelmiş olabilir. Geçiş sırasında akşam yatışını bir süre öne almak yardımcı olur."
+        },
+        {
+          "type": "callout",
+          "tone": "safety",
+          "text": "Bebeğin ateşi, kulak ağrısı, nefes alırken zorlanması ya da beslenmede belirgin azalma varsa uyku sorununu değil sağlığını ön planda tut ve doktoruna danış."
+        }
+      ],
+      "sources": [
+        {
+          "title": "AAP / HealthyChildren: Gece boyu uyumak",
+          "url": "https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/Sleeping-Through-the-Night.aspx"
+        },
+        {
+          "title": "NHS: Bebeğinin uyumasına yardım etmek",
+          "url": "https://www.nhs.uk/baby/caring-for-a-newborn/helping-your-baby-to-sleep/"
+        },
+        {
+          "title": "AAP / HealthyChildren: Yatma vakti sorunları",
+          "url": "https://www.healthychildren.org/English/healthy-living/sleep/Pages/Bedtime-Trouble.aspx"
+        }
+      ]
+    },
+    {
+      "id": "kucuk-cocuk-uykusu",
+      "title": "1–3 yaş: küçük çocuğun uykusu",
+      "summary": "Tek gündüz uykusu, yatma vakti direnci ve büyük yatağa geçiş.",
+      "ageMonths": {
+        "from": 12,
+        "to": 37
+      },
+      "readMinutes": 4,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Dünya Sağlık Örgütü 1–2 yaş için gündüz uykusu dahil günde 11 ile 14 saat, 3–4 yaş için 10 ile 13 saat uykuyu önerir. Bu yaşta çoğu çocuk tek gündüz uykusuyla devam eder; bazıları 3 yaş civarında gündüz uykusunu bırakır."
+        },
+        {
+          "type": "heading",
+          "text": "Yatma vakti direnci"
+        },
+        {
+          "type": "paragraph",
+          "text": "Bu yaş bağımsızlığın keşfedildiği yaştır; yatma vakti de pazarlığa dönüşebilir."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Rutini kısa ve öngörülebilir tut; isterse bir resimli rutin kartı hazırlayın.",
+            "Küçük seçimler sun: hangi pijama, hangi kitap.",
+            "Bir kez daha su, bir kitap daha gibi istekler için sınırı baştan belirle.",
+            "Yatağa geri dönüşlerde sakin ve kısa ol."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Büyük yatağa geçiş"
+        },
+        {
+          "type": "paragraph",
+          "text": "Beşikten tırmanmaya çalışmak düşme riski oluşturur; bu durumda alçak bir yatağa geçmek güvenli olabilir. Geçişi kardeş doğumu gibi büyük değişikliklerle aynı zamana denk getirmemeye çalış."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Odadaki mobilyaları duvara sabitle, priz ve kabloları güvenli hale getir.",
+            "Çocuk odadan çıkabileceği için merdiven başlarına güvenlik kapısı koy."
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "text": "Yatmadan önceki bir saatte ekran kullanmamak uykuya geçişi kolaylaştırır."
+        }
+      ],
+      "sources": [
+        {
+          "title": "DSÖ: 5 yaş altı çocuklarda hareket, oturma ve uyku rehberi",
+          "url": "https://www.who.int/publications/i/item/9789241550536"
+        },
+        {
+          "title": "AASM: Çocuklar için önerilen uyku süreleri",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4877308/"
+        },
+        {
+          "title": "AAP / HealthyChildren: Yatma vakti sorunları",
+          "url": "https://www.healthychildren.org/English/healthy-living/sleep/Pages/Bedtime-Trouble.aspx"
+        }
+      ]
+    },
+    {
+      "id": "yorgun-ebeveyn",
+      "title": "Uykusuz ebeveyn için güvenli uyku",
+      "summary": "Yorgunken en büyük risk kanepede ya da koltukta bebekle uyuyakalmak.",
+      "ageMonths": {
+        "from": 0,
+        "to": 13
+      },
+      "readMinutes": 2,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "İlk aylarda uykusuzluk kaçınılmazdır. Yorgunluk, normalde yapmayacağın şeyleri yapmana yol açabilir. Önceden bir plan yapmak riski azaltır."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Gece beslemelerini yatağın kenarında ya da sert bir sandalyede yap; kanepe ve koltuktan kaçın.",
+            "Yatakta beslerken uyuyakalma ihtimaline karşı yataktaki yastık ve yorganları bebekten uzak tut; uyandığında bebeği hemen kendi yatağına geri koy.",
+            "Alkol, uyku yapan ilaç ya da madde kullandıysan bebekle aynı yüzeyde uyuma.",
+            "Mümkünse gece görevlerini paylaşın, gündüz bebek uyurken sen de uyu."
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "safety",
+          "text": "Bebekle birlikte kanepede ya da koltukta uyumak, bebek için en tehlikeli uyku durumlarından biridir."
+        },
+        {
+          "type": "paragraph",
+          "text": "Kendini sürekli bitkin, umutsuz ya da çok kaygılı hissediyorsan bunu doktorunla ya da ebeveyn destek hatlarıyla paylaş. Yardım istemek iyi bir ebeveyn olmanın parçasıdır."
+        }
+      ],
+      "sources": [
+        {
+          "title": "AAP / HealthyChildren: Uykusuz ebeveynler için güvenli uyku",
+          "url": "https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/safe-sleep-tips-for-sleep-deprived-parents.aspx"
+        },
+        {
+          "title": "AAP (2022): Uykuyla ilişkili bebek ölümlerini azaltma önerileri",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35726558/"
+        },
+        {
+          "title": "NHS: Ani bebek ölümü riskini azaltmak",
+          "url": "https://www.nhs.uk/baby/caring-for-a-newborn/reduce-the-risk-of-sudden-infant-death-syndrome/"
+        }
+      ]
+    },
+    {
+      "id": "ne-zaman-doktora",
+      "title": "Ne zaman doktora başvurmalı?",
+      "summary": "Uykuyla birlikte görülen ve gecikmeden değerlendirilmesi gereken durumlar.",
+      "ageMonths": {
+        "from": 0,
+        "to": 37
+      },
+      "readMinutes": 2,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Uyku sorunlarının çoğu zamanla düzelir. Ancak bazı belirtiler sağlıkla ilgili olabilir ve bir doktor tarafından değerlendirilmelidir."
+        },
+        {
+          "type": "callout",
+          "tone": "safety",
+          "text": "Bebeğin nefes almıyorsa, morarıyorsa, uyandırılamıyorsa ya da nöbet geçiriyorsa hemen 112'yi ara."
+        },
+        {
+          "type": "heading",
+          "text": "Doktoruna danış"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Düzenli horlama, uykuda nefes duraklamaları ya da nefes alırken zorlanma",
+            "Ateş, sürekli ve tiz ağlama, sakinleştirilemeyen huzursuzluk",
+            "Beslenmede belirgin azalma, ıslak bezlerin azalması",
+            "Kilo alımıyla ilgili endişeler",
+            "Uyanıkken alışılmadık derecede uykulu, gevşek ya da tepkisiz olma",
+            "Uyku sorunlarının günlük yaşamı uzun süre zorlaması"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "İçgüdülerine güven. Bir şeylerin yolunda olmadığını hissediyorsan doktoruna danışmaktan çekinme."
+        }
+      ],
+      "sources": [
+        {
+          "title": "NHS: Bebeğin ciddi hasta mı?",
+          "url": "https://www.nhs.uk/baby/health/is-your-baby-or-toddler-seriously-ill/"
+        },
+        {
+          "title": "AAP (2022): Uykuyla ilişkili bebek ölümlerini azaltma önerileri",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35726558/"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "id": "bebek-yan-yatabilir-mi",
+      "question": "Bebeğim yan yatarak uyuyabilir mi?",
+      "answer": [
+        "Her uykuya sırtüstü yatırılması önerilir. Yan yatış, bebeğin yüzüstü dönmesini kolaylaştırdığı için güvenli kabul edilmez.",
+        "Bebeğin kendi kendine her iki yöne dönebiliyorsa, uykuda döndüğü pozisyonda kalmasında sakınca yoktur. Yine de her seferinde sırtüstü yatırmaya devam et."
+      ],
+      "keywords": [
+        "yüzüstü",
+        "pozisyon",
+        "dönme"
+      ]
+    },
+    {
+      "id": "kundak-guvenli-mi",
+      "question": "Kundak güvenli mi?",
+      "answer": [
+        "Kundaklanan bebek her zaman sırtüstü yatırılmalıdır. Kalçalar ve bacaklar serbestçe hareket edebilmeli, kundak çok sıkı olmamalıdır.",
+        "Bebeğin dönmeye çalıştığını fark ettiğin anda kundağı bırak. Ağırlıklı kundak ve uyku tulumları önerilmez."
+      ],
+      "keywords": [
+        "kundaklama",
+        "sarma"
+      ]
+    },
+    {
+      "id": "yastik-battaniye",
+      "question": "Yastık ve battaniye ne zaman kullanılabilir?",
+      "answer": [
+        "İlk 12 ay boyunca bebeğin yatağında yastık, yorgan, battaniye ve yumuşak oyuncak bulunmaması önerilir.",
+        "Üşüyeceğinden endişe ediyorsan bebeğin yaşına ve oda sıcaklığına uygun bir uyku tulumu kullanabilirsin."
+      ],
+      "keywords": [
+        "yorgan",
+        "oyuncak",
+        "uyku tulumu"
+      ]
+    },
+    {
+      "id": "ayni-oda",
+      "question": "Bebeğim benimle aynı odada mı uyumalı?",
+      "answer": [
+        "Bebeğin, en az ilk 6 ay boyunca senin odanda ama kendi yatağında uyuması önerilir. Aynı yatağı paylaşmak riski artırır."
+      ],
+      "keywords": [
+        "oda paylaşımı",
+        "yatak paylaşımı",
+        "birlikte uyumak"
+      ]
+    },
+    {
+      "id": "emzik",
+      "question": "Uyurken emzik vermeli miyim?",
+      "answer": [
+        "Uykuya yatırırken emzik vermek ani bebek ölümü riskini azaltabilir. Emzirme oturana kadar, genelde ilk birkaç hafta beklenmesi önerilir.",
+        "Bebek uyuduktan sonra emzik düşerse geri takmana gerek yok. Emziği ipe ya da kıyafete bağlama."
+      ],
+      "keywords": [
+        "pacifier",
+        "emzirme"
+      ]
+    },
+    {
+      "id": "oto-koltugu",
+      "question": "Bebek oto koltuğunda ya da pusette uyuyakaldı, ne yapmalıyım?",
+      "answer": [
+        "Yolculukta oto koltuğunda uyuması normaldir. Ancak oto koltuğu, puset ve salıncak gibi eşyalar düzenli uyku için tasarlanmamıştır.",
+        "Varınca ya da fırsat bulunca bebeği düz ve sert bir yatağa sırtüstü yatır."
+      ],
+      "keywords": [
+        "araba",
+        "puset",
+        "salıncak",
+        "ana kucağı"
+      ]
+    },
+    {
+      "id": "kac-saat-uyumali",
+      "question": "Bebeğim günde kaç saat uyumalı?",
+      "answer": [
+        "Dünya Sağlık Örgütü gündüz uykuları dahil şu aralıkları önerir: 0–3 ay 14–17 saat, 4–11 ay 12–16 saat, 1–2 yaş 11–14 saat, 3–4 yaş 10–13 saat.",
+        "Bu aralıklar ortalamalardır. Bebeğin gün içinde genel olarak mutlu ve gelişimi iyi gidiyorsa küçük farklar sorun değildir."
+      ],
+      "keywords": [
+        "uyku süresi",
+        "toplam uyku"
+      ]
+    },
+    {
+      "id": "beyaz-gurultu-bagimlilik",
+      "question": "Beyaz gürültü alışkanlık yapar mı?",
+      "answer": [
+        "Beyaz gürültü bir ilaç değildir; tıbbi anlamda bağımlılık yapmaz. Ama bebek uykuya geçerken bu sese alışabilir.",
+        "Güvenli kullanım için sesi kısık tut, kaynağı yataktan en az 2 metre uzağa koy ve mümkünse zamanlayıcı kullan. Bırakmak istersen sesi birkaç gün içinde yavaşça azaltabilirsin."
+      ],
+      "keywords": [
+        "ses",
+        "müzik",
+        "ninni"
+      ]
+    },
+    {
+      "id": "emerek-uyuma",
+      "question": "Bebeğim hep emerek ya da sallanarak uyuyor. Sorun mu?",
+      "answer": [
+        "Hayır, bu çok yaygındır ve özellikle ilk aylarda tamamen normaldir.",
+        "İstersen zamanla bazı uykularda bebeği uyanık ama uykulu iken yatırmayı deneyebilirsin. Bunu bir zorunluluk olarak görme; ailenin düzenine uyan yol doğru yoldur."
+      ],
+      "keywords": [
+        "emzirerek",
+        "sallama",
+        "kucakta"
+      ]
+    },
+    {
+      "id": "dis-cikarma",
+      "question": "Diş çıkarma uykuyu bozar mı?",
+      "answer": [
+        "Bazı bebeklerde diş çıkarma birkaç gün huzursuzluğa ve gece uyanmalarına yol açabilir. Bu genellikle kısa sürer.",
+        "Ağrı kesici kullanmadan önce doktoruna danış. Yüksek ateş diş çıkarmaya bağlanmamalı, doktora gösterilmelidir."
+      ],
+      "keywords": [
+        "diş",
+        "ağrı",
+        "ateş"
+      ]
+    },
+    {
+      "id": "gece-isigi",
+      "question": "Gece lambası kullanmalı mıyım?",
+      "answer": [
+        "Gece beslenmeleri ve bez değişimi için loş, sıcak renkli bir ışık yeterlidir. Parlak ve mavi ışık uykuyu zorlaştırabilir.",
+        "Küçük çocuklar karanlıktan korkmaya başlarsa çok kısık bir gece lambası rahatlatabilir."
+      ],
+      "keywords": [
+        "ışık",
+        "karanlık",
+        "lamba"
+      ]
+    },
+    {
+      "id": "uyandirmali-miyim",
+      "question": "Gündüz uykusu uzun sürerse bebeği uyandırmalı mıyım?",
+      "answer": [
+        "Çok uzun gündüz uykuları bazen gece uykusunu kısaltabilir. Şekerleme, yaşa göre örnek sürelere göre bir uyandırma hatırlatması gösterir; bu bir öneridir, kural değildir.",
+        "Yenidoğanlarda beslenme aralıkları ve uyandırma konusunda doktorunun önerisi önceliklidir."
+      ],
+      "keywords": [
+        "uyandırma",
+        "uzun uyku"
+      ]
+    },
+    {
+      "id": "uyku-egitimi",
+      "question": "Uyku eğitimi yapmalı mıyım?",
+      "answer": [
+        "Uyku eğitimi bir zorunluluk değil, ailenin tercihidir. Farklı yaklaşımlar vardır ve her aileye aynısı uymaz.",
+        "İlk aylarda bebeğin ihtiyaçlarına hızlıca yanıt vermek önemlidir. Bir yöntem denemeyi düşünüyorsan önce bebeğinin sağlıklı geliştiğinden emin olmak için doktoruna danış."
+      ],
+      "keywords": [
+        "kendi kendine uyuma",
+        "ağlatma"
+      ]
+    },
+    {
+      "id": "oneriler-kesin-mi",
+      "question": "Uygulamanın önerdiği saatler kesin mi?",
+      "answer": [
+        "Hayır. Şekerleme'nin önerileri yaşa göre genel aralıklara dayanır ve şu an örnek veridir; uzman onayı beklemektedir.",
+        "Önerileri bebeğinin uyku işaretleriyle birlikte değerlendir. Bu uygulama tıbbi tavsiye yerine geçmez, doktorunuza danışın."
+      ],
+      "keywords": [
+        "plan",
+        "program",
+        "öneri",
+        "saat"
+      ]
+    },
+    {
+      "id": "horlama",
+      "question": "Bebeğim horluyor. Endişelenmeli miyim?",
+      "answer": [
+        "Burun tıkanıklığında hafif hırıltı ve ara sıra horlama görülebilir.",
+        "Düzenli horlama, uykuda nefes duraklamaları ya da nefes alırken zorlanma varsa doktoruna danış."
+      ],
+      "keywords": [
+        "nefes",
+        "hırıltı",
+        "apne"
+      ]
+    }
+  ]
+}

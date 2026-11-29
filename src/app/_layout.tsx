@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { DatabaseProvider, settings } from '@/data/DatabaseProvider';
 import { DayProvider } from '@/features/day/DayProvider';
+import { GuideProvider } from '@/features/guide/GuideProvider';
 import { PlayerProvider } from '@/features/music/PlayerProvider';
 import { NotificationsProvider } from '@/features/notifications/NotificationsProvider';
 import { ProfileProvider, useProfile } from '@/features/profile/ProfileProvider';
@@ -50,6 +51,7 @@ function RootNavigator() {
             }}
           />
           <Stack.Screen name="profil" />
+          <Stack.Screen name="makale/[id]" />
         </Stack.Protected>
         <Stack.Protected guard={!isReady}>
           <Stack.Screen name="baslangic" />
@@ -80,7 +82,9 @@ export default function RootLayout() {
           <DayProvider>
             <NotificationsProvider>
               <PlayerProvider>
-                <RootNavigator />
+                <GuideProvider>
+                  <RootNavigator />
+                </GuideProvider>
               </PlayerProvider>
             </NotificationsProvider>
           </DayProvider>

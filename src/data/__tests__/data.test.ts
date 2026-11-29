@@ -18,6 +18,7 @@ import {
 } from '..';
 import { babies, consents, days, sleepSessions } from '../schema';
 import { DEFAULT_NOTIFICATION_PREFS } from '@/core';
+import { BUNDLED_GUIDE } from '@/content/guide';
 
 import { createSettings } from '../settings';
 import { createMemoryStore, createTestDb } from '../test-db';
@@ -141,6 +142,23 @@ describe('ayarlar', () => {
   });
 });
 
+describe('rehber paketi önbelleği', () => {
+  it('geçerli paketi saklar, bozuk kaydı yok sayar, kontrol zamanını tutar', () => {
+    const store = createMemoryStore();
+    const settings = createSettings(store);
+    expect(settings.getGuidePack()).toBeNull();
+    expect(settings.getGuideCheckedAt()).toBeNull();
+    settings.setGuidePack(BUNDLED_GUIDE);
+    settings.setGuideCheckedAt(1234);
+    expect(createSettings(store).getGuidePack()).toEqual(BUNDLED_GUIDE);
+    expect(createSettings(store).getGuideCheckedAt()).toBe(1234);
+    store.setItemSync('content.guidePack', '{"format":1');
+    expect(settings.getGuidePack()).toBeNull();
+    store.setItemSync('content.guideCheckedAt', 'dün');
+    expect(settings.getGuideCheckedAt()).toBeNull();
+  });
+});
+
 describe('tüm verilerimi sil', () => {
   it('cihazdaki her şeyi temizler', () => {
     const store = createMemoryStore();
@@ -150,6 +168,7 @@ describe('tüm verilerimi sil', () => {
     recordConsent(db, { kind: 'healthData', version: 'v1', granted: true, at: at('08:00') });
     settings.setThemePreference('light');
     settings.setNotificationPrefs(DEFAULT_NOTIFICATION_PREFS);
+    settings.setGuidePack(BUNDLED_GUIDE);
 
     deleteAllData(db, settings);
 
