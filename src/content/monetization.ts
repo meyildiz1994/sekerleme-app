@@ -15,4 +15,4 @@ export const INTERSTITIAL_UNIT_ID = Platform.select({
 });
 
 /** App Store Connect ve Google Play Console'da açılacak tek seferlik ürün (non-consumable) */
-export const REMOVE_ADS_PRODUCT_ID = 'com.sekerleme.app.reklamsiz';
+export const REMOVE_ADS_PRODUCT_ID = 'com.sekerleme.app.removeads';
