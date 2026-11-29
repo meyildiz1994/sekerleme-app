@@ -4,6 +4,7 @@ export { Card } from './components/Card';
 export { Chip } from './components/Chip';
 export { DateField, formatDateKey, parseTurkishDate } from './components/DateField';
 export { EmptyState } from './components/EmptyState';
+export { IconButton } from './components/IconButton';
 export { Mascot, type MascotMood } from './components/Mascot';
 export { CheckMark, OptionPill } from './components/OptionPill';
 export { Screen } from './components/Screen';
