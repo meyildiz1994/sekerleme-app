@@ -1,10 +1,93 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { addDays, lastSevenDays } from '@/core';
+import { useDay } from '@/features/day/DayProvider';
+import { DayView, type EditTarget } from '@/features/log/DayView';
+import { EditEntrySheet } from '@/features/log/EditEntrySheet';
+import { dayLabel } from '@/features/log/format';
+import { PlanView } from '@/features/log/PlanView';
+import { useLogData } from '@/features/log/useLogData';
+import { WeekView } from '@/features/log/WeekView';
 import { tr } from '@/i18n/tr';
-import { EmptyState, Screen } from '@/ui';
+import { AppText, IconButton, Screen, Segmented, spacing } from '@/ui';
+
+type View_ = 'day' | 'week' | 'plan';
+
+const VIEWS: { value: View_; label: string }[] = [
+  { value: 'day', label: tr.log.views.day },
+  { value: 'week', label: tr.log.views.week },
+  { value: 'plan', label: tr.log.views.plan },
+];
 
 export default function LogScreen() {
+  const [view, setView] = useState<View_>('day');
+  // null: her zaman bugünü (ya da süren günü) göster
+  const [pickedKey, setPickedKey] = useState<string | null>(null);
+  const [editing, setEditing] = useState<EditTarget | null>(null);
+  const todayKey = useDay().day.dayKey;
+  const selectedKey = pickedKey && pickedKey < todayKey ? pickedKey : todayKey;
+  const { days, summaries, bandFor, save } = useLogData(selectedKey);
+
+  const step = view === 'week' ? 7 : 1;
+  const move = (delta: number) => {
+    const next = addDays(selectedKey, delta * step);
+    setPickedKey(next >= todayKey ? null : next);
+  };
+  const log = days.find((d) => d.dayKey === selectedKey)?.log ?? null;
+  const summary = summaries.find((s) => s.dayKey === selectedKey) ?? null;
+  const rangeLabel =
+    view === 'week'
+      ? `${dayLabel(addDays(selectedKey, -6), todayKey)} – ${dayLabel(selectedKey, todayKey)}`
+      : dayLabel(selectedKey, todayKey);
+
   return (
     <Screen title={tr.log.title}>
-      <EmptyState title={tr.log.emptyTitle} description={tr.log.emptyBody} />
+      <Segmented options={VIEWS} value={view} onChange={setView} />
+
+      {view !== 'plan' ? (
+        <View style={styles.nav}>
+          <IconButton
+            icon={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }}
+            label={view === 'week' ? tr.log.previousWeek : tr.log.previousDay}
+            onPress={() => move(-1)}
+          />
+          <AppText variant="label" style={styles.navLabel} numberOfLines={1}>
+            {rangeLabel}
+          </AppText>
+          <View
+            style={selectedKey >= todayKey ? styles.hidden : undefined}
+            pointerEvents={selectedKey >= todayKey ? 'none' : 'auto'}
+            accessibilityElementsHidden={selectedKey >= todayKey}>
+            <IconButton
+              icon={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
+              label={view === 'week' ? tr.log.nextWeek : tr.log.nextDay}
+              onPress={() => move(1)}
+            />
+          </View>
+        </View>
+      ) : null}
+
+      {view === 'day' ? <DayView log={log} summary={summary} onEdit={setEditing} /> : null}
+      {view === 'week' ? (
+        <WeekView entries={lastSevenDays(summaries, selectedKey)} band={bandFor(selectedKey)} selectedKey={selectedKey} />
+      ) : null}
+      {view === 'plan' ? <PlanView /> : null}
+
+      {log ? (
+        <EditEntrySheet
+          target={editing}
+          log={log}
+          onSave={(next) => save(selectedKey, next)}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  nav: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  navLabel: { flex: 1, textAlign: 'center' },
+  hidden: { opacity: 0 },
+});

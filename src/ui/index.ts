@@ -8,6 +8,7 @@ export { IconButton } from './components/IconButton';
 export { Mascot, type MascotMood } from './components/Mascot';
 export { CheckMark, OptionPill } from './components/OptionPill';
 export { Screen } from './components/Screen';
+export { Segmented } from './components/Segmented';
 export { SpeechBubble } from './components/SpeechBubble';
 export { StepHeader } from './components/StepHeader';
 export { useAppFonts } from './fonts';

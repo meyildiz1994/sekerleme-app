@@ -7,3 +7,5 @@ export * from './time';
 export * from './profile/profile';
 export * from './day/actions';
 export * from './notifications/notifications';
+export * from './stats/stats';
+export * from './day/edit';
