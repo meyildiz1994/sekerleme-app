@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { spacing } from '../tokens';
 import { AppText } from './AppText';
+import { Mascot } from './Mascot';
 
 type Props = { title: string; description: string };
 
@@ -9,7 +10,8 @@ type Props = { title: string; description: string };
 export function EmptyState({ title, description }: Props) {
   return (
     <View style={styles.root}>
-      <AppText variant="heading" style={styles.center}>
+      <Mascot mood="sleeping" size={120} />
+      <AppText variant="title" style={styles.center}>
         {title}
       </AppText>
       <AppText tone="secondary" style={styles.center}>

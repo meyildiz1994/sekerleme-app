@@ -1,5 +1,5 @@
 import { contrastRatio } from '../contrast';
-import { resolveThemeName } from '../theme';
+import { DEFAULT_THEME_PREFERENCE, resolveThemeName } from '../theme';
 import { colors } from '../tokens';
 
 describe('tasarım tokenları', () => {
@@ -16,6 +16,9 @@ describe('tasarım tokenları', () => {
     expect(contrastRatio(c.textSecondary, c.surface)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(c.primary, c.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(c.textSecondary, c.surfaceRaised)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(c.positive, c.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(c.caution, c.surface)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('koyu temada saf beyaz metin yok', () => {
@@ -24,11 +27,12 @@ describe('tasarım tokenları', () => {
 });
 
 describe('tema seçimi', () => {
-  it('varsayılan koyu, sistem seçilince cihazı izler', () => {
+  it('varsayılan açık, sistem seçilince cihazı izler', () => {
+    expect(DEFAULT_THEME_PREFERENCE).toBe('light');
     expect(resolveThemeName('dark', 'light')).toBe('dark');
     expect(resolveThemeName('light', 'dark')).toBe('light');
     expect(resolveThemeName('system', 'light')).toBe('light');
     expect(resolveThemeName('system', 'dark')).toBe('dark');
-    expect(resolveThemeName('system', null)).toBe('dark');
+    expect(resolveThemeName('system', null)).toBe('light');
   });
 });

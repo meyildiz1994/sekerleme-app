@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,54 +8,66 @@ import { spacing } from '../tokens';
 import { AppText } from './AppText';
 
 type Props = PropsWithChildren<{
+  /** Ortalanmış büyük başlık */
   title?: string;
   /** Başlığın sağındaki küçük aksiyon (ör. Ayarlar) */
   headerRight?: ReactNode;
+  /** Başlık yerine üst çubuk (geri, adım noktaları, Atla) */
+  topBar?: ReactNode;
   /** Ekranın altına sabitlenen, başparmağın eriştiği bölge */
   footer?: ReactNode;
   scroll?: boolean;
+  /** İçeriği dikeyde ortala (hoş geldin ekranı gibi) */
+  centered?: boolean;
 }>;
 
-export function Screen({ title, headerRight, footer, scroll = true, children }: Props) {
+/** Her ekranın zemini: üstte lokum pembesinden kreme yumuşak degrade. */
+export function Screen({ title, headerRight, topBar, footer, scroll = true, centered, children }: Props) {
   const { colors } = useAppTheme();
+  const body = [styles.content, centered && styles.centered];
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.root, { backgroundColor: colors.background }]}>
-      {(title || headerRight) && (
-        <View style={styles.header}>
-          {title ? (
-            <AppText variant="title" accessibilityRole="header">
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <LinearGradient
+        colors={[colors.backgroundTop, colors.background]}
+        locations={[0, 0.55]}
+        style={StyleSheet.absoluteFill}
+      />
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.root}>
+        {topBar}
+        {title ? (
+          <View style={styles.header}>
+            <AppText variant="display" accessibilityRole="header" style={styles.title} numberOfLines={1}>
               {title}
             </AppText>
-          ) : (
-            <View />
-          )}
-          {headerRight}
-        </View>
-      )}
-      {scroll ? (
-        <ScrollView style={styles.body} contentContainerStyle={styles.content}>
-          {children}
-        </ScrollView>
-      ) : (
-        <View style={[styles.body, styles.content]}>{children}</View>
-      )}
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
-    </SafeAreaView>
+            {headerRight ? <View style={styles.right}>{headerRight}</View> : null}
+          </View>
+        ) : null}
+        {scroll ? (
+          <ScrollView style={styles.body} contentContainerStyle={body} keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
+        ) : (
+          <View style={[styles.body, ...body]}>{children}</View>
+        )}
+        {footer ? <View style={styles.footer}>{footer}</View> : null}
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
+    justifyContent: 'center',
+    paddingHorizontal: 72,
     paddingTop: spacing.md,
     paddingBottom: spacing.sm,
   },
+  right: { position: 'absolute', right: spacing.sm, top: spacing.sm, bottom: 0, justifyContent: 'center' },
+  title: { textAlign: 'center' },
   body: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.md, flexGrow: 1 },
-  footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, gap: spacing.sm },
+  centered: { justifyContent: 'center', alignItems: 'center' },
+  footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm },
 });
