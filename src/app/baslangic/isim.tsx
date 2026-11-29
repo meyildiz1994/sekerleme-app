@@ -27,7 +27,7 @@ export default function NameStep() {
       footer={<Button label={tr.onboarding.continue} disabled={!name.trim()} onPress={() => next(name)} />}>
       <View style={styles.hero}>
         <SpeechBubble text={tr.onboarding.nameBubble} />
-        <Mascot size={110} />
+        <Mascot mood="waving" size={110} />
       </View>
       <TextInput
         accessibilityLabel={tr.profile.name}

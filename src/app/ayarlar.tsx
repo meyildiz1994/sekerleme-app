@@ -25,7 +25,7 @@ export default function SettingsScreen() {
       <Link href="/profil" asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.settings.editProfile}>
           <Card style={styles.babyRow}>
-            <Mascot size={64} />
+            <Mascot mood="happy" size={64} />
             <View style={styles.babyText}>
               <AppText variant="heading">{baby?.name || tr.settings.profile}</AppText>
               {age ? <AppText tone="secondary">{tr.profile.ageMonthsDays(age.months, age.days)}</AppText> : null}

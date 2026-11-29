@@ -10,7 +10,7 @@ type Props = { title: string; description: string };
 export function EmptyState({ title, description }: Props) {
   return (
     <View style={styles.root}>
-      <Mascot size={120} />
+      <Mascot mood="sleeping" size={120} />
       <AppText variant="title" style={styles.center}>
         {title}
       </AppText>

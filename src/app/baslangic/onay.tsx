@@ -30,7 +30,7 @@ export default function ConsentScreen() {
       }>
       <View style={styles.hero}>
         <SpeechBubble text={tr.onboarding.consentBubble} />
-        <Mascot size={110} />
+        <Mascot mood="happy" size={110} />
       </View>
       <Card>
         <AppText>{tr.onboarding.consentSummary}</AppText>

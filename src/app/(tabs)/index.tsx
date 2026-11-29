@@ -27,7 +27,7 @@ export default function NowScreen() {
         </Link>
       }>
       <View style={styles.center}>
-        <Mascot size={190} />
+        <Mascot mood="happy" size={190} />
         {ageInfo ? (
           <View style={styles.chips}>
             <Chip dotColor={colors.accent} label={tr.now.planChip(ageInfo.planAgeMonths, ageInfo.isCorrected)} />

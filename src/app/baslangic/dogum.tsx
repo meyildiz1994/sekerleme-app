@@ -15,7 +15,7 @@ export default function BirthStep() {
     <Screen topBar={<StepHeader step={3} total={3} onBack={() => router.back()} backLabel={tr.onboarding.back} />}>
       <View style={styles.hero}>
         <SpeechBubble text={tr.onboarding.birthBubble(name)} />
-        <Mascot size={96} />
+        <Mascot mood="happy" size={96} />
       </View>
       <ProfileForm
         initial={{ name, birthDate: baby?.birthDate ?? null, dueDate: baby?.dueDate ?? null }}

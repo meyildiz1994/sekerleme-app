@@ -25,7 +25,7 @@ export default function WelcomeScreen() {
         contentFit="contain"
         accessibilityLabel={tr.appName}
       />
-      <Mascot size={170} />
+      <Mascot mood="waving" size={170} />
       <AppText variant="heading" tone="secondary" style={[styles.center, styles.body]}>
         {tr.onboarding.welcomeBody}
       </AppText>
