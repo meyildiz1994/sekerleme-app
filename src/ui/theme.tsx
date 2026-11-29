@@ -1,0 +1,51 @@
+import { createContext, useContext, useMemo, useState, type PropsWithChildren } from 'react';
+import { useColorScheme } from 'react-native';
+
+import { colors, type ColorTokens, type ThemeName } from './tokens';
+
+/** Kullanıcının seçimi. Varsayılan koyu: uygulama çoğunlukla gece kullanılıyor. */
+export type ThemePreference = 'dark' | 'light' | 'system';
+
+export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'dark';
+
+type ThemeContextValue = {
+  name: ThemeName;
+  colors: ColorTokens;
+  preference: ThemePreference;
+  setPreference: (preference: ThemePreference) => void;
+};
+
+const ThemeContext = createContext<ThemeContextValue | null>(null);
+
+export function resolveThemeName(
+  preference: ThemePreference,
+  systemScheme: string | null | undefined,
+): ThemeName {
+  if (preference === 'system') {
+    return systemScheme === 'light' ? 'light' : 'dark';
+  }
+  return preference;
+}
+
+type Props = PropsWithChildren<{ initialPreference?: ThemePreference }>;
+
+// TODO(adım 3): tercih MMKV'de saklanacak; şimdilik uygulama açık kaldıkça hatırlanıyor.
+export function AppThemeProvider({ children, initialPreference = DEFAULT_THEME_PREFERENCE }: Props) {
+  const systemScheme = useColorScheme();
+  const [preference, setPreference] = useState<ThemePreference>(initialPreference);
+
+  const value = useMemo<ThemeContextValue>(() => {
+    const name = resolveThemeName(preference, systemScheme);
+    return { name, colors: colors[name], preference, setPreference };
+  }, [preference, systemScheme]);
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+export function useAppTheme(): ThemeContextValue {
+  const value = useContext(ThemeContext);
+  if (!value) {
+    throw new Error('useAppTheme, AppThemeProvider içinde kullanılmalı.');
+  }
+  return value;
+}
