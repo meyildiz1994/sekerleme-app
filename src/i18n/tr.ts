@@ -4,6 +4,10 @@
  */
 export const tr = {
   appName: 'Şekerleme',
+  errors: {
+    databaseTitle: 'Kayıtlar açılamadı',
+    databaseBody: 'Uygulamayı kapatıp yeniden açmayı dene. Sorun sürerse bize yaz.',
+  },
   tabs: {
     now: 'Şimdi',
     log: 'Günlük',

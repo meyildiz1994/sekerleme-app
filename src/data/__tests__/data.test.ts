@@ -1,0 +1,148 @@
+import { applyEvent, emptyDay, type DayLog } from '@/core';
+import { at } from '@/core/test-utils';
+
+import {
+  deleteAllData,
+  deleteDay,
+  getBaby,
+  getDay,
+  getLatestConsent,
+  getLatestDay,
+  hasValidConsent,
+  listDays,
+  recordConsent,
+  saveBaby,
+  saveDay,
+  toBirthInfo,
+  type AppDatabase,
+} from '..';
+import { babies, consents, days, sleepSessions } from '../schema';
+import { createSettings } from '../settings';
+import { createMemoryStore, createTestDb } from '../test-db';
+
+let db: AppDatabase;
+
+beforeEach(async () => {
+  db = await createTestDb();
+});
+
+function sampleDay(): DayLog {
+  let day = emptyDay();
+  day = applyEvent(day, { type: 'morningWoke', at: at('07:00') });
+  day = applyEvent(day, { type: 'putDown', at: at('09:20'), kind: 'nap', id: 'nap-1' });
+  day = applyEvent(day, { type: 'fellAsleep', at: at('09:30') });
+  day = applyEvent(day, { type: 'wokeUp', at: at('10:40') });
+  // Arabada uyudu: "Yatırdım" olmadan
+  day = applyEvent(day, { type: 'fellAsleep', at: at('13:30'), id: 'nap-2' });
+  day = applyEvent(day, { type: 'wokeUp', at: at('14:15') });
+  day = applyEvent(day, { type: 'putDown', at: at('19:15'), kind: 'night', id: 'night-1' });
+  return day;
+}
+
+describe('bebek profili', () => {
+  it('ilk kayıtta oluşturur, sonra aynı kaydı günceller', () => {
+    expect(getBaby(db)).toBeNull();
+    const created = saveBaby(db, { name: 'Ada', birthDate: '2026-05-10', dueDate: null });
+    const updated = saveBaby(db, { name: 'Ada', birthDate: '2026-05-10', dueDate: '2026-06-01' });
+    expect(updated.id).toBe(created.id);
+    expect(getBaby(db)).toEqual(updated);
+    expect(db.select().from(babies).all()).toHaveLength(1);
+    expect(toBirthInfo(updated)).toEqual({ birthDate: '2026-05-10', dueDate: '2026-06-01' });
+  });
+
+  it('hatalı tarih biçimini reddeder', () => {
+    expect(() => saveBaby(db, { name: '', birthDate: '10.05.2026', dueDate: null })).toThrow();
+  });
+});
+
+describe('günler ve uyku kayıtları', () => {
+  let babyId: string;
+  beforeEach(() => {
+    babyId = saveBaby(db, { name: '', birthDate: '2026-05-10', dueDate: null }).id;
+  });
+
+  it('günü kaydedip aynen geri okur (sıra ve boş alanlar dahil)', () => {
+    const log = sampleDay();
+    saveDay(db, babyId, '2026-11-30', log);
+    expect(getDay(db, babyId, '2026-11-30')?.log).toEqual(log);
+  });
+
+  it('düzeltme sonrası tekrar kaydetmek eski oturumları bırakmaz', () => {
+    const log = sampleDay();
+    saveDay(db, babyId, '2026-11-30', log);
+    // Gece yatırma geri alındı ve ikinci uyku silindi
+    const edited: DayLog = { ...log, sessions: log.sessions.slice(0, 1) };
+    const first = saveDay(db, babyId, '2026-11-30', edited);
+    expect(getDay(db, babyId, '2026-11-30')?.log).toEqual(edited);
+    expect(db.select().from(sleepSessions).all()).toHaveLength(1);
+    expect(getDay(db, babyId, '2026-11-30')?.id).toBe(first.id);
+  });
+
+  it('en son günü ve tarih aralığını döner', () => {
+    saveDay(db, babyId, '2026-11-28', sampleDay());
+    saveDay(db, babyId, '2026-11-30', emptyDay());
+    saveDay(db, babyId, '2026-11-29', sampleDay());
+    expect(getLatestDay(db, babyId)?.dayKey).toBe('2026-11-30');
+    expect(listDays(db, babyId, '2026-11-29', '2026-11-30').map((d) => d.dayKey)).toEqual([
+      '2026-11-29',
+      '2026-11-30',
+    ]);
+  });
+
+  it('gün silinince uyku kayıtları da silinir', () => {
+    saveDay(db, babyId, '2026-11-30', sampleDay());
+    deleteDay(db, babyId, '2026-11-30');
+    expect(getDay(db, babyId, '2026-11-30')).toBeNull();
+    expect(db.select().from(sleepSessions).all()).toHaveLength(0);
+  });
+});
+
+describe('onay kayıtları (KVKK)', () => {
+  it('en son kayıt geçerlidir, metin sürümü değişince yeniden onay gerekir', () => {
+    expect(hasValidConsent(db, 'privacyNotice', 'v1')).toBe(false);
+    recordConsent(db, { kind: 'privacyNotice', version: 'v1', granted: true, at: at('08:00') });
+    expect(hasValidConsent(db, 'privacyNotice', 'v1')).toBe(true);
+    expect(hasValidConsent(db, 'privacyNotice', 'v2')).toBe(false);
+
+    recordConsent(db, { kind: 'privacyNotice', version: 'v1', granted: false, at: at('09:00') });
+    expect(hasValidConsent(db, 'privacyNotice', 'v1')).toBe(false);
+    expect(getLatestConsent(db, 'privacyNotice')).toEqual({
+      kind: 'privacyNotice',
+      version: 'v1',
+      granted: false,
+      at: at('09:00'),
+    });
+    expect(db.select().from(consents).all()).toHaveLength(2);
+  });
+});
+
+describe('ayarlar', () => {
+  it('tema tercihini saklar, bozuk değeri yok sayar', () => {
+    const store = createMemoryStore();
+    const settings = createSettings(store);
+    expect(settings.getThemePreference()).toBeNull();
+    settings.setThemePreference('light');
+    expect(createSettings(store).getThemePreference()).toBe('light');
+    store.setItemSync('settings.themePreference', 'mor');
+    expect(settings.getThemePreference()).toBeNull();
+  });
+});
+
+describe('tüm verilerimi sil', () => {
+  it('cihazdaki her şeyi temizler', () => {
+    const store = createMemoryStore();
+    const settings = createSettings(store);
+    const { id } = saveBaby(db, { name: 'Ada', birthDate: '2026-05-10', dueDate: null });
+    saveDay(db, id, '2026-11-30', sampleDay());
+    recordConsent(db, { kind: 'healthData', version: 'v1', granted: true, at: at('08:00') });
+    settings.setThemePreference('light');
+
+    deleteAllData(db, settings);
+
+    expect(db.select().from(babies).all()).toHaveLength(0);
+    expect(db.select().from(days).all()).toHaveLength(0);
+    expect(db.select().from(sleepSessions).all()).toHaveLength(0);
+    expect(db.select().from(consents).all()).toHaveLength(0);
+    expect(store.data.size).toBe(0);
+  });
+});
