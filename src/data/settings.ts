@@ -59,6 +59,8 @@ const notificationPrefsSchema = z.object({
     wakeUpDue: z.boolean(),
     bedtimeSoon: z.boolean(),
     shortNapRetry: z.boolean(),
+    // Sonradan eklendi: eski kayıtlarda yok, varsayılan açık
+    forgotLog: z.boolean().default(true),
   }),
   putDownLeadMin: leadSchema,
   bedtimeLeadMin: leadSchema,

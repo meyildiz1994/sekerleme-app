@@ -239,7 +239,7 @@ export function computeNow(
 // Bildirimler
 // ---------------------------------------------------------------------------
 
-export type NotificationKind = 'putDownSoon' | 'wakeUpDue' | 'bedtimeSoon' | 'shortNapRetry';
+export type NotificationKind = 'putDownSoon' | 'wakeUpDue' | 'bedtimeSoon' | 'shortNapRetry' | 'forgotLog';
 
 export type PlannedNotification = {
   /** Aynı bildirim için her hesaplamada aynı kalır; planlayıcı değişmeyeni yeniden kurmaz */
@@ -247,8 +247,14 @@ export type PlannedNotification = {
   kind: NotificationKind;
   fireAt: Date;
   /** Metin çekirdekte değil, arayüz katmanında üretilir; burada sadece parametreler var */
-  params: { napIndex?: number; target: Date };
+  params: { napIndex?: number; target: Date; reason?: ForgotLogReason };
 };
+
+/** "Kaydetmeyi unuttun mu?" hatırlatmasının nedeni */
+export type ForgotLogReason = 'stillSettling' | 'stillNapping' | 'noNapLogged';
+
+/** Unutulan kayıt hatırlatmaları için bekleme süreleri (dk) */
+export const FORGOT_LOG_AFTER = { settling: 45, napping: 60, awake: 60 } as const;
 
 export type NotificationPrefs = {
   enabled: Record<NotificationKind, boolean>;
@@ -259,7 +265,7 @@ export type NotificationPrefs = {
 };
 
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
-  enabled: { putDownSoon: true, wakeUpDue: true, bedtimeSoon: true, shortNapRetry: true },
+  enabled: { putDownSoon: true, wakeUpDue: true, bedtimeSoon: true, shortNapRetry: true, forgotLog: true },
   putDownLeadMin: 10,
   bedtimeLeadMin: 15,
 };
@@ -302,6 +308,20 @@ export function buildNotifications(
 
   if (next.type === 'napInProgress') {
     push('wakeUpDue', `nap${next.napIndex}`, next.wakeBy, { napIndex: next.napIndex, target: next.wakeBy });
+    // Uyandırma saatinden bir saat sonra hâlâ "uyuyor" görünüyorsa büyük ihtimalle "Uyandı" unutuldu
+    const at = addMinutes(next.wakeBy, FORGOT_LOG_AFTER.napping);
+    push('forgotLog', `napping${next.napIndex}`, at, { napIndex: next.napIndex, target: at, reason: 'stillNapping' });
+  }
+
+  if (next.type === 'settling') {
+    const at = addMinutes(next.since, FORGOT_LOG_AFTER.settling);
+    push('forgotLog', `settling${next.since.getTime()}`, at, { target: at, reason: 'stillSettling' });
+  }
+
+  if (next.type === 'nextNap') {
+    // Önerilen aralık geçti ve bir saat daha hiçbir şey kaydedilmedi: uyku kaydı unutulmuş olabilir
+    const at = addMinutes(next.windowEnd, FORGOT_LOG_AFTER.awake);
+    push('forgotLog', `nap${next.napIndex}`, at, { napIndex: next.napIndex, target: at, reason: 'noNapLogged' });
   }
 
   push('bedtimeSoon', 'bed', addMinutes(plan.bedtime.target, -prefs.bedtimeLeadMin), { target: plan.bedtime.target });

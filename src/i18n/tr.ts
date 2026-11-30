@@ -317,6 +317,12 @@ export const tr = {
         title: 'Bekleme süresi doldu',
         body: 'Tekrar dalmadıysa artık kaldırabilirsin. Dalarsa uygulamada "Tekrar uyudu"ya dokun.',
       }),
+      forgotLog: (p: { reason?: 'stillSettling' | 'stillNapping' | 'noNapLogged' }) =>
+        p.reason === 'stillSettling'
+          ? { title: 'Uyudu mu?', body: 'Yatırdığından beri epey oldu. Uyuduysa "Uyudu"ya dokun, saatini sonra düzeltebilirsin.' }
+          : p.reason === 'stillNapping'
+            ? { title: 'Hâlâ uyuyor mu?', body: 'Uyandıysa "Uyandı"yı kaydetmeyi unutma; plan buna göre güncellenir.' }
+            : { title: 'Bir uyku kaçmış olabilir', body: 'Uyuduysa Günlük\'ten "Unutulan uykuyu ekle" ile ekleyebilirsin.' },
     },
     // Ayarlar ekranı
     section: 'Bildirimler',
@@ -325,6 +331,7 @@ export const tr = {
       wakeUpDue: 'Uyandırma saati',
       bedtimeSoon: 'Gece yatışı öncesi',
       shortNapRetry: 'Kısa uykudan sonra bekleme bitti',
+      forgotLog: 'Kayıt unutulmuş olabilir',
     },
     leadTime: (minutes: number) => `${minutes} dk önce`,
     // Kısa uyku bekleme süresi (Ayarlar)

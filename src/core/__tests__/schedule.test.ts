@@ -6,7 +6,7 @@ import { addMinutes, atLocalTime } from '../time';
 import { at, hhmm } from '../test-utils';
 
 const band6m = selectBand(bundledSleepPlan, 6);
-const run = (events: DayEvent[]) => events.reduce(applyEvent, emptyDay() as DayLog);
+const run = (events: DayEvent[], day: DayLog = emptyDay()) => events.reduce(applyEvent, day);
 
 describe('computeNow: 6 aylık bebek (örnek veri, bant m6-8)', () => {
   const morning = run([{ type: 'morningWoke', at: at('07:00') }]);
@@ -132,12 +132,36 @@ describe('buildNotifications', () => {
   it('kapatılan bildirim türünü kurmaz, geçmiş saate kurmaz', () => {
     const now = at('09:10');
     const list = buildNotifications(computeNow(morning, band6m, now), now, {
-      enabled: { putDownSoon: true, wakeUpDue: true, bedtimeSoon: false, shortNapRetry: true },
+      enabled: { putDownSoon: true, wakeUpDue: true, bedtimeSoon: false, shortNapRetry: true, forgotLog: false },
       putDownLeadMin: 10,
       bedtimeLeadMin: 15,
     });
     // 09:05 geçti, yatış kapalı
     expect(list).toHaveLength(0);
+  });
+
+  it('kayıt unutulmuş olabilecek anlar için hatırlatma kurar', () => {
+    const forgot = (day: DayLog, now: Date) =>
+      buildNotifications(computeNow(day, band6m, now), now).find((n) => n.kind === 'forgotLog');
+
+    // Uyanık: önerilen aralığın sonundan 1 saat sonra
+    const awake = forgot(morning, at('08:00'));
+    const next = computeNow(morning, band6m, at('08:00')).next;
+    expect(awake?.params.reason).toBe('noNapLogged');
+    expect(next.type === 'nextNap' && awake?.fireAt.getTime()).toBe(next.type === 'nextNap' && next.windowEnd.getTime() + 60 * 60_000);
+
+    // Yatırıldı ama "Uyudu" yok: 45 dk sonra
+    const settling = run([{ type: 'putDown', at: at('09:10'), kind: 'nap', id: 'n1' }], morning);
+    const s = forgot(settling, at('09:15'));
+    expect(s?.params.reason).toBe('stillSettling');
+    expect(s && hhmm(s.fireAt)).toBe('09:55');
+
+    // Uyuyor: uyandırma saatinden 1 saat sonra
+    const napping = run([{ type: 'fellAsleep', at: at('09:20') }], settling);
+    const n = forgot(napping, at('09:30'));
+    expect(n?.params.reason).toBe('stillNapping');
+    const wake = buildNotifications(computeNow(napping, band6m, at('09:30')), at('09:30')).find((x) => x.kind === 'wakeUpDue');
+    expect(n && wake && n.fireAt.getTime() - wake.fireAt.getTime()).toBe(60 * 60_000);
   });
 
   it('gün başlamadıysa ya da gece uykusundaysa bildirim kurmaz', () => {
