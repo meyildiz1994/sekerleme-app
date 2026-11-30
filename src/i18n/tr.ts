@@ -123,14 +123,15 @@ export const tr = {
     wakingOpen: 'uyanık',
     details: {
       place: 'Nerede uyudu?',
-      tags: 'Nasıl daldı, nasıldı?',
+      settle: 'Nasıl daldı?',
+      condition: 'Bir durum var mıydı?',
       places: { bed: 'Yatağında', parentBed: 'Bizim yatakta', arms: 'Kucakta', stroller: 'Pusette', car: 'Arabada' },
       tagNames: {
         nursing: 'Emzirerek',
         rocking: 'Sallayarak',
         selfSettled: 'Kendi kendine',
-        sick: 'Hasta',
-        teething: 'Diş',
+        sick: 'Hastaydı',
+        teething: 'Diş çıkarıyor',
         vaccine: 'Aşı sonrası',
       },
     },

@@ -68,7 +68,7 @@ describe('veri dışa aktarma', () => {
     const data = exportAllData(db);
     const json = JSON.parse(toExportJson(data));
     expect(json.days[1].sleeps[0]).toMatchObject({ place: 'arms', tags: ['nursing', 'teething'] });
-    expect(toSessionsCsv(data)).toContain(';Kucakta;Emzirerek, Diş');
+    expect(toSessionsCsv(data)).toContain(';Kucakta;Emzirerek, Diş çıkarıyor');
   });
 
   it('dosya adı tarihi içerir', () => {

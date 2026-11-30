@@ -24,6 +24,10 @@ export type SleepPlace = (typeof SLEEP_PLACES)[number];
 /** Nasıl daldığı ve o günkü durum (çoklu seçim) */
 export const SLEEP_TAGS = ['nursing', 'rocking', 'selfSettled', 'sick', 'teething', 'vaccine'] as const;
 export type SleepTag = (typeof SLEEP_TAGS)[number];
+/** Nasıl daldı: tek seçim */
+export const SETTLE_TAGS = ['nursing', 'rocking', 'selfSettled'] as const satisfies readonly SleepTag[];
+/** O günkü durum: çoklu seçim */
+export const CONDITION_TAGS = ['sick', 'teething', 'vaccine'] as const satisfies readonly SleepTag[];
 
 export type SleepSession = {
   id: string;

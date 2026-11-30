@@ -8,7 +8,8 @@ import {
   setMorningWake,
   setSessionDetails,
   SLEEP_PLACES,
-  SLEEP_TAGS,
+  CONDITION_TAGS,
+  SETTLE_TAGS,
   updateSessionTime,
   updateWakingTime,
   type DayLog,
@@ -153,9 +154,26 @@ export function EditEntrySheet({ target, log, onSave, onClose }: Props) {
                     />
                   ))}
                 </View>
-                <AppText variant="label">{tr.log.details.tags}</AppText>
+                <AppText variant="label">{tr.log.details.settle}</AppText>
                 <View style={styles.chips}>
-                  {SLEEP_TAGS.map((t) => (
+                  {SETTLE_TAGS.map((t) => (
+                    <ToggleChip
+                      key={t}
+                      role="radio"
+                      label={tr.log.details.tagNames[t]}
+                      selected={tags.includes(t)}
+                      onPress={() =>
+                        saveDetails(place, [
+                          ...tags.filter((x) => !(SETTLE_TAGS as readonly SleepTag[]).includes(x)),
+                          ...(tags.includes(t) ? [] : [t]),
+                        ])
+                      }
+                    />
+                  ))}
+                </View>
+                <AppText variant="label">{tr.log.details.condition}</AppText>
+                <View style={styles.chips}>
+                  {CONDITION_TAGS.map((t) => (
                     <ToggleChip
                       key={t}
                       label={tr.log.details.tagNames[t]}
