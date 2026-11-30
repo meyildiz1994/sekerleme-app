@@ -43,7 +43,7 @@ export function Button({ label, variant = 'primary', size = 'normal', icon, onPr
       {icon ? <SymbolView name={icon} size={size === 'big' ? 22 : 18} tintColor={color} weight="semibold" /> : null}
       <AppText
         variant="label"
-        numberOfLines={1}
+        numberOfLines={2}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
         style={[styles.label, { color }, size === 'big' && styles.bigLabel]}>

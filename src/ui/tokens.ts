@@ -108,7 +108,7 @@ export const fonts = {
 export const typography = {
   /** Ana ekrandaki büyük sayı */
   /** Satır yüksekliği yazı boyunun ~1,2 katı: iOS'ta Nunito Black'in üstü kırpılmasın */
-  hero: { fontSize: 104, lineHeight: 126, fontFamily: fonts.black, letterSpacing: -3 },
+  hero: { fontSize: 84, lineHeight: 104, fontFamily: fonts.black, letterSpacing: -2 },
   display: { fontSize: 30, lineHeight: 36, fontFamily: fonts.black, letterSpacing: -0.5 },
   title: { fontSize: 24, lineHeight: 30, fontFamily: fonts.black },
   heading: { fontSize: 18, lineHeight: 24, fontFamily: fonts.bold },

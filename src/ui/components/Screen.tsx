@@ -37,7 +37,13 @@ export function Screen({ title, headerRight, topBar, footer, scroll = true, cent
         {topBar}
         {title ? (
           <View style={styles.header}>
-            <AppText variant="display" accessibilityRole="header" style={styles.title} numberOfLines={1}>
+            <AppText
+              variant="display"
+              accessibilityRole="header"
+              style={styles.title}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}>
               {title}
             </AppText>
             {headerRight ? <View style={styles.right}>{headerRight}</View> : null}

@@ -185,7 +185,6 @@ export default function NowScreen() {
         ) : null}
       </View>
 
-
       <HealthBanner />
 
       <BandChangeCard dayKey={day.dayKey} />
@@ -217,7 +216,14 @@ export default function NowScreen() {
 }
 
 const styles = StyleSheet.create({
-  bodyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, marginTop: spacing.xs },
+  bodyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    marginTop: spacing.xs,
+  },
   bodyText: { flexShrink: 1 },
   bubbleWrap: { alignItems: 'center', alignSelf: 'stretch', marginTop: spacing.sm },
   bubble: { borderRadius: radius.lg, padding: spacing.md, gap: spacing.xs, alignSelf: 'stretch' },
@@ -237,8 +243,8 @@ const styles = StyleSheet.create({
   // Büyük rakamların alt boşluğu geniş: birim yazısını rakama yaklaştır
   unit: { marginTop: -spacing.md },
   center: { textAlign: 'center' },
-  secondary: { flexDirection: 'row', gap: spacing.sm },
-  secondaryItem: { flex: 1 },
+  secondary: { gap: spacing.sm },
+  secondaryItem: {},
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
