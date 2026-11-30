@@ -118,3 +118,15 @@ export function resolveCurrentDay(latest: StoredDayRef | null, now: Date): Store
   }
   return { dayKey: todayKey, log: { morningWakeAt: null, sessions: [] } };
 }
+
+/**
+ * Gece otomatik karartma: bebek gece uykusundaysa ya da saat 21:00–05:00 arasıysa.
+ * Sabah uyanışı kaydedilene kadar (gün başlamadıysa) 07:00'ye kadar da karanlık kalır.
+ */
+export function isNightDimTime(day: DayLog, now: Date): boolean {
+  const phase = getPhase(day);
+  const h = now.getHours();
+  if (phase === 'night') return true;
+  if (h >= 21 || h < 5) return true;
+  return phase === 'notStarted' && h < 7;
+}

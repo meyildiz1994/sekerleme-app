@@ -1,4 +1,4 @@
-import { getActions } from '../day/actions';
+import { getActions, isNightDimTime } from '../day/actions';
 import {
   applyEvent,
   DayTransitionError,
@@ -107,5 +107,16 @@ describe('unutulan uykuyu sonradan ekleme', () => {
     expect(() => insertNap(day, { id: 'x', asleepAt: at('06:00'), wokeAt: at('06:30') })).toThrow(DayTransitionError);
     expect(() => insertNap(day, { id: 'x', asleepAt: at('10:00'), wokeAt: at('09:30') })).toThrow(DayTransitionError);
     expect(() => insertNap(asleepNight, { id: 'x', asleepAt: at('20:00'), wokeAt: at('20:30') })).toThrow(DayTransitionError);
+  });
+});
+
+describe('gece otomatik karartma', () => {
+  it('gece uykusunda ve 21–05 arası karanlık, gündüz aydınlık', () => {
+    expect(isNightDimTime(asleepNight, at('20:00'))).toBe(true);
+    const awake = run([{ type: 'morningWoke', at: at('07:00') }]);
+    expect(isNightDimTime(awake, at('14:00'))).toBe(false);
+    expect(isNightDimTime(awake, at('21:30'))).toBe(true);
+    expect(isNightDimTime(emptyDay(), at('06:30'))).toBe(true);
+    expect(isNightDimTime(emptyDay(), at('07:30'))).toBe(false);
   });
 });

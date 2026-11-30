@@ -24,6 +24,8 @@ export type KeyValueStore = {
 
 const KEYS = {
   themePreference: 'settings.themePreference',
+  /** Gece otomatik karartma ("0" kapalı); varsayılan açık */
+  autoNight: 'settings.autoNight',
   notificationPrefs: 'settings.notificationPrefs',
   shortNapWaitMin: 'settings.shortNapWaitMin',
   /** "<gün>/<uyku kimliği>": beklemesi bitirilen son kısa uyku */
@@ -91,6 +93,12 @@ export function createSettings(store: KeyValueStore) {
       } catch {
         // Ayar kaydedilemese de uygulama çalışmaya devam eder (ör. web önizlemesi ilk saniye)
       }
+    },
+    getAutoNight(): boolean {
+      return safeRead(store, KEYS.autoNight) !== '0';
+    },
+    setAutoNight(on: boolean) {
+      safeWrite(store, KEYS.autoNight, on ? '1' : '0');
     },
     /** Kayıtlı değilse ya da bozuksa varsayılanlar */
     getNotificationPrefs(): NotificationPrefs {

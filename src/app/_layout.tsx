@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { DatabaseProvider, settings } from '@/data/DatabaseProvider';
 import { AppResetBoundary } from '@/features/data/AppReset';
 import { DayProvider } from '@/features/day/DayProvider';
+import { NightDimmer } from '@/features/day/NightDimmer';
 import { GuideProvider } from '@/features/guide/GuideProvider';
 import { MonetizationProvider } from '@/features/monetization/MonetizationProvider';
 import { PlayerProvider } from '@/features/music/PlayerProvider';
@@ -82,11 +83,14 @@ export default function RootLayout() {
   return (
     <AppThemeProvider
       initialPreference={settings.getThemePreference()}
-      onPreferenceChange={settings.setThemePreference}>
+      onPreferenceChange={settings.setThemePreference}
+      initialAutoNight={settings.getAutoNight()}
+      onAutoNightChange={settings.setAutoNight}>
       <DatabaseProvider renderError={() => <DatabaseError />}>
         <AppResetBoundary>
           <ProfileProvider>
             <DayProvider>
+              <NightDimmer />
               <NotificationsProvider>
                 <PlayerProvider>
                   <MonetizationProvider>

@@ -206,6 +206,8 @@ export const tr = {
     themeDark: 'Koyu',
     themeLight: 'Açık',
     themeSystem: 'Sistem',
+    autoNight: 'Gece otomatik karart',
+    autoNightHint: 'Bebek gece uykusundayken ve 21:00–05:00 arası ekran koyu temaya geçer, gözünü almaz.',
     close: 'Kapat',
     profile: 'Bebek profili',
     editProfile: 'Profili düzenle',
