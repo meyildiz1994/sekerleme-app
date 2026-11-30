@@ -12,3 +12,4 @@ export * from './day/edit';
 export * from './audio/sleepTimer';
 export * from './guide/guide';
 export * from './ads/adPolicy';
+export * from './stats/report';

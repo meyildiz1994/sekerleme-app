@@ -8,7 +8,7 @@ import {
   type DayEvent,
   type DayLog,
 } from '../day/day';
-import { addedNapId, insertNap, removeWaking, updateWakingTime } from '../day/edit';
+import { addedNapId, insertNap, removeWaking, setSessionDetails, updateWakingTime } from '../day/edit';
 import { bundledSleepPlan } from '../plan/default-plan';
 import { bandChange, selectBand } from '../plan/plan';
 import { getAge } from '../age/age';
@@ -172,5 +172,22 @@ describe('Lokum "Sen nasılsın?" kartı', () => {
     const days = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'];
     const asked = days.filter((k) => shouldAskParent(morning, asleepNight, k, at('08:00'), null));
     expect(asked).toHaveLength(2);
+  });
+});
+
+describe('uyku yeri ve etiketler', () => {
+  it('yer ve etiketleri sabit sırayla kaydeder, boş seçim alanları kaldırır', () => {
+    const withDetails = setSessionDetails(asleepNight, 'night-1', { place: 'parentBed', tags: ['sick', 'rocking'] });
+    expect(withDetails.sessions[0].place).toBe('parentBed');
+    expect(withDetails.sessions[0].tags).toEqual(['rocking', 'sick']);
+    expect(asleepNight.sessions[0].place).toBeUndefined();
+
+    const cleared = setSessionDetails(withDetails, 'night-1', { place: null, tags: [] });
+    expect('place' in cleared.sessions[0]).toBe(false);
+    expect('tags' in cleared.sessions[0]).toBe(false);
+  });
+
+  it('olmayan uyku için hata verir', () => {
+    expect(() => setSessionDetails(asleepNight, 'yok', { place: 'car', tags: [] })).toThrow(DayTransitionError);
   });
 });

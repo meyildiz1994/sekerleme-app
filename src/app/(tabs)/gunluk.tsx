@@ -13,6 +13,7 @@ import { ShareableWeek } from '@/features/log/ShareWeek';
 import { useMonetization } from '@/features/monetization/MonetizationProvider';
 import { useLogData } from '@/features/log/useLogData';
 import { WeekView } from '@/features/log/WeekView';
+import { ConsistencyChart } from '@/features/log/ConsistencyChart';
 import { tr } from '@/i18n/tr';
 import { AppText, IconButton, Screen, Segmented, spacing } from '@/ui';
 
@@ -86,6 +87,7 @@ export default function LogScreen() {
           <WeekView entries={lastSevenDays(summaries, selectedKey)} band={bandFor(selectedKey)} selectedKey={selectedKey} />
         </ShareableWeek>
       ) : null}
+      {view === 'week' ? <ConsistencyChart entries={lastSevenDays(summaries, selectedKey)} /> : null}
       {view === 'plan' ? <PlanView /> : null}
 
       {log ? (

@@ -55,6 +55,10 @@ export const sleepSessions = sqliteTable(
     wokeAt: timestamp('woke_at'),
     /** Gece uyanmaları (sadece gece uykusunda), epoch ms: [{ at, backAsleepAt }] */
     wakings: text('wakings', { mode: 'json' }).$type<StoredWaking[]>(),
+    /** İsteğe bağlı uyku yeri (ör. "bed", "arms") */
+    place: text('place'),
+    /** İsteğe bağlı etiketler (ör. ["nursing"]) */
+    tags: text('tags', { mode: 'json' }).$type<string[]>(),
   },
   (t) => [primaryKey({ columns: [t.dayId, t.id] }), index('sleep_sessions_day').on(t.dayId, t.position)],
 );

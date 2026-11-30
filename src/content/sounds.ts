@@ -4,7 +4,8 @@
  */
 import type { SymbolViewProps } from 'expo-symbols';
 
-export type SoundCategory = 'noise' | 'nature' | 'lullaby';
+/** 'mine': ebeveynin kendi kayıtları (uygulamayla gelmez) */
+export type SoundCategory = 'mine' | 'noise' | 'home' | 'nature' | 'lullaby';
 
 export type Sound = {
   id: string;
@@ -13,7 +14,8 @@ export type Sound = {
   description: string;
   category: SoundCategory;
   icon: SymbolViewProps['name'];
-  source: number;
+  /** Uygulamayla gelen dosya (require) ya da cihazdaki kayıt */
+  source: number | { uri: string };
   /** Hakkında > Ses lisansları ekranındaki açıklama */
   credit: string;
 };
@@ -72,6 +74,46 @@ export const SOUNDS: Sound[] = [
     credit: OWN,
   },
   {
+    id: 'sac-kurutma',
+    file: 'sac-kurutma.m4a',
+    title: 'Saç kurutma makinesi',
+    description: 'Sıcak hava hışırtısı, birçok bebeği hemen sakinleştirir',
+    category: 'home',
+    icon: { ios: 'wind', android: 'air', web: 'air' },
+    source: require('../../assets/sounds/sac-kurutma.m4a'),
+    credit: OWN,
+  },
+  {
+    id: 'supurge',
+    file: 'supurge.m4a',
+    title: 'Elektrikli süpürge',
+    description: 'Güçlü, sabit emiş sesi, ağlamayı bastırır',
+    category: 'home',
+    icon: { ios: 'fan', android: 'mode_fan', web: 'mode_fan' },
+    source: require('../../assets/sounds/supurge.m4a'),
+    credit: OWN,
+  },
+  {
+    id: 'camasir-makinesi',
+    file: 'camasir-makinesi.m4a',
+    title: 'Çamaşır makinesi',
+    description: 'Dönen tamburda çalkalanan su, ritmik ve boğuk',
+    category: 'home',
+    icon: { ios: 'washer', android: 'local_laundry_service', web: 'local_laundry_service' },
+    source: require('../../assets/sounds/camasir-makinesi.m4a'),
+    credit: OWN,
+  },
+  {
+    id: 'araba',
+    file: 'araba.m4a',
+    title: 'Araba yolculuğu',
+    description: 'Motorun derin uğultusu ve yolun hışırtısı',
+    category: 'home',
+    icon: { ios: 'car', android: 'directions_car', web: 'directions_car' },
+    source: require('../../assets/sounds/araba.m4a'),
+    credit: OWN,
+  },
+  {
     id: 'yagmur',
     file: 'yagmur.m4a',
     title: 'Yağmur',
@@ -114,3 +156,11 @@ export const SOUNDS: Sound[] = [
 ];
 
 export const SLEEP_TIMER_OPTIONS = [15, 30, 45, 60] as const;
+
+/** Sakinleştirme sesleri (gürültüler, ev ve doğa sesleri) açılınca varsayılan kapanma süresi (dk) */
+export const CALMING_TIMER_MIN = 30;
+
+/** Uyku eğitmenleri bu sesleri uyku boyunca değil, sakinleştirmek için önerir */
+export function isCalmingSound(sound: Sound): boolean {
+  return sound.category === 'noise' || sound.category === 'home' || sound.category === 'nature';
+}

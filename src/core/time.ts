@@ -44,3 +44,21 @@ export function localDateKey(date: Date): string {
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+
+/**
+ * Saat seçiciden gelen saat:dakikayı, eski değere en yakın geçmiş ana yerleştirir.
+ * Gece yarısını geçen kayıtlarda (ör. 23:50 → 00:10) gün kendiliğinden kayar; ileri saat seçilemez.
+ */
+export function placeClockTime(original: Date, hours: number, minutes: number, now: Date): Date {
+  const candidates = [-1, 0, 1].map((offset) => {
+    const d = new Date(original);
+    d.setDate(d.getDate() + offset);
+    d.setHours(hours, minutes, 0, 0);
+    return d;
+  });
+  const past = candidates.filter((d) => d <= now);
+  const pool = past.length ? past : [candidates[1]];
+  return pool.reduce((best, d) =>
+    Math.abs(d.getTime() - original.getTime()) < Math.abs(best.getTime() - original.getTime()) ? d : best,
+  );
+}
