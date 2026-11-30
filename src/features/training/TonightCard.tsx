@@ -16,7 +16,7 @@ export function TonightCard({ todayKey }: { todayKey: string }) {
   if (!state || state.pausedSince) return null;
   const n = currentTrainingDay(state, todayKey);
   const day = trainingDay(n);
-  if (!day || (n > 1 && !has('sleepTraining'))) return null;
+  if (!day || !has('sleepTraining')) return null;
   const steps = stepsFor(day, state.method);
   const done = steps.filter((s) => isStepDone(state, n, s.id)).length;
 

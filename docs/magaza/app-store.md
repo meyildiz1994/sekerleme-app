@@ -44,7 +44,7 @@ REHBER
 • Kaynakları belirtilmiş kısa yazılar.
 
 ŞEKERLEME PREMIUM (tek seferlik ödeme, abonelik yok)
-• Gün gün uyku eğitimi: 14 günlük plan, üç yöntem (sandalye, kademeli bekleme, yanında kalma), her gece işaretlenebilir adımlar, sabah kaydı ve kıyas. 1. gün ücretsiz.
+• Gün gün uyku eğitimi: 14 günlük plan, üç yöntem (sandalye, kademeli bekleme, yanında kalma), her gece işaretlenebilir adımlar, sabah kaydı ve kıyas.
 • Akıllı hatırlatmalar: uyku öncesi son beslenme, hareket ve uyandırma zamanı, bebeğinin adıyla.
 • Ninniyi kendi sesinle kaydet, müzik kapanma zamanlayıcısı.
 • Yatış ve uyanış düzeni grafiği, doktor için PDF uyku özeti.
@@ -67,7 +67,7 @@ REKLAMLAR
 
 Uygulama hesap gerektirmez. İlk açılışta bebek adı ve doğum tarihi girilir; herhangi bir değer girilebilir. Uyku eğitimi programını görmek için 6 aydan büyük bir doğum tarihi girin (ör. 01.01.2026).
 Premium tek seferlik bir satın almadır (com.sekerleme.app.removeads, non-consumable). Satın alma ekranı Profil > "Premium'a geç" satırından ya da kilitli özelliklerdeki "Premium'u aç" bağlantısından açılır; "Geri yükle" aynı ekranın sağ üstündedir.
-Premium'un açtığı özellikler: Profil > Uyku eğitimi (2. günden itibaren), Profil > Bildirimler > Akıllı hatırlatmalar, Müzik > kapanma zamanlayıcısı ve "Sesimi kaydet", Günlük > Hafta > Saat düzeni grafiği, Profil > Veriler > Doktor için PDF.
+Premium'un açtığı özellikler: Profil > Uyku eğitimi (tüm günlerin adımları; hazırlık ve gün başlıkları ücretsiz), Profil > Bildirimler > Akıllı hatırlatmalar, Müzik > kapanma zamanlayıcısı ve "Sesimi kaydet", Günlük > Hafta > Saat düzeni grafiği, Profil > Veriler > Doktor için PDF.
 Mikrofon yalnızca ebeveyn kendi ninnisini kaydetmek isterse kullanılır; kayıtlar cihazda kalır.
 Reklamlar ilk 24 saatte, 19.00–08.00 arasında, bebek uyurken veya ses çalarken gösterilmez. İnceleme sırasında reklam görmek için cihaz saati 08.00–19.00 arasında olmalı ve uygulama ilk açılıştan 24 saat sonra kullanılmalıdır.
 Uyku planı ve eğitim içeriği bilgi amaçlıdır; her ekranda tıbbi tavsiye yerine geçmediği belirtilir.

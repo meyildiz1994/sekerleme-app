@@ -14,8 +14,9 @@ def band(id,frm,to,latest,wake,napmax,bed,napcount,short,total,day):
     return {"id":id,"ageMonths":{"from":frm,"to":to},
       "morningWake":{"earliest":fmt(hm(latest)-60),"latest":latest},
       "napCount":napcount,
-      "wakeWindowsMin":[{"min":w-15,"max":w+15} for w in wake[:-1]],
-      "bedtimeWakeWindowMin":{"min":wake[-1]-15,"max":wake[-1]+15},
+      # Uyanıklık kısalmaz, en fazla 30 dk uzar (Emre, 2026-11-30)
+      "wakeWindowsMin":[{"min":w,"max":w+30} for w in wake[:-1]],
+      "bedtimeWakeWindowMin":{"min":wake[-1],"max":wake[-1]+30},
       "typicalNapMin":napmax[0],"maxNapMin":max(napmax),"napMaxMin":napmax,
       "shortNapThresholdMin":short,
       "bedtime":{"earliest":fmt(hm(bed)-75),"latest":fmt(hm(bed)+30)},

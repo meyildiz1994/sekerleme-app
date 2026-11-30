@@ -104,9 +104,6 @@ export const TRAINING_TEXT = {
   reviewEmpty: 'Sabah kayıtlarını doldurdukça burada kıyas görünecek.',
   checkInTable: (a: number, b: number, c: number) => `Bu geceki kontrol aralıkları: ${a} dk, ${b} dk, sonra ${c} dk`,
   stopTitle: 'Ne zaman durmalı?',
-  lockedTitle: 'Programın devamı Premium ile açılır',
-  lockedBody: '2. günden itibaren gün gün adımlar, sabah kaydı ve kıyas Premium ile.',
-  previewBadge: 'Önizleme',
   why: 'Neden?',
 } as const;
 
@@ -137,18 +134,41 @@ export const PREP_CHECKLIST: TrainingStep[] = [
   { id: 'oda', text: 'Oda karanlık, serin ve sessiz; istersen beyaz gürültü' },
   { id: 'plan', text: 'Gündüz uykuları ve yatma saati Şekerleme planına göre' },
   { id: 'rutin', text: 'Her gece aynı sırayla yapılacak 20–30 dakikalık rutin seçildi' },
+  {
+    id: 'ninni',
+    text: 'Yatağa koyarken çalacağın tek bir ninni seçildi',
+    why: 'Her gece aynı ninni, kısık sesle: bebek bu sesi uykuyla eşleştirir.',
+  },
   { id: 'esler', text: 'Evdeki diğer yetişkin de aynı adımları izleyecek', why: 'Tutarlılık en önemli parça.' },
 ];
 
 export const DAILY_STEPS: TrainingStep[] = [
-  { id: 'sabah', text: 'Sabah uyanma saatini sabitle (±30 dk)', why: 'Sabit sabah saati gün içi ritmi oturtur.' },
-  { id: 'pencere', text: 'Gündüz uykularını uyanıklık penceresine göre ver' },
+  {
+    id: 'sabah',
+    text: 'Sabah en geç planlanan saatte uyandır',
+    why: 'Planlanan saat en geç uyanma saatidir; daha erken uyanabilir ama daha geç uyumasın. Sabit sabah saati gün içi ritmi oturtur.',
+  },
+  {
+    id: 'pencere',
+    text: 'Uyanıklık süresi kısalmasın, gerekirse 20–30 dakika uzasın',
+    why: 'Erken yatırılan bebek yeterince yorulmadığı için zor uyur ve uykusu kısa olur.',
+  },
+  {
+    id: 'gunduz-sure',
+    text: 'Gündüz uykusu verilen süreyi geçmesin, kısa olabilir',
+    why: 'Uzayan gündüz uykusu akşam yatışını zorlaştırır. Süre dolunca uyandır.',
+  },
   {
     id: 'beslenme',
     text: 'Yatmadan 1 saat önce son beslenme, sonra hareketli oyun',
     why: 'Beslenme ile uyku arasındaki bağı koparır.',
   },
-  { id: 'rutin', text: 'Aynı sırayla rutin: banyo, pijama, kitap, ninni, "iyi geceler"' },
+  {
+    id: 'rutin',
+    text: 'Banyo yatıştan 40–50 dakika önce bitsin; sonra aynı sırayla pijama, kitap, "iyi geceler"',
+    why: 'Banyodan sonra vücut ısısı düşerken uyku gelir; bunun için 40–50 dakika gerekir.',
+  },
+  { id: 'ninni', text: 'Yatağa koyarken hep aynı ninniyi kısık sesle çal' },
   {
     id: 'uyanik',
     text: 'Uykulu ama uyanık yatır',
@@ -165,7 +185,7 @@ export const TRAINING_DAYS: TrainingDay[] = [
     day: 1,
     title: 'Başlıyoruz',
     steps: [
-      { id: 'tam-rutin', text: 'Rutini ilk kez tam haliyle uygula, süresini not et' },
+      { id: 'tam-rutin', text: 'Rutini ilk kez tam haliyle uygula: banyo yatıştan 40–50 dakika önce bitsin' },
       {
         id: 'eski-aliskanlik',
         text: 'Beslenmeyi rutinin başına al; yatağa uyanıkken yatır',
@@ -173,7 +193,8 @@ export const TRAINING_DAYS: TrainingDay[] = [
       },
       {
         id: 'sandalye-yan',
-        text: 'Sandalyen beşiğin hemen yanında. Gerekirse elini üzerine koy, kısa ve sakin konuş.',
+        text: 'Sandalyen beşiğin hemen yanında. Yatağa koyduktan sonra konuşma; gerekirse elini üzerine koy ya da pışpışla.',
+        why: 'Konuşmak bebeği uyarır ve sohbet bekletir. Dokunmak ve pışpışlamak sakinleştirir.',
         methods: C,
       },
       { id: 'kontrol', text: '"İyi geceler" deyip çık. Ağlarsa tablodaki aralıklarla kısa kontrol yap.', methods: K },
@@ -202,7 +223,7 @@ export const TRAINING_DAYS: TrainingDay[] = [
     title: 'Gece uyanışları',
     steps: [
       { id: 'bekle', text: 'Gece uyanınca 2–3 dakika bekle, kendi kendine dönebiliyor mu bak' },
-      { id: 'dokunma', text: 'Dokunmayı azalt: el koymak yerine sesinle destek ol', methods: C },
+      { id: 'dokunma', text: 'Dokunmayı azalt: sürekli el koymak yerine ara ara pışpışla, yine konuşma', methods: C },
       { id: 'tekrar', text: 'Rutin ve yatış dünkü gibi' },
     ],
   },
@@ -293,7 +314,11 @@ export const TRAINING_DAYS: TrainingDay[] = [
     day: 13,
     title: 'Kendi başına',
     steps: [
-      { id: 'sandalye', text: 'Sandalyeyi kaldır; yatırıp çık, gerekirse kapıdan sesinle destek ol', methods: C },
+      {
+        id: 'sandalye',
+        text: 'Sandalyeyi kaldır; yatırıp çık. Gerekirse sessizce gir, kısa pışpışla, konuşmadan çık',
+        methods: C,
+      },
       { id: 'tekrar', text: 'Dünkü adımları tekrar et', methods: [...K, ...Y] },
     ],
   },

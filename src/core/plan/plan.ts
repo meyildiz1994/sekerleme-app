@@ -57,11 +57,12 @@ export function bandChange(plan: SleepPlan, planAgeMonthsAt: (date: Date) => num
 }
 
 /** Ebeveynin ayarlayabildiği uyanıklık penceresi farkı (dk) */
-export const WAKE_WINDOW_OFFSETS = [-30, -15, 0, 15, 30] as const;
+/** Uyanıklık kısaltılmaz, yalnızca uzatılabilir (Emre, 2026-11-30) */
+export const WAKE_WINDOW_OFFSETS = [0, 15, 30] as const;
 /** Fark ne olursa olsun pencere bundan kısa olmaz (dk) */
 const MIN_WINDOW = 20;
 
-/** Tüm uyanıklık pencerelerini (yatış öncesi dahil) aynı dakika kadar uzatır ya da kısaltır */
+/** Tüm uyanıklık pencerelerini (yatış öncesi dahil) aynı dakika kadar uzatır */
 export function withWakeWindowOffset(band: PlanBand, offsetMin: number): PlanBand {
   if (!offsetMin) return band;
   const shift = (r: { min: number; max: number }) => ({
