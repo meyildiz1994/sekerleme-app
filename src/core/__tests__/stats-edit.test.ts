@@ -134,3 +134,17 @@ describe('saat düzeni', () => {
     expect(timeConsistency([], 'bedtime').average).toBeNull();
   });
 });
+
+describe('dakika hassas saat seçimi', () => {
+  const { placeClockTime } = jest.requireActual('../time') as typeof import('../time');
+  it('aynı günde tam dakikayı yerleştirir', () => {
+    expect(placeClockTime(at('09:30'), 9, 39, at('12:00'))).toEqual(at('09:39'));
+  });
+  it('gece yarısını geçen seçimde günü kaydırır', () => {
+    expect(placeClockTime(at('23:50', -1), 0, 10, at('07:00'))).toEqual(at('00:10'));
+    expect(placeClockTime(at('00:10'), 23, 55, at('07:00'))).toEqual(at('23:55', -1));
+  });
+  it('ileri saati geçmişe çeker', () => {
+    expect(placeClockTime(at('09:00'), 10, 0, at('09:30'))).toEqual(at('10:00', -1));
+  });
+});

@@ -1,19 +1,81 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { useState } from 'react';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { addMinutes } from '@/core';
+import { addMinutes, placeClockTime } from '@/core';
 import { tr } from '@/i18n/tr';
-import { AppText, radius, spacing, touch, useAppTheme } from '@/ui';
+import { AppText, parseClock, radius, spacing, touch, typography, useAppTheme } from '@/ui';
 
-const STEPS = [-15, -5, 5, 15];
+const STEPS = [-5, -1, 1, 5];
 
-/** Büyük saat ve ±5/±15 dk butonları. İleri saat seçilemez. */
+/**
+ * Saat seçimi, dakika hassasiyetinde:
+ * iOS'ta saat/dakika çarkı, Android'de saate dokununca sistem saat penceresi, web'de elle yazım.
+ * Altında ince ayar için ±1/±5 dk. İleri saat seçilemez.
+ */
 export function TimeStepper({ value, onChange }: { value: Date; onChange: (value: Date) => void }) {
-  const { colors } = useAppTheme();
+  const { colors, name } = useAppTheme();
+  const [webText, setWebText] = useState(() => tr.clock(value));
+  const pick = (h: number, m: number) => {
+    const next = placeClockTime(value, h, m, new Date());
+    onChange(next);
+    setWebText(tr.clock(next));
+  };
+
   return (
     <>
-      <AppText variant="hero" style={styles.center} accessibilityLiveRegion="polite">
-        {tr.clock(value)}
-      </AppText>
+      {Platform.OS === 'ios' ? (
+        <DateTimePicker
+          value={value}
+          mode="time"
+          display="spinner"
+          locale="tr-TR"
+          minuteInterval={1}
+          themeVariant={name}
+          textColor={colors.text}
+          onChange={(_, date) => {
+            if (date) pick(date.getHours(), date.getMinutes());
+          }}
+          style={styles.wheel}
+        />
+      ) : Platform.OS === 'web' ? (
+        <TextInput
+          accessibilityLabel={tr.now.retimeTitle}
+          value={webText}
+          placeholder="SS:DD"
+          placeholderTextColor={colors.textSecondary}
+          inputMode="numeric"
+          maxLength={5}
+          onChangeText={(text) => {
+            setWebText(text);
+            const parsed = parseClock(text, value);
+            if (parsed) onChange(placeClockTime(value, parsed.getHours(), parsed.getMinutes(), new Date()));
+          }}
+          style={[typography.hero, styles.webInput, { color: colors.text, borderColor: colors.border }]}
+        />
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${tr.now.retimeTitle}, ${tr.clock(value)}`}
+          accessibilityHint={tr.now.retimeTapHint}
+          onPress={() =>
+            DateTimePickerAndroid.open({
+              value,
+              mode: 'time',
+              is24Hour: true,
+              onChange: (event, date) => {
+                if (event.type === 'set' && date) pick(date.getHours(), date.getMinutes());
+              },
+            })
+          }>
+          <AppText variant="hero" style={styles.center} accessibilityLiveRegion="polite">
+            {tr.clock(value)}
+          </AppText>
+          <AppText variant="caption" tone="secondary" style={styles.center}>
+            {tr.now.retimeTapHint}
+          </AppText>
+        </Pressable>
+      )}
       <View style={styles.steps}>
         {STEPS.map((step) => {
           const candidate = addMinutes(value, step);
@@ -24,7 +86,10 @@ export function TimeStepper({ value, onChange }: { value: Date; onChange: (value
               accessibilityRole="button"
               accessibilityLabel={`${step > 0 ? '+' : ''}${step} dk`}
               disabled={disabled}
-              onPress={() => onChange(candidate)}
+              onPress={() => {
+                onChange(candidate);
+                setWebText(tr.clock(candidate));
+              }}
               style={[styles.step, { backgroundColor: colors.surface, borderColor: colors.border }, disabled && styles.disabled]}>
               <AppText variant="label">{`${step > 0 ? '+' : '−'}${Math.abs(step)}`}</AppText>
             </Pressable>
@@ -37,6 +102,8 @@ export function TimeStepper({ value, onChange }: { value: Date; onChange: (value
 
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
+  wheel: { alignSelf: 'center', height: 180 },
+  webInput: { alignSelf: 'center', minWidth: 260, borderWidth: 1.5, borderRadius: radius.lg, textAlign: 'center' },
   steps: { flexDirection: 'row', gap: spacing.sm },
   step: {
     flex: 1,
