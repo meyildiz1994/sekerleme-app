@@ -10,6 +10,7 @@ import { tr } from '@/i18n/tr';
 import { AppText, Button, Card, Mascot, radius, spacing, useAppTheme } from '@/ui';
 
 import { FoodDisclaimer, FoodDisclaimerGate } from './FoodDisclaimer';
+import { FoodGuides } from './FoodGuides';
 import { FoodIcon } from './FoodIcon';
 import { useFood } from './FoodProvider';
 import { reactionLabel } from './labels';
@@ -82,6 +83,8 @@ export function FoodHome() {
           <FoodRow key={food.id} food={food} first={i === 0} />
         ))}
       </Card>
+
+      <FoodGuides />
 
       <Button label={tr.food.findRecipes} onPress={() => router.push('/ek-gida/malzeme')} />
       <Button label={tr.food.weeklyMenu} variant="soft" onPress={() => router.push('/ek-gida/menu')} />
