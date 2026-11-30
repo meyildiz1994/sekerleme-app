@@ -5,6 +5,8 @@ import type { Article } from '@/core';
 import { tr } from '@/i18n/tr';
 import { AppText, Card, spacing } from '@/ui';
 
+import { ArticleCover } from './ArticleCover';
+
 export function ArticleCard({ article }: { article: Article }) {
   const meta = `${tr.guide.ageRange(article.ageMonths.from, article.ageMonths.to)} · ${tr.guide.readMinutes(article.readMinutes)}`;
   return (
@@ -13,13 +15,16 @@ export function ArticleCard({ article }: { article: Article }) {
       accessibilityHint={meta}
       onPress={() => router.push({ pathname: '/makale/[id]', params: { id: article.id } })}
       style={({ pressed }) => pressed && styles.pressed}>
-      <Card>
-        <AppText variant="caption" tone="secondary">
-          {meta}
-        </AppText>
+      <Card style={styles.row}>
+        <ArticleCover articleId={article.id} size="small" />
         <View style={styles.text}>
+          <AppText variant="caption" tone="secondary">
+            {meta}
+          </AppText>
           <AppText variant="label">{article.title}</AppText>
-          <AppText tone="secondary">{article.summary}</AppText>
+          <AppText tone="secondary" numberOfLines={2}>
+            {article.summary}
+          </AppText>
         </View>
       </Card>
     </Pressable>
@@ -27,6 +32,7 @@ export function ArticleCard({ article }: { article: Article }) {
 }
 
 const styles = StyleSheet.create({
-  text: { gap: spacing.xs },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  text: { flex: 1, gap: spacing.xs },
   pressed: { opacity: 0.7 },
 });
