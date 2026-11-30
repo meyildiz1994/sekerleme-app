@@ -7,6 +7,7 @@ import { useDay } from '@/features/day/DayProvider';
 import { BandChangeCard } from '@/features/day/BandChangeCard';
 import { BedtimeRoutine } from '@/features/day/BedtimeRoutine';
 import { Countdown } from '@/features/day/Countdown';
+import { ParentCheckCard } from '@/features/day/ParentCheckCard';
 import { RetimeSheet } from '@/features/day/RetimeSheet';
 import { describeStatus } from '@/features/day/status';
 import { Timeline } from '@/features/day/Timeline';
@@ -120,6 +121,8 @@ export default function NowScreen() {
       <HealthBanner />
 
       <BandChangeCard dayKey={day.dayKey} />
+
+      <ParentCheckCard key={`pc-${day.dayKey}`} dayKey={day.dayKey} log={day.log} now={now} />
 
       {showBedtimeRoutine(day.log, state.next) ? <BedtimeRoutine key={day.dayKey} dayKey={day.dayKey} /> : null}
 

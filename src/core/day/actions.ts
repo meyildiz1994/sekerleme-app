@@ -137,3 +137,18 @@ export function showBedtimeRoutine(day: DayLog, next: NextAction): boolean {
   const last = lastSession(day);
   return getPhase(day) === 'night' && !!last && !last.asleepAt;
 }
+
+/**
+ * Lokum'un "Sen nasılsın?" kartı: sabah (gün başladıktan sonra, 12:00'ye kadar), günde en fazla bir kez.
+ * Zor geçen gecelerden sonra (2+ uyanma) her sabah, diğer günlerde üç günde bir sorulur.
+ */
+export function shouldAskParent(day: DayLog, previousNight: DayLog | null, dayKey: string, now: Date, answeredDayKey: string | null): boolean {
+  if (answeredDayKey === dayKey) return false;
+  if (!day.morningWakeAt || now.getHours() >= 12) return false;
+  const night = previousNight?.sessions.at(-1);
+  const wakings = night?.kind === 'night' ? (night.wakings?.length ?? 0) : 0;
+  if (wakings >= 2) return true;
+  const [y, m, d] = dayKey.split('-').map(Number);
+  const dayNumber = Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
+  return dayNumber % 3 === 0;
+}
