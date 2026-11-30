@@ -1,0 +1,31 @@
+# App Store ekran görüntülerini (docs/magaza/ekran-goruntuleri) App Store Connect'e yükler.
+# Elle çalışır: GitHub > Actions > "Mağaza ekran görüntüleri" > Run workflow.
+# Anahtar: ASC_API_KEY_P8 gizli değişkeni (TestFlight iş akışıyla aynı "Sekerleme EAS" anahtarı).
+name: Mağaza ekran görüntüleri
+
+on:
+  workflow_dispatch:
+
+jobs:
+  yukle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASC_KEY_PATH: ${{ github.workspace }}/asc_api_key.p8
+      ASC_KEY_ID: 22677JN8XJ
+      ASC_ISSUER_ID: 6decd3bc-7ecf-4b09-a566-29c944aea395
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyjwt cryptography requests
+      - name: Anahtarı yaz
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: printf '%s' "$ASC_API_KEY_P8" > "$ASC_KEY_PATH"
+      - name: Yükle
+        run: python scripts/asc_ekran_goruntuleri.py
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f "$ASC_KEY_PATH"

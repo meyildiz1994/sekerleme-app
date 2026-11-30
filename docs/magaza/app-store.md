@@ -11,8 +11,8 @@ Satın alma: `com.sekerleme.app.removeads` (non-consumable, ₺99,99, tüm ülke
 | Alt başlık | Uyku takibi, ninni ve rehber | 30 |
 | Anahtar kelimeler | ninni,beyaz gürültü,yenidoğan,uyutma,gece uyanma,kestirme,rutin,anne,baba,uyku saati,takip | 100 |
 | Kategori | Sağlık ve Fitness (ikincil: Yaşam Tarzı) | |
-| Destek URL | https://meyildiz.net/apps/sekerleme/support.html | |
-| Gizlilik URL | https://meyildiz.net/apps/sekerleme/privacy.html | |
+| Destek URL | https://meyildiz.net/apps/sekerleme/support | |
+| Gizlilik URL | https://meyildiz.net/apps/sekerleme/privacy | |
 | Telif | 2026 Mehmed Emre Yıldız | |
 
 Anahtar kelimelerde addaki kelimeler (bebek, uyku, plan, şekerleme) tekrar edilmez; Apple adı zaten arar.
