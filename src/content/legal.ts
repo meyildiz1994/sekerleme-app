@@ -11,11 +11,11 @@ export const LEGAL_VERSIONS = {
   healthData: '2026-11-30-taslak',
 } as const;
 
-/** Web sitesindeki gizlilik politikasıyla aynı: https://meyildiz.net/apps/sekerleme/privacy.html */
+/** Web sitesindeki gizlilik politikasıyla aynı: https://meyildiz.net/apps/sekerleme/privacy */
 export const CONTROLLER_NAME = 'Mehmed Emre Yıldız';
 export const CONTROLLER_CONTACT = 'Gun Sazak cad, Gulsima Apt no 85, 38000 Kayseri · hello@meyildiz.net';
-export const PRIVACY_POLICY_URL = 'https://meyildiz.net/apps/sekerleme/privacy.html';
-export const SUPPORT_URL = 'https://meyildiz.net/apps/sekerleme/support.html';
+export const PRIVACY_POLICY_URL = 'https://meyildiz.net/apps/sekerleme/privacy';
+export const SUPPORT_URL = 'https://meyildiz.net/apps/sekerleme/support';
 
 export type LegalSection = { heading: string; body: string };
 
