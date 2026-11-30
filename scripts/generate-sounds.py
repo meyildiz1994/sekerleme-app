@@ -82,32 +82,51 @@ def brown():
 
 
 def rain():
+    """Pencereye vuran yağmur: zemin hafif, tek tek damlalar belirgin (gürültülerden ayrışsın)."""
     rate = NOISE_RATE
     n = noise_len(rate)
-    bed = bandpass(colored(n, rate, 0.6), rate, 300, 7000)
-    # Damlalar: rastgele zamanlarda kısa, sönümlenen tıkırtılar
+    bed = bandpass(colored(n, rate, 0.8), rate, 400, 5000)
     drops = np.zeros(n)
-    count = int(LOOP_SECONDS * 40)
-    pos = rng.integers(0, n - 400, count)
-    env = np.exp(-np.arange(400) / 40)
+    # Küçük, keskin damlalar
+    count = int(LOOP_SECONDS * 55)
+    pos = rng.integers(0, n - 300, count)
+    env = np.exp(-np.arange(300) / 18)
     for p in pos:
-        drops[p:p + 400] += env * rng.standard_normal(400) * rng.uniform(0.2, 1.0)
-    drops = bandpass(drops, rate, 1500, 8000)
-    # Yavaş yoğunluk değişimi: yağmur bir artıp bir azalır
+        drops[p:p + 300] += env * rng.standard_normal(300) * rng.uniform(0.3, 1.0)
+    drops = bandpass(drops, rate, 2000, 9000)
+    # Arada iri damlalar: oluktan düşen "tıp" sesleri
+    plops = np.zeros(n)
+    plen = int(0.06 * rate)
+    tt = np.arange(plen) / rate
+    for p in rng.integers(0, n - plen, int(LOOP_SECONDS * 3)):
+        f = rng.uniform(700, 1400)
+        plops[p:p + plen] += np.sin(2 * np.pi * f * tt * (1 + 2.5 * tt)) * np.exp(-tt / 0.012) * rng.uniform(0.4, 1.0)
     t = np.arange(n) / rate
-    swell = 1 + 0.15 * np.sin(2 * np.pi * t / 23) + 0.1 * np.sin(2 * np.pi * t / 37)
-    return normalize((normalize(bed, 1) + 0.35 * normalize(drops, 1)) * swell, 0.45)
+    swell = 1 + 0.2 * np.sin(2 * np.pi * t / 23) + 0.1 * np.sin(2 * np.pi * t / 37)
+    mix = 0.45 * normalize(bed, 1) + 0.8 * normalize(drops, 1) + 0.35 * normalize(plops, 1)
+    return normalize(mix * swell, 0.45)
 
 
 def waves():
+    """Kıyıya vuran dalgalar: sessizce yaklaşır, köpükle kırılır, çekilirken hışırdar."""
     rate = NOISE_RATE
     n = noise_len(rate)
-    x = bandpass(colored(n, rate, 1.4), rate, 40, 3000)
     t = np.arange(n) / rate
-    # Yaklaşık 9-11 saniyelik dalgalar
-    phase = 2 * np.pi * t / 10 + 0.6 * np.sin(2 * np.pi * t / 47)
-    env = 0.25 + 0.75 * (0.5 - 0.5 * np.cos(phase)) ** 1.6
-    return normalize(x * env, 0.5)
+    period = 11.0
+    phase = (t / period + 0.08 * np.sin(2 * np.pi * t / 53)) % 1.0
+    # Yaklaşma (alçak uğultu yükselir), kırılma (~%45'te), çekilme (tiz köpük hışırtısı söner)
+    rise = np.clip(phase / 0.45, 0, 1) ** 2
+    crash = np.exp(-((phase - 0.47) / 0.05) ** 2)
+    retreat = np.where(phase > 0.45, np.exp(-(phase - 0.45) / 0.18), 0.0)
+    rumble = bandpass(colored(n, rate, 1.8), rate, 30, 600)
+    surf = bandpass(colored(n, rate, 0.7), rate, 500, 5000)
+    foam = bandpass(rng.standard_normal(n), rate, 2500, 8000)
+    mix = (
+        normalize(rumble, 1) * (0.08 + 0.6 * rise + 0.5 * crash)
+        + normalize(surf, 1) * (0.9 * crash + 0.45 * retreat)
+        + normalize(foam, 1) * (0.35 * retreat)
+    )
+    return normalize(lowpass(mix, rate, 7000), 0.5)
 
 
 def shush():
