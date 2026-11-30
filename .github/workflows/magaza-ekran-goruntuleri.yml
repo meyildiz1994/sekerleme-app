@@ -5,6 +5,12 @@ name: Mağaza ekran görüntüleri
 
 on:
   workflow_dispatch:
+    inputs:
+      hedef:
+        description: "Ne yüklensin: magaza (6 ekran görüntüsü) ya da iap (Premium inceleme görseli)"
+        type: choice
+        options: [magaza, iap]
+        default: magaza
 
 jobs:
   yukle:
@@ -25,7 +31,7 @@ jobs:
           ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
         run: printf '%s' "$ASC_API_KEY_P8" > "$ASC_KEY_PATH"
       - name: Yükle
-        run: python scripts/asc_ekran_goruntuleri.py
+        run: python scripts/asc_ekran_goruntuleri.py ${{ inputs.hedef == 'iap' && 'iap' || '' }}
       - name: Anahtarı sil
         if: always()
         run: rm -f "$ASC_KEY_PATH"
