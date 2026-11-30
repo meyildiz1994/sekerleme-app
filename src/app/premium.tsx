@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   underline: { textDecorationLine: 'underline' },
   flex: { flex: 1 },
   benefits: { borderRadius: radius.lg, borderWidth: 1, paddingHorizontal: spacing.md },
-  benefit: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 54 },
+  benefit: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingVertical: spacing.sm },
   planWrap: { paddingTop: spacing.sm },
   badge: {
     position: 'absolute',

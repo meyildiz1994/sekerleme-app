@@ -24,6 +24,6 @@ describe('uyku eğitimi içeriği', () => {
   it('garanti vaadi yok, tıbbi uyarı var', () => {
     const all = JSON.stringify({ TRAINING_DAYS, TRAINING_TEXT, METHOD_INFO }).toLocaleLowerCase('tr');
     expect(all).not.toMatch(/garanti ed(er|iyoruz)|kesin sonuç|günde garanti/);
-    expect(TRAINING_TEXT.disclaimer).toMatch(/tıbbi tavsiyenin yerine geçmez/);
+    expect(TRAINING_TEXT.disclaimer).toMatch(/tıbbi tavsiyenin yerine geçmez/i);
   });
 });

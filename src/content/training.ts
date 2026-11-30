@@ -30,22 +30,19 @@ export type TrainingDay = {
 export const METHOD_INFO: Record<TrainingMethod, { title: string; summary: string; fit: string; duration: string }> = {
   chair: {
     title: 'Sandalye',
-    summary:
-      'Beşiğin yanında bir sandalyede oturursun. Birkaç günde bir sandalye kapıya doğru gider, sonunda odadan çıkarsın.',
+    summary: 'Beşiğin yanında oturursun, birkaç günde bir kapıya doğru uzaklaşırsın.',
     fit: 'Yanında olmak isteyen, ağlamaya daha az dayanabilen aileler için',
     duration: 'Ortalama 2–3 hafta',
   },
   checkIn: {
     title: 'Kademeli bekleme',
-    summary:
-      'Yatırıp odadan çıkarsın. Ağlarsa artan aralıklarla kısa kontrol yaparsın: en fazla 1 dakika, kucağa almadan.',
+    summary: 'Yatırıp çıkarsın, ağlarsa artan aralıklarla kısa kontrol yaparsın.',
     fit: 'Daha hızlı ilerlemek isteyen aileler, 6 ay üstü bebekler için',
     duration: 'Ortalama 1–2 hafta',
   },
   stayClose: {
     title: 'Yanında kalma',
-    summary:
-      'Odada kalır, el koyarak ve sesinle sakinleştirirsin. Kucakta ya da emzirerek uyutmayı yavaş yavaş bırakırsın.',
+    summary: 'Odada kalıp elinle ve sesinle sakinleştirirsin, kucakta uyutmayı yavaşça bırakırsın.',
     fit: '4–6 aylık, hassas mizaçlı bebekler ve aynı odada uyuyan aileler için',
     duration: 'Ortalama 2–4 hafta',
   },
@@ -53,11 +50,9 @@ export const METHOD_INFO: Record<TrainingMethod, { title: string; summary: strin
 
 export const TRAINING_TEXT = {
   title: 'Uyku eğitimi',
-  intro:
-    'Bebeğinin sallanmadan, beslenmeden kendi yatağında uykuya dalmayı öğrenmesi için gün gün ilerleyen bir plan. Her gün birkaç kısa adım var; yaptıkça işaretle.',
+  intro: 'Bebeğin kendi yatağında, sallanmadan uyumayı öğrensin. Her gün birkaç kısa adım, yaptıkça işaretle.',
   averageNote: 'Süreler ortalamadır, her bebek farklıdır.',
-  disclaimer:
-    'Şekerleme bilgi amaçlıdır, tıbbi tavsiyenin yerine geçmez. Uyku eğitimine başlamadan önce çocuk doktorunuza danışın. Sonuç ve süre garanti edilmez.',
+  disclaimer: 'Tıbbi tavsiyenin yerine geçmez. Başlamadan önce çocuk doktoruna danış; sonuç garanti edilmez.',
   tooYoung:
     'Uyku eğitimi 4 aydan önce önerilmez. Bu dönemde düzenli uyanıklık pencereleri ve sakin bir akşam rutini en büyük yardımdır.',
   tooYoungLink: 'Uyanıklık penceresi nedir?',
@@ -118,17 +113,17 @@ export const TRAINING_TEXT = {
 export const PREP_QUESTIONS: { id: string; question: string; ifYes: string }[] = [
   {
     id: 'hasta',
-    question: 'Bebeğin şu an hasta mı, ateşi ya da yeni bir aşısı var mı?',
+    question: 'Şu an hasta mı ya da yeni aşı oldu mu?',
     ifYes: 'İyileşince başlayın.',
   },
   {
     id: 'kilo',
-    question: 'Kilo alımı ya da beslenme konusunda doktorunuzun bir endişesi var mı?',
+    question: 'Doktorun kilo ya da beslenme için endişeli mi?',
     ifYes: 'Önce doktorunuzla konuşun.',
   },
   {
     id: 'degisiklik',
-    question: 'Önümüzdeki 2 haftada taşınma, seyahat ya da bakıcı değişikliği var mı?',
+    question: '2 hafta içinde seyahat ya da taşınma var mı?',
     ifYes: 'Sonrasına ertelemek daha kolay olur.',
   },
 ];
@@ -315,11 +310,11 @@ export const TRAINING_DAYS: TrainingDay[] = [
 ];
 
 export const STOP_SIGNS: string[] = [
-  'Ateş, kusma, ishal ya da kulak ağrısı belirtisi varsa',
-  'Beslenme ya da kilo alımı azalıyorsa',
-  'Uykuda hırıltı, uzun nefes duraksaması ya da horlama varsa',
+  'Ateş, kusma ya da ishal varsa',
+  'Beslenme ya da kilo alımı azaldıysa',
+  'Uykuda hırıltı ya da nefes duraksaması varsa',
   'Ağlama alışılmadık derecede tiz ya da uzunsa',
-  'Sen kendini çok zorlanmış hissediyorsan: "Ara ver" her zaman bir seçenek',
+  'Sen çok zorlandıysan: "Ara ver" her zaman var',
 ];
 
 /** Seçilen yönteme göre o günün adımları */

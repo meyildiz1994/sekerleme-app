@@ -105,7 +105,7 @@ function MethodPicker({
           role="radio"
           selected={value === m}
           label={METHOD_INFO[m].title}
-          description={`${METHOD_INFO[m].summary}\n${METHOD_INFO[m].fit} · ${METHOD_INFO[m].duration}`}
+          description={`${METHOD_INFO[m].summary} ${METHOD_INFO[m].duration}.`}
           onPress={() => onChange(m)}
         />
       ))}
