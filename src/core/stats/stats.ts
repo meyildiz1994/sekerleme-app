@@ -13,6 +13,8 @@ export type Comparison = 'below' | 'within' | 'above';
 export type DaySummary = {
   dayKey: string;
   morningWakeAt: Date | null;
+  /** Gece uykusuna dalma (yoksa yatırma) anı */
+  bedtimeAt: Date | null;
   napCount: number;
   /** Gündüz uykularının toplamı (dk). Süren uyku `now`a kadar sayılır. */
   daySleepMin: number;
@@ -67,6 +69,7 @@ export function summarizeDay(
   return {
     dayKey,
     morningWakeAt: day.morningWakeAt,
+    bedtimeAt: night?.asleepAt ?? night?.putDownAt ?? null,
     napCount: naps.filter((s) => s.asleepAt).length,
     daySleepMin,
     longestNapMin: napMinutes.length ? Math.max(...napMinutes) : null,
@@ -124,4 +127,43 @@ export function averageTotal(entries: WeekEntry[]): number | null {
   const complete = entries.map((e) => e.summary).filter((s): s is DaySummary => Boolean(s?.nightComplete));
   if (complete.length === 0) return null;
   return Math.round(complete.reduce((a, s) => a + s.totalSleepMin, 0) / complete.length);
+}
+
+/** Düzen kararı için gereken en az gün */
+export const CONSISTENCY_MIN_DAYS = 3;
+
+export type Steadiness = 'steady' | 'varied' | 'irregular';
+
+export type TimeConsistency = {
+  /** Her gün için gece yarısından itibaren dakika; kayıt yoksa null. Gece yarısını geçen yatışlar 1440+ */
+  points: { dayKey: string; minutes: number | null }[];
+  average: number | null;
+  /** En erken ile en geç arasındaki fark (dk) */
+  spread: number | null;
+  /** En az CONSISTENCY_MIN_DAYS gün varsa dolu */
+  steadiness: Steadiness | null;
+};
+
+function minutesOfDay(date: Date, afterNoon: boolean): number {
+  const m = date.getHours() * 60 + date.getMinutes();
+  // Akşam saatleri için gece yarısından sonrası ertesi güne taşar (00:30 → 24:30)
+  return afterNoon && m < 12 * 60 ? m + 24 * 60 : m;
+}
+
+/**
+ * Son günlerin yatış ya da sabah uyanış saatlerinin ne kadar oynadığı.
+ * 30 dk içinde: düzenli, 60 dk içinde: biraz değişken, üstü: değişken.
+ */
+export function timeConsistency(entries: WeekEntry[], which: 'bedtime' | 'morningWake'): TimeConsistency {
+  const points = entries.map(({ dayKey, summary }) => {
+    const at = which === 'bedtime' ? summary?.bedtimeAt : summary?.morningWakeAt;
+    return { dayKey, minutes: at ? minutesOfDay(at, which === 'bedtime') : null };
+  });
+  const values = points.map((p) => p.minutes).filter((m): m is number => m !== null);
+  if (values.length === 0) return { points, average: null, spread: null, steadiness: null };
+  const average = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+  const spread = Math.max(...values) - Math.min(...values);
+  const steadiness =
+    values.length < CONSISTENCY_MIN_DAYS ? null : spread <= 30 ? 'steady' : spread <= 60 ? 'varied' : 'irregular';
+  return { points, average, spread, steadiness };
 }

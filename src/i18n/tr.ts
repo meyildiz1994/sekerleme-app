@@ -148,6 +148,16 @@ export const tr = {
     legendNight: 'Gece',
     legendDay: 'Gündüz',
     legendRange: 'Önerilen aralık',
+    consistency: {
+      title: 'Saat düzeni',
+      bedtime: 'Gece uyuma saati',
+      morningWake: 'Sabah uyanma saati',
+      average: (clock: string) => `ort. ${clock}`,
+      steadiness: { steady: 'Düzenli', varied: 'Biraz değişken', irregular: 'Değişken' },
+      spread: (text: string) => `En erken ile en geç arası ${text}`,
+      needMore: (n: number) => `Düzeni görmek için en az ${n} gün kaydet`,
+      hint: 'Her gün benzer saatlerde yatmak uykuya dalmayı kolaylaştırır.',
+    },
     hoursShort: (minutes: number) => `${Math.round((minutes / 60) * 10) / 10}`.replace('.', ','),
     // Plan
     planTitle: 'Bugünün planı',
