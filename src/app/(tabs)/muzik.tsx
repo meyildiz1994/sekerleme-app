@@ -11,7 +11,8 @@ import { RECORDING_PREFIX, useRecordings } from '@/features/music/useRecordings'
 import { tr } from '@/i18n/tr';
 import { AppText, Button, Card, Mascot, radius, Screen, spacing, touch, useAppTheme } from '@/ui';
 
-const CATEGORIES: SoundCategory[] = ['noise', 'home', 'nature', 'lullaby'];
+/** Uyku için ninniler önde; gürültü, ev ve doğa sesleri sakinleştirmek için */
+const CATEGORIES: SoundCategory[] = ['lullaby', 'noise', 'home', 'nature'];
 
 export default function MusicScreen() {
   const { colors } = useAppTheme();
@@ -169,6 +170,11 @@ export default function MusicScreen() {
           <AppText variant="heading" style={styles.sectionTitle}>
             {tr.music.categories[category]}
           </AppText>
+          {tr.music.categoryHints[category] ? (
+            <AppText variant="caption" tone="secondary" style={styles.sectionTitle}>
+              {tr.music.categoryHints[category]}
+            </AppText>
+          ) : null}
           <View style={styles.grid}>
             {SOUNDS.filter((s) => s.category === category).map((sound) => tile(sound))}
           </View>

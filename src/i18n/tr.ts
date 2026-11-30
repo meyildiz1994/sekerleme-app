@@ -161,7 +161,13 @@ export const tr = {
     timerOption: (minutes: number) => `${minutes} dk`,
     timerRemaining: (time: string) => `${time} sonra kapanacak. Son dakikada ses yavaşça kısılır.`,
     timerNone: 'Ses sen durdurana kadar çalar.',
-    categories: { mine: 'Benim sesim', noise: 'Gürültüler', home: 'Ev sesleri', nature: 'Doğa', lullaby: 'Ninniler' },
+    categories: { mine: 'Benim sesim', noise: 'Sakinleştirme', home: 'Ev sesleri', nature: 'Doğa', lullaby: 'Ninniler' },
+    categoryHints: {
+      noise: 'Ağlarken ya da uykuya dalarken kısa süre için. Açınca 30 dk sonra yavaşça kısılıp kapanır.',
+      home: 'Tanıdık ev sesleri, sakinleştirmek için. 30 dk sonra kısılıp kapanır.',
+      nature: 'Yumuşak doğa sesleri. 30 dk sonra kısılıp kapanır.',
+      lullaby: 'Uykuya geçerken çal.',
+    } as Record<string, string>,
     mine: {
       intro: 'Ninniyi ya da şşş sesini kendi sesinle kaydet, bebeğin seni duysun.',
       add: 'Sesimi kaydet',

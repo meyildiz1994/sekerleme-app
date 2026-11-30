@@ -3,7 +3,7 @@ import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, type AudioPlay
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
 import { timerFinished, timerVolume } from '@/core';
-import type { Sound } from '@/content/sounds';
+import { CALMING_TIMER_MIN, isCalmingSound, type Sound } from '@/content/sounds';
 import { tr } from '@/i18n/tr';
 
 type PlayerContextValue = {
@@ -90,21 +90,36 @@ export function PlayerProvider({ children }: PropsWithChildren) {
     if (current) void start(current);
   }, [current, start]);
 
-  const toggle = useCallback(
-    (sound: Sound) => {
-      if (current?.id === sound.id && status.playing) player.pause();
-      else void start(sound);
-    },
-    [current, player, start, status.playing],
-  );
-
-  const setTimer = useCallback(
+  const applyTimer = useCallback(
     (minutes: number | null) => {
       setTimerMinutes(minutes);
       setTimerEndsAt(minutes === null ? null : Date.now() + minutes * 60_000);
       setVolume(player, 1);
     },
     [player],
+  );
+
+  // Ebeveyn zamanlayıcıyı bilerek kapattıysa sakinleştirme seslerinde yeniden açılmaz
+  const timerTurnedOff = useRef(false);
+  const setTimer = useCallback(
+    (minutes: number | null) => {
+      timerTurnedOff.current = minutes === null;
+      applyTimer(minutes);
+    },
+    [applyTimer],
+  );
+
+  const toggle = useCallback(
+    (sound: Sound) => {
+      if (current?.id === sound.id && status.playing) {
+        player.pause();
+        return;
+      }
+      // Gürültü ve ev sesleri sakinleştirmek içindir: uyku boyunca değil, varsayılan 30 dk sonra kısılarak kapanır
+      if (isCalmingSound(sound) && timerEndsAt === null && !timerTurnedOff.current) applyTimer(CALMING_TIMER_MIN);
+      void start(sound);
+    },
+    [applyTimer, current, player, start, status.playing, timerEndsAt],
   );
 
   // Zamanlayıcı: her saniye sesi ayarla, süre dolunca durdur

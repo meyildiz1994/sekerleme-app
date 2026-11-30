@@ -156,3 +156,11 @@ export const SOUNDS: Sound[] = [
 ];
 
 export const SLEEP_TIMER_OPTIONS = [15, 30, 45, 60] as const;
+
+/** Sakinleştirme sesleri (gürültüler, ev ve doğa sesleri) açılınca varsayılan kapanma süresi (dk) */
+export const CALMING_TIMER_MIN = 30;
+
+/** Uyku eğitmenleri bu sesleri uyku boyunca değil, sakinleştirmek için önerir */
+export function isCalmingSound(sound: Sound): boolean {
+  return sound.category === 'noise' || sound.category === 'home' || sound.category === 'nature';
+}
