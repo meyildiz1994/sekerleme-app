@@ -1,4 +1,5 @@
 import { applyEvent, emptyDay, type DayLog } from '@/core';
+import { setSessionDetails } from '@/core/day/edit';
 import { at } from '@/core/test-utils';
 
 import {
@@ -206,6 +207,20 @@ describe('gece uyanmaları kaydı', () => {
     ]);
     const nap = getDay(db, baby.id, '2026-11-30')?.log.sessions[0];
     expect(nap?.wakings).toBeUndefined();
+  });
+});
+
+describe('uyku yeri ve etiketler kaydı', () => {
+  it('yer ve etiketler kaydedilip aynen geri okunur', () => {
+    const baby = saveBaby(db, { name: 'Ada', birthDate: '2026-05-10', dueDate: null });
+    const base = sampleDay();
+    const id = base.sessions[0].id;
+    const day = setSessionDetails(base, id, { place: 'stroller', tags: ['vaccine'] });
+    saveDay(db, baby.id, '2026-11-30', day);
+    const back = getDay(db, baby.id, '2026-11-30')?.log.sessions;
+    expect(back?.[0]).toMatchObject({ place: 'stroller', tags: ['vaccine'] });
+    expect(back?.at(-1)?.place).toBeUndefined();
+    expect(back?.at(-1)?.tags).toBeUndefined();
   });
 });
 

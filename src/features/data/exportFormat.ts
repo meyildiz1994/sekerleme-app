@@ -23,6 +23,8 @@ export function toExportJson(data: ExportedData): string {
           putDownAt: iso(s.putDownAt),
           asleepAt: iso(s.asleepAt),
           wokeAt: iso(s.wokeAt),
+          ...(s.place ? { place: s.place } : {}),
+          ...(s.tags?.length ? { tags: s.tags } : {}),
           ...(s.wakings?.length
             ? { wakings: s.wakings.map((w) => ({ at: iso(w.at), backAsleepAt: iso(w.backAsleepAt) })) }
             : {}),
@@ -62,10 +64,10 @@ function cell(value: string | number): string {
  */
 export function toSessionsCsv(data: ExportedData): string {
   const t = tr.settings.data.csv;
-  const rows: (string | number)[][] = [[t.day, t.kind, t.putDown, t.asleep, t.woke, t.minutes]];
+  const rows: (string | number)[][] = [[t.day, t.kind, t.putDown, t.asleep, t.woke, t.minutes, t.place, t.tags]];
   for (const day of data.days) {
     const date = formatDayKey(day.dayKey);
-    if (day.log.morningWakeAt) rows.push([date, t.morningWake, '', '', formatDateTime(day.log.morningWakeAt), '']);
+    if (day.log.morningWakeAt) rows.push([date, t.morningWake, '', '', formatDateTime(day.log.morningWakeAt), '', '', '']);
     for (const s of day.log.sessions) {
       const minutes = s.asleepAt && s.wokeAt ? Math.round((s.wokeAt.getTime() - s.asleepAt.getTime()) / 60000) : '';
       rows.push([
@@ -75,10 +77,12 @@ export function toSessionsCsv(data: ExportedData): string {
         formatDateTime(s.asleepAt),
         formatDateTime(s.wokeAt),
         minutes,
+        s.place ? tr.log.details.places[s.place] : '',
+        (s.tags ?? []).map((x) => tr.log.details.tagNames[x]).join(', '),
       ]);
       for (const w of s.wakings ?? []) {
         const awake = w.backAsleepAt ? Math.round((w.backAsleepAt.getTime() - w.at.getTime()) / 60000) : '';
-        rows.push([date, t.nightWaking, '', formatDateTime(w.backAsleepAt), formatDateTime(w.at), awake]);
+        rows.push([date, t.nightWaking, '', formatDateTime(w.backAsleepAt), formatDateTime(w.at), awake, '', '']);
       }
     }
   }

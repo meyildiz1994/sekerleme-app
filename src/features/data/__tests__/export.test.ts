@@ -1,4 +1,5 @@
 import { applyEvent, emptyDay } from '@/core';
+import { setSessionDetails } from '@/core/day/edit';
 import { at } from '@/core/test-utils';
 import { exportAllData, recordConsent, saveBaby, saveDay, type AppDatabase } from '@/data';
 import { createTestDb } from '@/data/test-db';
@@ -28,7 +29,7 @@ describe('veri dışa aktarma', () => {
   it('boş cihazda boş kopya verir', () => {
     const data = exportAllData(db, at('12:00'));
     expect(data).toEqual({ exportedAt: at('12:00'), baby: null, days: [], consents: [] });
-    expect(toSessionsCsv(data).split('\r\n')[0]).toBe('﻿Gün;Kayıt;Yatırma;Uykuya dalma;Uyanma;Uyku süresi (dk)');
+    expect(toSessionsCsv(data).split('\r\n')[0]).toBe('﻿Gün;Kayıt;Yatırma;Uykuya dalma;Uyanma;Uyku süresi (dk);Yer;Notlar');
   });
 
   it('JSON kopyası profil, günler, uykular ve tüm onay geçmişini içerir', () => {
@@ -50,11 +51,24 @@ describe('veri dışa aktarma', () => {
     const lines = toSessionsCsv(exportAllData(db)).replace(/\r\n$/, '').split('\r\n');
     const d = formatDateTime(at('07:00')).split(' ')[0];
     expect(lines).toEqual([
-      '﻿Gün;Kayıt;Yatırma;Uykuya dalma;Uyanma;Uyku süresi (dk)',
-      `30.11.2026;Sabah uyanışı;;;${d} 07:00;`,
-      `30.11.2026;Gündüz uykusu;${d} 09:20;${d} 09:30;${d} 10:40;70`,
-      `30.11.2026;Gece uykusu;${d} 19:15;;;`,
+      '﻿Gün;Kayıt;Yatırma;Uykuya dalma;Uyanma;Uyku süresi (dk);Yer;Notlar',
+      `30.11.2026;Sabah uyanışı;;;${d} 07:00;;;`,
+      `30.11.2026;Gündüz uykusu;${d} 09:20;${d} 09:30;${d} 10:40;70;;`,
+      `30.11.2026;Gece uykusu;${d} 19:15;;;;;`,
     ]);
+  });
+
+  it('uyku yeri ve notlar JSON ve CSV\'ye yazılır', () => {
+    seed();
+    const { id } = saveBaby(db, { name: 'Ada', birthDate: '2026-05-10', dueDate: null });
+    let day = applyEvent(emptyDay(), { type: 'morningWoke', at: at('07:00') });
+    day = applyEvent(day, { type: 'putDown', at: at('13:00'), kind: 'nap', id: 'nap-2' });
+    day = setSessionDetails(day, 'nap-2', { place: 'arms', tags: ['teething', 'nursing'] });
+    saveDay(db, id, '2026-12-01', day);
+    const data = exportAllData(db);
+    const json = JSON.parse(toExportJson(data));
+    expect(json.days[1].sleeps[0]).toMatchObject({ place: 'arms', tags: ['nursing', 'teething'] });
+    expect(toSessionsCsv(data)).toContain(';Kucakta;Emzirerek, Diş çıkarıyor');
   });
 
   it('dosya adı tarihi içerir', () => {

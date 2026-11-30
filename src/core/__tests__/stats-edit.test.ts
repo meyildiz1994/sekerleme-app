@@ -3,7 +3,7 @@ import { applyEvent, emptyDay, type DayEvent, type DayLog } from '../day/day';
 import { removeSession, setMorningWake, updateSessionTime } from '../day/edit';
 import { bundledSleepPlan } from '../plan/default-plan';
 import { selectBand } from '../plan/plan';
-import { addDays, averageTotal, lastSevenDays, summarizeDay, summarizeDays } from '../stats/stats';
+import { addDays, averageTotal, lastSevenDays, summarizeDay, summarizeDays, timeConsistency, type WeekEntry } from '../stats/stats';
 import { at } from '../test-utils';
 
 const band6m = selectBand(bundledSleepPlan, 6);
@@ -103,5 +103,48 @@ describe('kayıt düzeltme', () => {
     expect(nextSessionNumber(shorter)).toBe(3);
     const event = toEvent('putDownNap', at('16:00'), shorter);
     expect(event).toMatchObject({ id: 'nap-3' });
+  });
+});
+
+describe('saat düzeni', () => {
+  const entry = (dayKey: string, bed: Date | null, wake: Date | null) =>
+    ({ dayKey, summary: { bedtimeAt: bed, morningWakeAt: wake } }) as unknown as WeekEntry;
+
+  it('yatış saatlerinin yayılımını ve ortalamasını verir, gece yarısını geçeni ertesi güne sayar', () => {
+    const entries = [
+      entry('2026-11-27', at('19:30'), at('07:00')),
+      entry('2026-11-28', at('19:50'), at('06:50')),
+      entry('2026-11-29', at('00:10'), at('07:10')),
+      { dayKey: '2026-11-30', summary: null },
+    ];
+    const bed = timeConsistency(entries, 'bedtime');
+    expect(bed.points.map((p) => p.minutes)).toEqual([19 * 60 + 30, 19 * 60 + 50, 24 * 60 + 10, null]);
+    expect(bed.spread).toBe(280);
+    expect(bed.steadiness).toBe('irregular');
+    const wake = timeConsistency(entries, 'morningWake');
+    expect(wake.spread).toBe(20);
+    expect(wake.average).toBe(7 * 60);
+    expect(wake.steadiness).toBe('steady');
+  });
+
+  it('3 günden azsa karar vermez', () => {
+    const r = timeConsistency([entry('2026-11-29', at('19:30'), null), entry('2026-11-30', at('20:15'), null)], 'bedtime');
+    expect(r.spread).toBe(45);
+    expect(r.steadiness).toBeNull();
+    expect(timeConsistency([], 'bedtime').average).toBeNull();
+  });
+});
+
+describe('dakika hassas saat seçimi', () => {
+  const { placeClockTime } = jest.requireActual('../time') as typeof import('../time');
+  it('aynı günde tam dakikayı yerleştirir', () => {
+    expect(placeClockTime(at('09:30'), 9, 39, at('12:00'))).toEqual(at('09:39'));
+  });
+  it('gece yarısını geçen seçimde günü kaydırır', () => {
+    expect(placeClockTime(at('23:50', -1), 0, 10, at('07:00'))).toEqual(at('00:10'));
+    expect(placeClockTime(at('00:10'), 23, 55, at('07:00'))).toEqual(at('23:55', -1));
+  });
+  it('ileri saati geçmişe çeker', () => {
+    expect(placeClockTime(at('09:00'), 10, 0, at('09:30'))).toEqual(at('10:00', -1));
   });
 });

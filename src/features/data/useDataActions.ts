@@ -1,19 +1,28 @@
 import { useCallback } from 'react';
 
-import { deleteAllData, exportAllData } from '@/data';
+import { addDays, buildDoctorReport, getAge, localDateKey, selectBand, summarizeDays } from '@/core';
+import { bundledSleepPlan } from '@/core/plan/default-plan';
+import { deleteAllData, exportAllData, listDays, toBirthInfo } from '@/data';
 import { useData } from '@/data/DatabaseProvider';
 import { notificationService } from '@/services/notifications';
 import { deleteAllRecordingFiles } from '@/services/recordings';
-import { shareTextFile, type ShareResult } from '@/services/share';
+import { sharePdf, shareTextFile, type ShareResult } from '@/services/share';
+import { useProfile } from '@/features/profile/ProfileProvider';
+import { tr } from '@/i18n/tr';
 
 import { useAppReset } from './AppReset';
+import { doctorReportHtml } from './doctorReport';
 import { exportFileBase, toExportJson, toSessionsCsv } from './exportFormat';
+
+/** Doktor özetinin kapsadığı gün sayısı */
+export const REPORT_DAYS = 14;
 
 export type ExportKind = 'json' | 'csv';
 
 export function useDataActions() {
   const { db, settings } = useData();
   const reset = useAppReset();
+  const { baby } = useProfile();
 
   const exportData = useCallback(
     async (kind: ExportKind): Promise<ShareResult> => {
@@ -27,6 +36,21 @@ export function useDataActions() {
     [db],
   );
 
+  /** Son 14 günün doktor özeti; kayıt yoksa 'empty' */
+  const shareDoctorReport = useCallback(async (): Promise<ShareResult | 'empty'> => {
+    if (!baby) return 'empty';
+    const now = new Date();
+    const toKey = localDateKey(now);
+    const fromKey = addDays(toKey, -(REPORT_DAYS - 1));
+    const birth = toBirthInfo(baby);
+    const logs = listDays(db, baby.id, fromKey, toKey);
+    if (logs.length === 0) return 'empty';
+    const bandFor = (key: string) => selectBand(bundledSleepPlan, getAge(birth, new Date(`${key}T12:00:00`)).planAgeMonths);
+    const report = buildDoctorReport(summarizeDays(logs, bandFor, now), logs, { fromKey, toKey });
+    const html = doctorReportHtml(report, { name: baby.name, birthDate: baby.birthDate, dueDate: baby.dueDate, age: getAge(birth, now) }, now);
+    return sharePdf(`${tr.report.fileName}-${toKey}.pdf`, html);
+  }, [db, baby]);
+
   /** Bildirimler, kayıtlar, onaylar ve ayarlar silinir; uygulama açılış akışına döner. */
   const deleteEverything = useCallback(async () => {
     try {
@@ -39,5 +63,5 @@ export function useDataActions() {
     reset();
   }, [db, settings, reset]);
 
-  return { exportData, deleteEverything };
+  return { exportData, shareDoctorReport, deleteEverything };
 }
