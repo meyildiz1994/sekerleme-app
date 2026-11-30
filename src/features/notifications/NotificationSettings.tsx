@@ -6,7 +6,7 @@ import { AppText, Button, Card, radius, spacing, touch, useAppTheme } from '@/ui
 
 import { useNotifications } from './NotificationsProvider';
 
-const KINDS: NotificationKind[] = ['putDownSoon', 'bedtimeSoon', 'wakeUpDue', 'shortNapRetry'];
+const KINDS: NotificationKind[] = ['putDownSoon', 'bedtimeSoon', 'wakeUpDue', 'shortNapRetry', 'forgotLog'];
 
 /** Hangi hatırlatmanın kaç dk önce geleceği seçilebilir */
 const LEAD_OPTIONS: Partial<Record<NotificationKind, { key: 'putDownLeadMin' | 'bedtimeLeadMin'; values: number[] }>> = {

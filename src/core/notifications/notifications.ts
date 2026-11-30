@@ -13,7 +13,7 @@ export type SyncPlan = { cancel: string[]; schedule: PlannedNotification[] };
 /** Aynı kimlikte saat bu kadar kaydıysa yeniden kurulur */
 const RESCHEDULE_TOLERANCE_MS = 30_000;
 
-const KINDS: readonly NotificationKind[] = ['putDownSoon', 'wakeUpDue', 'bedtimeSoon', 'shortNapRetry'];
+const KINDS: readonly NotificationKind[] = ['putDownSoon', 'wakeUpDue', 'bedtimeSoon', 'shortNapRetry', 'forgotLog'];
 
 /** Uygulamanın kurduğu bildirim kimliği mi? (Başka kaynaklı bildirimlere dokunmayız.) */
 export function isOwnNotificationId(id: string): boolean {

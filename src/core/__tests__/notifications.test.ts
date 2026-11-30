@@ -50,7 +50,7 @@ describe('assessNotificationHealth', () => {
   const base = { permission: 'granted' as const, exactAlarms: true, prefs: DEFAULT_NOTIFICATION_PREFS };
   const allOff = {
     ...DEFAULT_NOTIFICATION_PREFS,
-    enabled: { putDownSoon: false, wakeUpDue: false, bedtimeSoon: false, shortNapRetry: false },
+    enabled: { putDownSoon: false, wakeUpDue: false, bedtimeSoon: false, shortNapRetry: false, forgotLog: false },
   };
 
   it.each([

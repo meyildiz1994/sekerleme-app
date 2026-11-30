@@ -140,6 +140,17 @@ describe('ayarlar', () => {
     store.setItemSync('settings.notificationPrefs', '{bozuk');
     expect(settings.getNotificationPrefs()).toEqual(DEFAULT_NOTIFICATION_PREFS);
   });
+
+  it('eski sürümden kalan tercihleri korur, yeni hatırlatmayı açık sayar', () => {
+    const store = createMemoryStore();
+    const old = {
+      enabled: { putDownSoon: false, wakeUpDue: true, bedtimeSoon: true, shortNapRetry: true },
+      putDownLeadMin: 5,
+      bedtimeLeadMin: 30,
+    };
+    store.setItemSync('settings.notificationPrefs', JSON.stringify(old));
+    expect(createSettings(store).getNotificationPrefs()).toEqual({ ...old, enabled: { ...old.enabled, forgotLog: true } });
+  });
 });
 
 describe('rehber paketi önbelleği', () => {
