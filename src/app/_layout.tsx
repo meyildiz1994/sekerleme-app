@@ -47,6 +47,7 @@ function RootNavigator() {
           <Stack.Screen name="profil" />
           <Stack.Screen name="ayarlar/[bolum]" />
           <Stack.Screen name="makale/[id]" />
+          <Stack.Screen name="egitim" />
           <Stack.Screen name="veri-sil" options={{ presentation: 'modal' }} />
           <Stack.Screen name="lisanslar" options={{ presentation: 'modal' }} />
           <Stack.Screen name="ses-kaydet" options={{ presentation: 'modal' }} />

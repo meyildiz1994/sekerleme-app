@@ -44,6 +44,15 @@ export default function ProfileTab() {
       <PremiumRow />
 
       <Card style={styles.menu}>
+        <ListRow
+          icon={{ ios: 'checklist', android: 'checklist', web: 'checklist' }}
+          label={tr.training.row}
+          description={tr.training.rowHint}
+          onPress={() => router.push('/egitim')}
+        />
+      </Card>
+
+      <Card style={styles.menu}>
         {SECTIONS.map((section, i) => (
           <ListRow
             key={section.id}

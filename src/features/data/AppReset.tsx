@@ -1,5 +1,7 @@
 import { createContext, Fragment, useCallback, useContext, useState, type PropsWithChildren } from 'react';
 
+import { resetTrainingCache } from '@/features/training/useTraining';
+
 const ResetContext = createContext<() => void>(() => undefined);
 
 /**
@@ -8,7 +10,10 @@ const ResetContext = createContext<() => void>(() => undefined);
  */
 export function AppResetBoundary({ children }: PropsWithChildren) {
   const [generation, setGeneration] = useState(0);
-  const reset = useCallback(() => setGeneration((g) => g + 1), []);
+  const reset = useCallback(() => {
+    resetTrainingCache();
+    setGeneration((g) => g + 1);
+  }, []);
   return (
     <ResetContext.Provider value={reset}>
       <Fragment key={generation}>{children}</Fragment>

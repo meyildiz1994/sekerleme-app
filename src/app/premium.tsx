@@ -13,6 +13,7 @@ import { tr } from '@/i18n/tr';
 import { AppText, Button, IconButton, Mascot, radius, spacing, useAppTheme } from '@/ui';
 
 const ICONS: Record<string, SymbolViewProps['name']> = {
+  training: { ios: 'checklist', android: 'checklist', web: 'checklist' },
   bell: { ios: 'bell.badge.fill', android: 'notifications_active', web: 'notifications_active' },
   voice: { ios: 'mic.fill', android: 'mic', web: 'mic' },
   timer: { ios: 'timer', android: 'timer', web: 'timer' },
@@ -39,7 +40,11 @@ export default function PremiumScreen() {
       </View>
       <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.root}>
         <View style={styles.topBar}>
-          <IconButton icon={{ ios: 'xmark', android: 'close', web: 'close' }} label={tr.premium.close} onPress={() => router.back()} />
+          <IconButton
+            icon={{ ios: 'xmark', android: 'close', web: 'close' }}
+            label={tr.premium.close}
+            onPress={() => router.back()}
+          />
           {adsRemoved ? null : (
             <Pressable accessibilityRole="button" onPress={restore} disabled={busy} hitSlop={12}>
               <AppText variant="label" style={styles.link}>
@@ -73,7 +78,10 @@ export default function PremiumScreen() {
             {tr.premium.benefits.map((benefit, i) => (
               <View
                 key={benefit.icon}
-                style={[styles.benefit, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
+                style={[
+                  styles.benefit,
+                  i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+                ]}>
                 <SymbolView name={ICONS[benefit.icon]} size={20} tintColor={colors.text} weight="medium" />
                 <AppText style={styles.flex}>{benefit.text}</AppText>
                 <SymbolView name={CHECK} size={16} tintColor={colors.text} weight="semibold" />
@@ -108,14 +116,22 @@ export default function PremiumScreen() {
 
         <View style={styles.footer}>
           {statusText ? (
-            <AppText variant="caption" tone={status === 'failed' || status === 'notFound' ? 'caution' : 'secondary'} style={styles.center} accessibilityLiveRegion="polite">
+            <AppText
+              variant="caption"
+              tone={status === 'failed' || status === 'notFound' ? 'caution' : 'secondary'}
+              style={styles.center}
+              accessibilityLiveRegion="polite">
               {statusText}
             </AppText>
           ) : null}
           {adsRemoved ? (
             <Button label={tr.premium.close} onPress={() => router.back()} />
           ) : (
-            <Button label={tr.premium.buy(price ?? PREMIUM_PRICE_FALLBACK)} onPress={buy} disabled={busy || status === 'pending'} />
+            <Button
+              label={tr.premium.buy(price ?? PREMIUM_PRICE_FALLBACK)}
+              onPress={buy}
+              disabled={busy || status === 'pending'}
+            />
           )}
           <AppText variant="caption" tone="secondary" style={styles.center}>
             {tr.premium.footer}
@@ -149,7 +165,12 @@ const styles = StyleSheet.create({
   hero: { height: 176, alignItems: 'center', justifyContent: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   brand: { fontSize: 40, lineHeight: 46 },
-  tag: { borderRadius: radius.md, paddingHorizontal: spacing.sm + 2, paddingVertical: 2, transform: [{ rotate: '-3deg' }] },
+  tag: {
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 2,
+    transform: [{ rotate: '-3deg' }],
+  },
   center: { textAlign: 'center' },
   underline: { textDecorationLine: 'underline' },
   flex: { flex: 1 },

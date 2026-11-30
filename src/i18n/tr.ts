@@ -21,7 +21,8 @@ export const tr = {
     title: 'Şimdi',
     settings: 'Ayarlar',
     greeting: (name: string) => (name ? `Merhaba ${name}` : 'Merhaba'),
-    planChip: (months: number, corrected: boolean) => (corrected ? `Plan: ${months} ay (düzeltilmiş)` : `Plan: ${months} ay`),
+    planChip: (months: number, corrected: boolean) =>
+      corrected ? `Plan: ${months} ay (düzeltilmiş)` : `Plan: ${months} ay`,
     sampleChip: 'Örnek plan',
     actions: {
       morningWoke: 'Sabah uyandı',
@@ -61,7 +62,9 @@ export const tr = {
       night: 'İyi geceler',
       nightWaking: 'Gece uyanık',
       nightWakingBody: (count: number) =>
-        count > 1 ? `Bu gece ${count}. uyanma. Tekrar uyuyunca kaydet.` : 'Tekrar uyuyunca kaydet; sabahsa "Sabah uyandı"ya bas.',
+        count > 1
+          ? `Bu gece ${count}. uyanma. Tekrar uyuyunca kaydet.`
+          : 'Tekrar uyuyunca kaydet; sabahsa "Sabah uyandı"ya bas.',
       nightWakings: (count: number) => (count === 1 ? '1 uyanma' : `${count} uyanma`),
       nightBody: (time: string) => `Uyku başlangıcı ${time}. Sabah uyanınca kaydet.`,
       unitMinutes: 'dakika',
@@ -129,7 +132,14 @@ export const tr = {
     addNapSave: 'Ekle',
     // Düzenleme
     editTitle: 'Kaydı düzelt',
-    fields: { morning: 'Sabah uyandı', putDownAt: 'Yatırdım', asleepAt: 'Uyudu', wokeAt: 'Uyandı', at: 'Uyandı', backAsleepAt: 'Tekrar uyudu' },
+    fields: {
+      morning: 'Sabah uyandı',
+      putDownAt: 'Yatırdım',
+      asleepAt: 'Uyudu',
+      wokeAt: 'Uyandı',
+      at: 'Uyandı',
+      backAsleepAt: 'Tekrar uyudu',
+    },
     wakingRow: (n: number) => `${n}. uyanma`,
     wakingOpen: 'uyanık',
     details: {
@@ -196,7 +206,13 @@ export const tr = {
     timerOption: (minutes: number) => `${minutes} dk`,
     timerRemaining: (time: string) => `${time} sonra kapanacak. Son dakikada ses yavaşça kısılır.`,
     timerNone: 'Ses sen durdurana kadar çalar.',
-    categories: { mine: 'Benim sesim', noise: 'Sakinleştirme', home: 'Ev sesleri', nature: 'Doğa', lullaby: 'Ninniler' },
+    categories: {
+      mine: 'Benim sesim',
+      noise: 'Sakinleştirme',
+      home: 'Ev sesleri',
+      nature: 'Doğa',
+      lullaby: 'Ninniler',
+    },
     categoryHints: {
       noise: 'Ağlarken ya da uykuya dalarken kısa süre için. Açınca 30 dk sonra yavaşça kısılıp kapanır.',
       home: 'Tanıdık ev sesleri, sakinleştirmek için. 30 dk sonra kısılıp kapanır.',
@@ -215,7 +231,8 @@ export const tr = {
       cancel: 'Vazgeç',
       longPressHint: 'Silmek için basılı tut',
       inviteTitle: 'Ninniyi sen söyle',
-      inviteBody: 'Senin sesin bebeğine en tanıdık ses. Bir kez kaydet, her uykuda döngüde çalsın; kapanma zamanlayıcısı da çalışır.',
+      inviteBody:
+        'Senin sesin bebeğine en tanıdık ses. Bir kez kaydet, her uykuda döngüde çalsın; kapanma zamanlayıcısı da çalışır.',
       inviteAction: 'Ninni kaydet',
       inviteLater: 'Sonra',
     },
@@ -233,7 +250,7 @@ export const tr = {
       defaultName: (n: number) => `Benim ninnim ${n}`,
       save: 'Kaydet',
       permissionTitle: 'Mikrofon izni gerekli',
-      permissionBody: 'Kendi sesini kaydetmek için Ayarlar\'dan Şekerleme\'ye mikrofon izni ver.',
+      permissionBody: "Kendi sesini kaydetmek için Ayarlar'dan Şekerleme'ye mikrofon izni ver.",
       openSettings: 'Ayarları aç',
       failed: 'Kayıt başlatılamadı. Tekrar dene.',
       tooShort: 'Kayıt çok kısa, biraz daha uzun kaydet.',
@@ -377,16 +394,24 @@ export const tr = {
       },
       {
         mood: 'sleeping',
-        title: 'Premium ile akıllı hatırlatmalar',
-        body: 'Uyku öncesi beslenme, hareket ve uyandırma zamanı bebeğinin adıyla gelir. Tek seferlik ödeme, abonelik yok.',
+        title: 'Premium ile uyku eğitimi',
+        body: 'Bebeğinin kendi yatağında, sallanmadan uyumayı öğrenmesi için gün gün plan. Adımları her gece işaretlersin. Akıllı hatırlatmalar da dahil, tek seferlik ödeme.',
         premium: true,
       },
     ] as { mood: 'waving' | 'happy' | 'yawning' | 'sleeping'; title: string; body: string; premium?: boolean }[],
+  },
+  training: {
+    row: 'Uyku eğitimi',
+    rowHint: 'Gün gün plan, işaretlenebilir adımlar',
   },
   premium: {
     tag: 'premium',
     subtitle: 'Tek seferlik ödeme, ömür boyu Premium. Abonelik yok.',
     benefits: [
+      {
+        icon: 'training',
+        text: 'Gün gün uyku eğitimi programı: her gece işaretlenebilir adımlar, sabah kaydı ve kıyas',
+      },
       { icon: 'bell', text: 'Akıllı hatırlatmalar: beslenme, hareket ve uyandırma zamanı, bebeğinin adıyla' },
       { icon: 'voice', text: 'Ninniyi kendi sesinle kaydet' },
       { icon: 'timer', text: 'Müzikte kapanma zamanlayıcısı' },
@@ -418,10 +443,12 @@ export const tr = {
     lockAction: "Premium'u aç",
     locks: {
       smartReminders: 'Beslenme, hareket ve uyandırma zamanı hatırlatmaları Premium ile açılır.',
-      sleepTimer: 'Kapanma zamanlayıcısı Premium ile açılır. Sakinleştirme sesleri yine 30 dakikada kendiliğinden kapanır.',
+      sleepTimer:
+        'Kapanma zamanlayıcısı Premium ile açılır. Sakinleştirme sesleri yine 30 dakikada kendiliğinden kapanır.',
       ownVoice: 'Ninniyi kendi sesinle kaydetmek Premium ile açılır.',
       charts: 'Yatış ve uyanış düzeni grafiği Premium ile açılır.',
       doctorReport: 'Doktor için uyku özeti (PDF) Premium ile açılır.',
+      sleepTraining: 'Gün gün uyku eğitimi programı Premium ile açılır. 1. günü ve hazırlığı ücretsiz görebilirsin.',
     },
     adPrivacy: 'Reklam tercihleri',
     adPrivacyHint: 'Reklam iznini değiştir',
@@ -437,7 +464,8 @@ export const tr = {
     naps: (from: number, to: number) => `Gündüz uykusu sayısı: ${from} → ${to}`,
     wakeWindow: (min: number, max: number) => `İlk uyanıklık aralığı: ${min}–${max} dk`,
     bedtime: (from: string, to: string) => `Önerilen yatış aralığı: ${from}–${to}`,
-    advice: 'Geçiş birkaç gün ya da birkaç hafta sürebilir. Bebeğin hazır değilse eski düzene yakın kalmak sorun değil.',
+    advice:
+      'Geçiş birkaç gün ya da birkaç hafta sürebilir. Bebeğin hazır değilse eski düzene yakın kalmak sorun değil.',
     dismiss: 'Anladım',
   },
   parentCheck: {
@@ -449,7 +477,7 @@ export const tr = {
       tired:
         'Çok normal. Bebek uyurken sen de kısa bir mola ver; ev işleri bekleyebilir. Bu gece nöbeti biriyle paylaşabilir misin?',
       struggling:
-        'Yalnız değilsin, bu dönem gerçekten zor. Günlerdir böyle hissediyorsan doktoruna ya da aile hekimine anlat; yardım istemek güçlü olmaktır. Kendine ya da bebeğine zarar verme düşüncesi olursa hemen 112\'yi ara.',
+        "Yalnız değilsin, bu dönem gerçekten zor. Günlerdir böyle hissediyorsan doktoruna ya da aile hekimine anlat; yardım istemek güçlü olmaktır. Kendine ya da bebeğine zarar verme düşüncesi olursa hemen 112'yi ara.",
     },
     close: 'Kapat',
   },
@@ -481,13 +509,25 @@ export const tr = {
         title: 'Uyandırma zamanı',
         body: `${possessive(p.babyName ?? '')} ${p.napIndex ?? ''}. uykusu plandaki en uzun süresine ulaştı. Gece uykusunu korumak için nazikçe uyandırabilirsin.`,
       }),
-      feedBeforeSleep: (p: { napIndex?: number; target: Date; bedtime?: boolean; leadMin?: number; babyName?: string }) => ({
+      feedBeforeSleep: (p: {
+        napIndex?: number;
+        target: Date;
+        bedtime?: boolean;
+        leadMin?: number;
+        babyName?: string;
+      }) => ({
         title: 'Uyku öncesi beslenme',
         body: `${possessive(p.babyName ?? '')} uyku öncesi beslenmesi için son ${tr.duration(p.leadMin ?? 60)}. ${
           p.bedtime ? 'Gece yatışı' : `${p.napIndex ?? ''}. uyku`
         } ${tr.clock(p.target)} civarında.`,
       }),
-      activityBeforeSleep: (p: { napIndex?: number; target: Date; bedtime?: boolean; leadMin?: number; babyName?: string }) => ({
+      activityBeforeSleep: (p: {
+        napIndex?: number;
+        target: Date;
+        bedtime?: boolean;
+        leadMin?: number;
+        babyName?: string;
+      }) => ({
         title: 'Hareket zamanı',
         body: `${possessive(p.babyName ?? '')} uyku öncesi hareket zamanı. Biraz oynayın, son dakikalarda ışığı ve sesi azaltıp sakinleşin. ${
           p.bedtime ? 'Gece yatışı' : `${p.napIndex ?? ''}. uyku`
@@ -503,10 +543,16 @@ export const tr = {
       }),
       forgotLog: (p: { reason?: 'stillSettling' | 'stillNapping' | 'noNapLogged' }) =>
         p.reason === 'stillSettling'
-          ? { title: 'Uyudu mu?', body: 'Yatırdığından beri epey oldu. Uyuduysa "Uyudu"ya dokun, saatini sonra düzeltebilirsin.' }
+          ? {
+              title: 'Uyudu mu?',
+              body: 'Yatırdığından beri epey oldu. Uyuduysa "Uyudu"ya dokun, saatini sonra düzeltebilirsin.',
+            }
           : p.reason === 'stillNapping'
             ? { title: 'Hâlâ uyuyor mu?', body: 'Uyandıysa "Uyandı"yı kaydetmeyi unutma; plan buna göre güncellenir.' }
-            : { title: 'Bir uyku kaçmış olabilir', body: 'Uyuduysa Günlük\'ten "Unutulan uykuyu ekle" ile ekleyebilirsin.' },
+            : {
+                title: 'Bir uyku kaçmış olabilir',
+                body: 'Uyuduysa Günlük\'ten "Unutulan uykuyu ekle" ile ekleyebilirsin.',
+              },
     },
     // Ayarlar ekranı
     section: 'Bildirimler',
@@ -533,8 +579,10 @@ export const tr = {
     shortNapWaitLabel: 'Kısa uykudan sonra kaldırmadan önce bekle',
     shortNapWaitOption: (minutes: number) => `${minutes} dk`,
     wakeWindowSection: 'Uyanıklık süresi',
-    wakeWindowLabel: 'Plan, bebeğin yaşına göre uyanık kalabileceği süreyi kullanır. Yatırdığında uyumuyorsa uzat, erken yoruluyorsa kısalt.',
-    wakeWindowOption: (minutes: number) => (minutes === 0 ? 'Önerilen' : `${minutes > 0 ? '+' : '−'}${Math.abs(minutes)} dk`),
+    wakeWindowLabel:
+      'Plan, bebeğin yaşına göre uyanık kalabileceği süreyi kullanır. Yatırdığında uyumuyorsa uzat, erken yoruluyorsa kısalt.',
+    wakeWindowOption: (minutes: number) =>
+      minutes === 0 ? 'Önerilen' : `${minutes > 0 ? '+' : '−'}${Math.abs(minutes)} dk`,
     wakeWindowNow: (first: string, next: string) => `Şu anki pencereler: ilk uyku öncesi ${first}, sonra ${next}`,
     // Bildirim sağlığı
     health: {
@@ -566,8 +614,7 @@ export const tr = {
     skip: 'Atla',
     continue: 'Devam',
     consentBubble: 'Verilerin sende kalır',
-    consentSummary:
-      'Kayıtların yalnızca bu telefonda saklanır. Hesap açman gerekmez, verilerini kimseyle paylaşmayız.',
+    consentSummary: 'Kayıtların yalnızca bu telefonda saklanır. Hesap açman gerekmez, verilerini kimseyle paylaşmayız.',
     fullNotice: 'Aydınlatma metninin tamamı',
     readNotice: 'Aydınlatma metnini okudum',
     giveConsent: 'Açık rıza veriyorum',
@@ -603,7 +650,20 @@ export const tr = {
       invalidDate: 'Tarihi GG.AA.YYYY biçiminde yaz.',
     },
   },
-  months: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+  months: [
+    'Ocak',
+    'Şubat',
+    'Mart',
+    'Nisan',
+    'Mayıs',
+    'Haziran',
+    'Temmuz',
+    'Ağustos',
+    'Eylül',
+    'Ekim',
+    'Kasım',
+    'Aralık',
+  ],
   clock: (date: Date) => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
   duration: (minutes: number) => {
     const h = Math.floor(minutes / 60);
@@ -633,7 +693,15 @@ export const tr = {
     longestNight: 'En uzun gece',
     recommended: (min: number, max: number) => `Bu yaş için önerilen toplam uyku ${min}–${max} saat.`,
     tableTitle: 'Gün gün',
-    cols: { day: 'Gün', wake: 'Uyanış', naps: 'Gündüz', bedtime: 'Yatış', night: 'Gece', wakings: 'Uyanma', total: 'Toplam' },
+    cols: {
+      day: 'Gün',
+      wake: 'Uyanış',
+      naps: 'Gündüz',
+      bedtime: 'Yatış',
+      night: 'Gece',
+      wakings: 'Uyanma',
+      total: 'Toplam',
+    },
     napsValue: (count: number, minutes: string) => `${count} uyku · ${minutes}`,
     incomplete: 'sürüyor',
     questions: 'Doktora sormak istediklerim',
