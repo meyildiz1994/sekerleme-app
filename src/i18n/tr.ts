@@ -260,7 +260,7 @@ export const tr = {
     sourcesNote: 'Bu metin aşağıdaki kaynaklardaki önerilere dayanılarak hazırlanmıştır.',
     openSource: (title: string) => `${title} kaynağını aç`,
     back: 'Geri',
-    callout: { tip: 'İpucu', safety: 'Güvenlik' },
+    callout: { tip: "Lokum'un ipucu", safety: 'Güvenlik' },
     notFoundTitle: 'Makale bulunamadı',
     notFoundBody: 'Bu makale kaldırılmış ya da güncellenmiş olabilir.',
     expand: 'Cevabı göster',

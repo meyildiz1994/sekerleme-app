@@ -4,11 +4,13 @@ import * as WebBrowser from 'expo-web-browser';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { ArticleBlock } from '@/core';
+import { ArticleCover, SectionArt } from '@/features/guide/ArticleCover';
 import { Disclaimer } from '@/features/guide/Disclaimer';
+import { layoutBlocks } from '@/features/guide/layout';
 import { useGuide } from '@/features/guide/GuideProvider';
 import { useMonetization } from '@/features/monetization/MonetizationProvider';
 import { tr } from '@/i18n/tr';
-import { AppText, Card, EmptyState, IconButton, radius, Screen, spacing, useAppTheme } from '@/ui';
+import { AppText, Card, EmptyState, IconButton, fonts, Mascot, radius, Screen, spacing, useAppTheme } from '@/ui';
 
 export default function ArticleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -40,6 +42,7 @@ export default function ArticleScreen() {
 
   return (
     <Screen topBar={topBar}>
+      <ArticleCover articleId={article.id} />
       <View style={styles.header}>
         <AppText variant="caption" tone="secondary">
           {`${tr.guide.ageRange(article.ageMonths.from, article.ageMonths.to)} · ${tr.guide.readMinutes(article.readMinutes)}`}
@@ -51,9 +54,13 @@ export default function ArticleScreen() {
       </View>
       <Disclaimer sample={pack.sample} />
       <View style={styles.body}>
-        {article.body.map((block, i) => (
-          <Block key={i} block={block} />
-        ))}
+        {layoutBlocks(article.body).map((item, i) =>
+          item.kind === 'art' ? (
+            <SectionArt key={i} articleId={article.id} index={item.index} />
+          ) : (
+            <Block key={i} block={item.block} lead={item.lead} />
+          ),
+        )}
       </View>
       <Card style={styles.sources}>
         <AppText variant="label" accessibilityRole="header">
@@ -70,40 +77,73 @@ export default function ArticleScreen() {
   );
 }
 
-function Block({ block }: { block: ArticleBlock }) {
+function Block({ block, lead }: { block: ArticleBlock; lead?: boolean }) {
   const { colors } = useAppTheme();
   switch (block.type) {
     case 'heading':
       return (
-        <AppText variant="label" accessibilityRole="header" style={styles.heading}>
-          {block.text}
-        </AppText>
+        <View style={styles.heading}>
+          <View style={[styles.headingBar, { backgroundColor: colors.accent }]} />
+          <AppText variant="heading" accessibilityRole="header" style={styles.flex}>
+            {block.text}
+          </AppText>
+        </View>
       );
     case 'paragraph':
-      return <AppText>{block.text}</AppText>;
+      return lead ? (
+        <AppText variant="heading" style={styles.lead}>
+          {block.text}
+        </AppText>
+      ) : (
+        <AppText>{block.text}</AppText>
+      );
     case 'list':
       return (
-        <View style={styles.list}>
+        <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {block.items.map((item, i) => (
             <View key={i} style={styles.listItem}>
-              <View style={[styles.bullet, { backgroundColor: colors.accent }]} />
+              <View style={[styles.check, { backgroundColor: colors.primarySoft }]}>
+                <SymbolView
+                  name={{ ios: 'checkmark', android: 'check', web: 'check' }}
+                  size={13}
+                  weight="bold"
+                  tintColor={colors.text}
+                />
+              </View>
               <AppText style={styles.flex}>{item}</AppText>
             </View>
           ))}
         </View>
       );
     case 'callout': {
-      const safety = block.tone === 'safety';
+      if (block.tone === 'safety') {
+        return (
+          <View style={[styles.callout, styles.row, { borderColor: colors.caution, borderWidth: 1.5 }]}>
+            <SymbolView
+              name={{ ios: 'checkmark.shield.fill', android: 'verified_user', web: 'verified_user' }}
+              size={26}
+              tintColor={colors.caution}
+            />
+            <View style={styles.calloutText}>
+              <AppText variant="caption" tone="caution">
+                {tr.guide.callout.safety}
+              </AppText>
+              <AppText>{block.text}</AppText>
+            </View>
+          </View>
+        );
+      }
       return (
-        <View
-          style={[
-            styles.callout,
-            safety ? { borderColor: colors.caution, borderWidth: 1.5 } : { backgroundColor: colors.surfaceRaised },
-          ]}>
-          <AppText variant="caption" tone={safety ? 'caution' : 'secondary'}>
-            {tr.guide.callout[block.tone]}
-          </AppText>
-          <AppText>{block.text}</AppText>
+        <View style={[styles.callout, styles.row, { backgroundColor: colors.surfaceRaised }]}>
+          <View style={styles.tipMascot}>
+            <Mascot mood="happy" size={52} />
+          </View>
+          <View style={styles.calloutText}>
+            <AppText variant="caption" tone="secondary">
+              {tr.guide.callout.tip}
+            </AppText>
+            <AppText>{block.text}</AppText>
+          </View>
         </View>
       );
     }
@@ -132,10 +172,15 @@ const styles = StyleSheet.create({
   topBar: { paddingHorizontal: spacing.sm, paddingTop: spacing.sm },
   header: { gap: spacing.xs },
   body: { gap: spacing.md },
-  heading: { marginTop: spacing.sm },
-  list: { gap: spacing.sm },
+  heading: { marginTop: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  headingBar: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
+  lead: { fontFamily: fonts.semibold, lineHeight: 26 },
+  list: { gap: spacing.md, borderRadius: radius.md, borderWidth: 1, padding: spacing.md },
   listItem: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-  bullet: { width: 7, height: 7, borderRadius: 4, marginTop: 8 },
+  check: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  row: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
+  calloutText: { flex: 1, gap: spacing.xs },
+  tipMascot: { marginTop: -4 },
   flex: { flex: 1 },
   callout: { borderRadius: radius.md, padding: spacing.md, gap: spacing.xs },
   sources: { marginTop: spacing.sm },
