@@ -147,8 +147,26 @@ describe('buildNotifications', () => {
         activityBeforeSleep: false,
       },
     });
-    // 09:05 geçti, yatış kapalı
-    expect(list).toHaveLength(0);
+    // 09:05 geçti (1. uyku kurulmaz), yatış kapalı; sonraki uykular kurulur
+    expect(list.every((n) => n.kind === 'putDownSoon' && n.fireAt > now)).toBe(true);
+    expect(list.some((n) => n.params.napIndex === 1)).toBe(false);
+    expect(list.length).toBeGreaterThan(0);
+  });
+
+  it('"Uyandı" girilmese de sonraki uykuların ve yatışın hatırlatmaları kurulu kalır', () => {
+    const napping = run([
+      { type: 'morningWoke', at: at('07:00') },
+      { type: 'putDown', at: at('09:10'), kind: 'nap', id: 'n1' },
+      { type: 'fellAsleep', at: at('09:20') },
+    ]);
+    const now = at('09:30');
+    const list = buildNotifications(computeNow(napping, band6m, now), now);
+    const later = list.filter((n) => n.kind === 'putDownSoon');
+    expect(later.length).toBeGreaterThan(0);
+    expect(later.every((n) => (n.params.napIndex ?? 0) >= 2)).toBe(true);
+    expect(list.some((n) => n.kind === 'feedBeforeSleep' && n.params.napIndex === 2)).toBe(true);
+    expect(list.some((n) => n.kind === 'feedBeforeSleep' && n.params.bedtime)).toBe(true);
+    expect(list.some((n) => n.kind === 'bedtimeSoon')).toBe(true);
   });
 
   it('kayıt unutulmuş olabilecek anlar için hatırlatma kurar', () => {
