@@ -58,6 +58,30 @@
       "createdAt": "2026-11-30",
       "composition": "Ah! vous dirai-je, maman (18. yüzyıl Fransız halk ezgisi)",
       "compositionStatus": "Kamu malı (anonim, geleneksel)"
+    },
+    "sac-kurutma.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30"
+    },
+    "supurge.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30"
+    },
+    "camasir-makinesi.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30"
+    },
+    "araba.m4a": {
+      "license": "Proje sahibi (özgün üretim)",
+      "source": "scripts/generate-sounds.py ile sentezlendi, kayıt veya örnek kullanılmadı",
+      "licenseUrl": null,
+      "createdAt": "2026-11-30"
     }
   }
 }

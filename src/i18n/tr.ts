@@ -161,7 +161,7 @@ export const tr = {
     timerOption: (minutes: number) => `${minutes} dk`,
     timerRemaining: (time: string) => `${time} sonra kapanacak. Son dakikada ses yavaşça kısılır.`,
     timerNone: 'Ses sen durdurana kadar çalar.',
-    categories: { noise: 'Gürültüler', nature: 'Doğa', lullaby: 'Ninniler' },
+    categories: { noise: 'Gürültüler', home: 'Ev sesleri', nature: 'Doğa', lullaby: 'Ninniler' },
     safety: 'Telefonu bebeğin yatağına koyma. En az 2 metre uzakta ve kısık seste çal.',
   },
   guide: {

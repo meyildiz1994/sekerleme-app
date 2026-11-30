@@ -4,7 +4,7 @@
  */
 import type { SymbolViewProps } from 'expo-symbols';
 
-export type SoundCategory = 'noise' | 'nature' | 'lullaby';
+export type SoundCategory = 'noise' | 'home' | 'nature' | 'lullaby';
 
 export type Sound = {
   id: string;
@@ -69,6 +69,46 @@ export const SOUNDS: Sound[] = [
     category: 'noise',
     icon: { ios: 'heart', android: 'favorite', web: 'favorite' },
     source: require('../../assets/sounds/kalp-atisi.m4a'),
+    credit: OWN,
+  },
+  {
+    id: 'sac-kurutma',
+    file: 'sac-kurutma.m4a',
+    title: 'Saç kurutma makinesi',
+    description: 'Sıcak hava hışırtısı, birçok bebeği hemen sakinleştirir',
+    category: 'home',
+    icon: { ios: 'wind', android: 'air', web: 'air' },
+    source: require('../../assets/sounds/sac-kurutma.m4a'),
+    credit: OWN,
+  },
+  {
+    id: 'supurge',
+    file: 'supurge.m4a',
+    title: 'Elektrikli süpürge',
+    description: 'Güçlü, sabit emiş sesi, ağlamayı bastırır',
+    category: 'home',
+    icon: { ios: 'fan', android: 'mode_fan', web: 'mode_fan' },
+    source: require('../../assets/sounds/supurge.m4a'),
+    credit: OWN,
+  },
+  {
+    id: 'camasir-makinesi',
+    file: 'camasir-makinesi.m4a',
+    title: 'Çamaşır makinesi',
+    description: 'Dönen tamburda çalkalanan su, ritmik ve boğuk',
+    category: 'home',
+    icon: { ios: 'washer', android: 'local_laundry_service', web: 'local_laundry_service' },
+    source: require('../../assets/sounds/camasir-makinesi.m4a'),
+    credit: OWN,
+  },
+  {
+    id: 'araba',
+    file: 'araba.m4a',
+    title: 'Araba yolculuğu',
+    description: 'Motorun derin uğultusu ve yolun hışırtısı',
+    category: 'home',
+    icon: { ios: 'car', android: 'directions_car', web: 'directions_car' },
+    source: require('../../assets/sounds/araba.m4a'),
     credit: OWN,
   },
   {
