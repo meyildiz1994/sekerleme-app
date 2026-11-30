@@ -10,6 +10,7 @@ import {
   getPhase,
   resolveCurrentDay,
   selectBand,
+  withWakeWindowOffset,
   startsNewDay,
   toEvent,
   DayTransitionError,
@@ -55,6 +56,9 @@ type DayContextValue = {
   reload: () => void;
   shortNapWaitMin: number;
   setShortNapWaitMin: (minutes: number) => void;
+  /** Ebeveynin uyanıklık pencerelerine eklediği dakika (Ayarlar) */
+  wakeWindowOffsetMin: number;
+  setWakeWindowOffsetMin: (minutes: number) => void;
 };
 
 const DayContext = createContext<DayContextValue | null>(null);
@@ -76,10 +80,15 @@ export function DayProvider({ children }: PropsWithChildren) {
   const day = resolveCurrentDay(latest, now);
   // Yaş gün içinde değişmez; bant günde bir yeniden seçilir
   const todayKey = dayKeyFor(now);
+  const [wakeWindowOffsetMin, setOffsetState] = useState(() => settings.getWakeWindowOffsetMin());
   const band = useMemo(() => {
     const months = baby ? getAge(toBirthInfo(baby), new Date(`${todayKey}T12:00:00`)).planAgeMonths : 0;
-    return selectBand(bundledSleepPlan, months);
-  }, [baby, todayKey]);
+    return withWakeWindowOffset(selectBand(bundledSleepPlan, months), wakeWindowOffsetMin);
+  }, [baby, todayKey, wakeWindowOffsetMin]);
+  const setWakeWindowOffsetMin = useCallback((minutes: number) => {
+    settings.setWakeWindowOffsetMin(minutes);
+    setOffsetState(minutes);
+  }, []);
   const [shortNapWaitMin, setWaitState] = useState(() => settings.getShortNapWaitMin());
   const [dismissed, setDismissed] = useState(() => settings.getShortNapDismissed());
   const dismissedShortNapId = dismissed?.startsWith(`${day.dayKey}/`) ? dismissed.slice(day.dayKey.length + 1) : null;
@@ -197,8 +206,10 @@ export function DayProvider({ children }: PropsWithChildren) {
       reload,
       shortNapWaitMin,
       setShortNapWaitMin,
+      wakeWindowOffsetMin,
+      setWakeWindowOffsetMin,
     }),
-    [now, day, phase, band, state, actions, lastAction, perform, undo, retime, reload, shortNapWaitMin, setShortNapWaitMin],
+    [now, day, phase, band, state, actions, lastAction, perform, undo, retime, reload, shortNapWaitMin, setShortNapWaitMin, wakeWindowOffsetMin, setWakeWindowOffsetMin],
   );
 
   return <DayContext.Provider value={value}>{children}</DayContext.Provider>;

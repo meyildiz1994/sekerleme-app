@@ -57,6 +57,7 @@ function RootNavigator() {
           <Stack.Screen name="makale/[id]" />
           <Stack.Screen name="veri-sil" options={{ presentation: 'modal' }} />
           <Stack.Screen name="lisanslar" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="ses-kaydet" options={{ presentation: 'modal' }} />
           <Stack.Screen name="yasal" options={{ presentation: 'modal' }} />
           <Stack.Screen name="reklamsiz" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
         </Stack.Protected>

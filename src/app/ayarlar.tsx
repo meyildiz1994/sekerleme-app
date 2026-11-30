@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { getAge, splitAge } from '@/core';
 import { toBirthInfo } from '@/data';
-import { ShortNapSettings } from '@/features/day/ShortNapSettings';
+import { ShortNapSettings, WakeWindowSettings } from '@/features/day/ShortNapSettings';
 import { NotificationSettings } from '@/features/notifications/NotificationSettings';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { AboutSection } from '@/features/settings/AboutSection';
@@ -83,6 +83,7 @@ export default function SettingsScreen() {
         />
       </View>
 
+      <WakeWindowSettings />
       <ShortNapSettings />
 
       <NotificationSettings />

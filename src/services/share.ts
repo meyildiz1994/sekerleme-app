@@ -1,4 +1,5 @@
 import { File, Paths } from 'expo-file-system';
+import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 
 export type ShareResult = 'shared' | 'unavailable';
@@ -17,5 +18,16 @@ export async function shareTextFile(fileName: string, content: string, mimeType:
 export async function shareImage(uri: string, title: string): Promise<ShareResult> {
   if (!(await Sharing.isAvailableAsync())) return 'unavailable';
   await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: title });
+  return 'shared';
+}
+
+/** HTML'den PDF üretir, anlaşılır bir dosya adıyla paylaşım penceresini açar */
+export async function sharePdf(fileName: string, html: string): Promise<ShareResult> {
+  if (!(await Sharing.isAvailableAsync())) return 'unavailable';
+  const { uri } = await Print.printToFileAsync({ html, width: 595, height: 842 });
+  const target = new File(Paths.cache, fileName);
+  if (target.exists) target.delete();
+  new File(uri).move(target);
+  await Sharing.shareAsync(target.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: fileName });
   return 'shared';
 }

@@ -3,7 +3,15 @@
  * sabah uyanışı ≤ yatırdım ≤ uyudu ≤ uyandı ≤ sonraki yatırdım ...
  */
 import { nextSessionNumber } from './actions';
-import { DayTransitionError, type DayLog, type NightWaking, type SleepSession } from './day';
+import {
+  DayTransitionError,
+  SLEEP_TAGS,
+  type DayLog,
+  type NightWaking,
+  type SleepPlace,
+  type SleepSession,
+  type SleepTag,
+} from './day';
 
 export type SessionTimeField = 'putDownAt' | 'asleepAt' | 'wokeAt';
 
@@ -125,4 +133,21 @@ export function insertNap(day: DayLog, nap: { id: string; asleepAt: Date; wokeAt
 /** Eklenen kayıt için günde kullanılmamış kimlik */
 export function addedNapId(day: DayLog): string {
   return `added-${nextSessionNumber(day)}`;
+}
+
+/** Uykunun yerini ve etiketlerini değiştirir; saatlere dokunmaz. */
+export function setSessionDetails(
+  day: DayLog,
+  sessionId: string,
+  details: { place: SleepPlace | null; tags: readonly SleepTag[] },
+): DayLog {
+  const index = day.sessions.findIndex((s) => s.id === sessionId);
+  if (index === -1) throw new DayTransitionError('invalidTransition', `Uyku bulunamadı: ${sessionId}`);
+  const updated: SleepSession = { ...day.sessions[index] };
+  delete updated.place;
+  delete updated.tags;
+  if (details.place) updated.place = details.place;
+  const tags = SLEEP_TAGS.filter((t) => details.tags.includes(t));
+  if (tags.length) updated.tags = tags;
+  return { ...day, sessions: day.sessions.map((s, i) => (i === index ? updated : s)) };
 }

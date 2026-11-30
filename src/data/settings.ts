@@ -11,6 +11,7 @@ import {
   DEFAULT_SCHEDULE_OPTIONS,
   parseGuidePack,
   SHORT_NAP_WAIT_OPTIONS,
+  WAKE_WINDOW_OFFSETS,
   type AdState,
   type GuidePack,
   type NotificationPrefs,
@@ -28,6 +29,8 @@ const KEYS = {
   autoNight: 'settings.autoNight',
   notificationPrefs: 'settings.notificationPrefs',
   shortNapWaitMin: 'settings.shortNapWaitMin',
+  /** Uyanıklık pencerelerine eklenen dakika (WAKE_WINDOW_OFFSETS) */
+  wakeWindowOffsetMin: 'settings.wakeWindowOffsetMin',
   /** Kapatılan "uyku düzeni değişebilir" kartının yeni bant kimliği */
   bandNoticeDismissed: 'state.bandNoticeDismissed',
   /** "Sen nasılsın?" kartının en son cevaplandığı gün */
@@ -44,6 +47,10 @@ const KEYS = {
   adState: 'ads.state',
   /** Mağazanın son bildirdiği "reklamları kaldır" durumu; çevrimdışı açılış için */
   adsRemoved: 'purchase.adsRemoved',
+  /** Ebeveynin kendi ses kayıtları (sadece liste; ses dosyaları belge klasöründe) */
+  recordings: 'music.recordings',
+  /** Müzik'teki "ninni kaydet" davetinin kapatıldığı an */
+  recordInviteDismissed: 'state.recordInviteDismissed',
 } as const;
 
 export const ALL_SETTING_KEYS = Object.values(KEYS);
@@ -57,6 +64,14 @@ const adStateSchema = z.object({
   shownDayKey: z.string().nullable(),
   shownCount: z.number().int().min(0),
 });
+
+const recordingSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: z.string().min(1).max(40),
+  createdAt: z.number(),
+  durationSec: z.number().min(0),
+});
+export type VoiceRecording = z.infer<typeof recordingSchema>;
 
 const routineSchema = z.object({ dayKey: z.string(), done: z.array(z.string()) });
 
@@ -135,6 +150,13 @@ export function createSettings(store: KeyValueStore) {
     setShortNapWaitMin(value: number) {
       safeWrite(store, KEYS.shortNapWaitMin, String(value));
     },
+    getWakeWindowOffsetMin(): number {
+      const value = Number(safeRead(store, KEYS.wakeWindowOffsetMin) ?? 0);
+      return (WAKE_WINDOW_OFFSETS as readonly number[]).includes(value) ? value : 0;
+    },
+    setWakeWindowOffsetMin(value: number) {
+      safeWrite(store, KEYS.wakeWindowOffsetMin, String(value));
+    },
     getParentCheckDay(): string | null {
       return safeRead(store, KEYS.parentCheckDay);
     },
@@ -209,6 +231,28 @@ export function createSettings(store: KeyValueStore) {
     },
     setAdsRemoved(value: boolean) {
       safeWrite(store, KEYS.adsRemoved, value ? 'true' : 'false');
+    },
+    /** Bozuk kayıtlar atlanır, diğerleri korunur */
+    getRecordings(): VoiceRecording[] {
+      try {
+        const raw = JSON.parse(safeRead(store, KEYS.recordings) ?? '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw.flatMap((r) => {
+          const parsed = recordingSchema.safeParse(r);
+          return parsed.success ? [parsed.data] : [];
+        });
+      } catch {
+        return [];
+      }
+    },
+    setRecordings(value: VoiceRecording[]) {
+      safeWrite(store, KEYS.recordings, JSON.stringify(value.map((r) => recordingSchema.parse(r))));
+    },
+    getRecordInviteDismissed(): boolean {
+      return safeRead(store, KEYS.recordInviteDismissed) !== null;
+    },
+    setRecordInviteDismissed() {
+      safeWrite(store, KEYS.recordInviteDismissed, String(Date.now()));
     },
     clear() {
       for (const key of ALL_SETTING_KEYS) store.removeItemSync(key);

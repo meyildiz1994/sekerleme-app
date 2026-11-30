@@ -15,6 +15,13 @@
       "when": 1795996130833,
       "tag": "0001_gece_uyanmalari",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796035155187,
+      "tag": "0002_uyku_yeri_etiketler",
+      "breakpoints": true
     }
   ]
 }
