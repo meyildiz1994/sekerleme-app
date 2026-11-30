@@ -1,4 +1,4 @@
-import { FOOD_MONTHS } from '@/core';
+import { buildWeeklyMenu, FOOD_MONTHS, MENU_SLOTS } from '@/core';
 
 import { FOOD_BY_ID, FOODS } from '../food/foods';
 import { FOOD_IMAGES } from '../food/images';
@@ -45,5 +45,14 @@ describe('ek gıda içeriği', () => {
   it('her besinin simgesi var (yumurta sarısı yumurtayı kullanır)', () => {
     const missing = FOODS.filter((f) => !FOOD_IMAGES[f.id] && f.id !== 'yumurta-sarisi').map((f) => f.id);
     expect(missing).toEqual([]);
+  });
+});
+
+describe('haftalık menü (gerçek tarifler)', () => {
+  it('her ay için tüm öğünleri doldurur', () => {
+    for (const month of FOOD_MONTHS) {
+      const menu = buildWeeklyMenu({ recipes: RECIPES, foods: FOODS, month, tastings: {}, weekKey: '2026-11-30' });
+      expect(menu.entries).toHaveLength(7 * MENU_SLOTS[month].length);
+    }
   });
 });

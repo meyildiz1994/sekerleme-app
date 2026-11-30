@@ -69,12 +69,22 @@ const KEYS = {
   foodDisclaimerSeen: 'food.disclaimerSeen',
   /** Rehber sekmesinde son açılan bölüm: "sleep" ya da "food" */
   guideSection: 'state.guideSection',
+  /** Haftalık menüde değiştirilen öğünler ve alışveriş listesinde işaretlenenler (JSON, FoodMenuState) */
+  foodMenu: 'food.menu',
 } as const;
 
 export const ALL_SETTING_KEYS = Object.values(KEYS);
 
 const themePreferenceSchema = z.enum(['dark', 'light', 'system']);
 export type StoredThemePreference = z.infer<typeof themePreferenceSchema>;
+
+const foodMenuSchema = z.object({
+  weekKey: z.string(),
+  overrides: z.record(z.string(), z.string()),
+  swaps: z.number(),
+  checked: z.array(z.string()),
+});
+export type FoodMenuState = z.infer<typeof foodMenuSchema>;
 
 const tastingSchema = z.object({
   firstAt: z.number(),
@@ -371,6 +381,19 @@ export function createSettings(store: KeyValueStore) {
     },
     setFoodDisclaimerSeen() {
       safeWrite(store, KEYS.foodDisclaimerSeen, String(Date.now()));
+    },
+    /** Haftalık menü durumu; başka haftaya aitse yeni hafta boş başlar */
+    getFoodMenu(weekKey: string): FoodMenuState {
+      const empty: FoodMenuState = { weekKey, overrides: {}, swaps: 0, checked: [] };
+      try {
+        const parsed = foodMenuSchema.safeParse(JSON.parse(safeRead(store, KEYS.foodMenu) ?? 'null'));
+        return parsed.success && parsed.data.weekKey === weekKey ? parsed.data : empty;
+      } catch {
+        return empty;
+      }
+    },
+    setFoodMenu(value: FoodMenuState) {
+      safeWrite(store, KEYS.foodMenu, JSON.stringify(value));
     },
     getGuideSection(): 'sleep' | 'food' {
       return safeRead(store, KEYS.guideSection) === 'food' ? 'food' : 'sleep';
