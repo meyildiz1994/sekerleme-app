@@ -164,7 +164,7 @@ export const DAILY_STEPS: TrainingStep[] = [
   },
   {
     id: 'banyo',
-    text: 'Banyo rutinin parçası değil; yapacaksan yatıştan en geç 40–50 dakika önce bitsin',
+    text: 'Banyo rutinin parçası değil; yapacaksan yatıştan 1 saat önce bitsin',
     why: 'Banyo büyük çocuklarda uykuyu açabilir, küçüklerde uyku getirebilir. Bu yüzden rutinden ayrı ve yatıştan uzak tutulur.',
   },
   {
@@ -255,7 +255,7 @@ export const TRAINING_DAYS: TrainingDay[] = [
     title: 'Tekrar',
     steps: [
       { id: 'tekrar', text: 'Dünkü adımları tekrar et' },
-      { id: 'sure', text: 'Saatlere bak: beslenme yarım saat önce, banyo varsa 40–50 dakika önce bitiyor mu?' },
+      { id: 'sure', text: 'Saatlere bak: beslenme yarım saat önce, banyo varsa 1 saat önce bitiyor mu?' },
     ],
   },
   {

@@ -186,7 +186,7 @@ articles = [
             p('Adımların ne olduğundan çok her akşam aynı sırayla ve benzer saatte yapılması önemlidir. Pijamadan yatağa kadar yaklaşık 45 dakika sürer.'),
             h('İpuçları'),
             ul(
-                'Banyo rutinin parçası değildir: büyük çocuklarda uykuyu açabilir, küçüklerde uyku getirebilir. Banyo yapacaksan yatıştan en geç 40–50 dakika önce bitir.',
+                'Banyo rutinin parçası değildir: büyük çocuklarda uykuyu açabilir, küçüklerde uyku getirebilir. Banyo yapacaksan yatıştan 1 saat önce bitir.',
                 'Rutinin son adımlarını bebeğin uyuyacağı odada yap.',
                 'Ekranları rutinden çıkar. İki yaş altı çocuklar için ekran süresi önerilmez.',
                 'Bakımı paylaşıyorsanız herkes aynı adımları izlesin.',
