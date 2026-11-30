@@ -310,6 +310,19 @@ export const tr = {
     advice: 'Geçiş birkaç gün ya da birkaç hafta sürebilir. Bebeğin hazır değilse eski düzene yakın kalmak sorun değil.',
     dismiss: 'Anladım',
   },
+  parentCheck: {
+    title: 'Sen nasılsın?',
+    hardNight: 'Dün gece epey uyandınız.',
+    options: { good: 'İyiyim', tired: 'Yorgunum', struggling: 'Çok zorlanıyorum' },
+    replies: {
+      good: 'Ne güzel! Bu gece de atlattık. Kendine küçük bir keyif ayırmayı unutma.',
+      tired:
+        'Çok normal. Bebek uyurken sen de kısa bir mola ver; ev işleri bekleyebilir. Bu gece nöbeti biriyle paylaşabilir misin?',
+      struggling:
+        'Yalnız değilsin, bu dönem gerçekten zor. Günlerdir böyle hissediyorsan doktoruna ya da aile hekimine anlat; yardım istemek güçlü olmaktır. Kendine ya da bebeğine zarar verme düşüncesi olursa hemen 112\'yi ara.',
+    },
+    close: 'Kapat',
+  },
   routine: {
     title: 'Akşam rutini',
     progress: (done: number, total: number) => `${done}/${total}`,

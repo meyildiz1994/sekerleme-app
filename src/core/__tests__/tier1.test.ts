@@ -1,4 +1,4 @@
-import { getActions, isNightDimTime, showBedtimeRoutine } from '../day/actions';
+import { getActions, isNightDimTime, shouldAskParent, showBedtimeRoutine } from '../day/actions';
 import {
   applyEvent,
   DayTransitionError,
@@ -146,5 +146,31 @@ describe('yaş bandı değişimi kartı', () => {
     const recent = bandChange(bundledSleepPlan, ageAt('2026-05-27'), at('12:00'));
     expect(recent).toMatchObject({ when: 'recent', from: { id: 'm4-5' }, to: { id: 'm6-8' } });
     expect(bandChange(bundledSleepPlan, ageAt('2026-04-15'), at('12:00'))).toBeNull();
+  });
+});
+
+describe('Lokum "Sen nasılsın?" kartı', () => {
+  const morning = run([{ type: 'morningWoke', at: at('07:00') }]);
+  const roughNight = run(
+    [
+      { type: 'nightWoke', at: at('23:00') },
+      { type: 'backAsleep', at: at('23:20') },
+      { type: 'nightWoke', at: at('03:00', 1) },
+      { type: 'backAsleep', at: at('03:30', 1) },
+    ],
+    asleepNight,
+  );
+
+  it('zor geceden sonra sabah sorar, öğleden sonra ya da cevaplanınca sormaz', () => {
+    expect(shouldAskParent(morning, roughNight, '2026-12-01', at('08:00', 1), null)).toBe(true);
+    expect(shouldAskParent(morning, roughNight, '2026-12-01', at('13:00', 1), null)).toBe(false);
+    expect(shouldAskParent(morning, roughNight, '2026-12-01', at('08:00', 1), '2026-12-01')).toBe(false);
+    expect(shouldAskParent(emptyDay(), roughNight, '2026-12-01', at('08:00', 1), null)).toBe(false);
+  });
+
+  it('sakin gecelerden sonra üç günde bir sorar', () => {
+    const days = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'];
+    const asked = days.filter((k) => shouldAskParent(morning, asleepNight, k, at('08:00'), null));
+    expect(asked).toHaveLength(2);
   });
 });
