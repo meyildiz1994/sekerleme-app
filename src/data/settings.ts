@@ -4,7 +4,7 @@
  * Plandaki MMKV yerine expo-sqlite'ın kv-store'u kullanılıyor: aynı veritabanı motoru,
  * senkron okuma (uygulama açılırken tema titremeden gelir) ve Expo Go'da da çalışır.
  */
-import { z } from 'zod';
+import { z } from "zod";
 
 import {
   DEFAULT_NOTIFICATION_PREFS,
@@ -17,7 +17,7 @@ import {
   type NotificationPrefs,
   type Tastings,
   type TrainingState,
-} from '@/core';
+} from "@/core";
 
 export type KeyValueStore = {
   getItemSync(key: string): string | null;
@@ -26,56 +26,57 @@ export type KeyValueStore = {
 };
 
 const KEYS = {
-  themePreference: 'settings.themePreference',
+  themePreference: "settings.themePreference",
   /** Gece otomatik karartma ("0" kapalı); varsayılan açık */
-  autoNight: 'settings.autoNight',
-  notificationPrefs: 'settings.notificationPrefs',
-  shortNapWaitMin: 'settings.shortNapWaitMin',
+  autoNight: "settings.autoNight",
+  notificationPrefs: "settings.notificationPrefs",
+  shortNapWaitMin: "settings.shortNapWaitMin",
   /** Uyanıklık pencerelerine eklenen dakika (WAKE_WINDOW_OFFSETS) */
-  wakeWindowOffsetMin: 'settings.wakeWindowOffsetMin',
+  wakeWindowOffsetMin: "settings.wakeWindowOffsetMin",
   /** Kapatılan "uyku düzeni değişebilir" kartının yeni bant kimliği */
-  bandNoticeDismissed: 'state.bandNoticeDismissed',
+  bandNoticeDismissed: "state.bandNoticeDismissed",
+  trainingCardDismissed: "state.trainingCardDismissed",
   /** "Sen nasılsın?" kartının en son cevaplandığı gün */
-  parentCheckDay: 'state.parentCheckDay',
+  parentCheckDay: "state.parentCheckDay",
   /** Akşam rutini: {"dayKey": "...", "done": ["banyo", ...]} (sadece o günün) */
-  routine: 'state.routine',
+  routine: "state.routine",
   /** "<gün>/<uyku kimliği>": beklemesi bitirilen son kısa uyku */
-  shortNapDismissed: 'state.shortNapDismissed',
+  shortNapDismissed: "state.shortNapDismissed",
   /** Sunucudan indirilen son geçerli Rehber paketi (JSON) */
-  guidePack: 'content.guidePack',
+  guidePack: "content.guidePack",
   /** Rehber paketinin en son kontrol edildiği an (ms) */
-  guideCheckedAt: 'content.guideCheckedAt',
+  guideCheckedAt: "content.guideCheckedAt",
   /** Tam ekran reklam sayacı (JSON) */
-  adState: 'ads.state',
+  adState: "ads.state",
   /** Mağazanın son bildirdiği "reklamları kaldır" durumu; çevrimdışı açılış için */
-  adsRemoved: 'purchase.adsRemoved',
+  adsRemoved: "purchase.adsRemoved",
   /** Ebeveynin kendi ses kayıtları (sadece liste; ses dosyaları belge klasöründe) */
-  recordings: 'music.recordings',
+  recordings: "music.recordings",
   /** Müzik'teki "ninni kaydet" davetinin kapatıldığı an */
-  recordInviteDismissed: 'state.recordInviteDismissed',
+  recordInviteDismissed: "state.recordInviteDismissed",
   /** Kısa tanıtımın görüldüğü (ya da atlandığı) an */
-  tourSeen: 'state.tourSeen',
+  tourSeen: "state.tourSeen",
   /** Uyku eğitimi programının durumu (JSON, TrainingState) */
-  training: 'training.state',
+  training: "training.state",
   /** Başlamadan önce işaretlenen hazırlık adımları */
-  trainingPrep: 'training.prep',
+  trainingPrep: "training.prep",
   /** 4–6 ay: "çocuk doktorumuzla konuştuk" onayı */
-  trainingDoctorOk: 'training.doctorOk',
+  trainingDoctorOk: "training.doctorOk",
   /** Ek gıda tadım günlüğü (JSON, Tastings) */
-  foodTastings: 'food.tastings',
+  foodTastings: "food.tastings",
   /** "Elimde ne var?" ekranında en son seçilen malzemeler */
-  foodSelected: 'food.selected',
+  foodSelected: "food.selected",
   /** Ek gıda sağlık uyarısının onaylandığı an */
-  foodDisclaimerSeen: 'food.disclaimerSeen',
+  foodDisclaimerSeen: "food.disclaimerSeen",
   /** Rehber sekmesinde son açılan bölüm: "sleep" ya da "food" */
-  guideSection: 'state.guideSection',
+  guideSection: "state.guideSection",
   /** Haftalık menüde değiştirilen öğünler ve alışveriş listesinde işaretlenenler (JSON, FoodMenuState) */
-  foodMenu: 'food.menu',
+  foodMenu: "food.menu",
 } as const;
 
 export const ALL_SETTING_KEYS = Object.values(KEYS);
 
-const themePreferenceSchema = z.enum(['dark', 'light', 'system']);
+const themePreferenceSchema = z.enum(["dark", "light", "system"]);
 export type StoredThemePreference = z.infer<typeof themePreferenceSchema>;
 
 const foodMenuSchema = z.object({
@@ -88,7 +89,7 @@ export type FoodMenuState = z.infer<typeof foodMenuSchema>;
 
 const tastingSchema = z.object({
   firstAt: z.number(),
-  reaction: z.enum(['liked', 'disliked', 'reaction']).nullable(),
+  reaction: z.enum(["liked", "disliked", "reaction"]).nullable(),
   note: z.string().optional(),
 });
 
@@ -107,9 +108,12 @@ const recordingSchema = z.object({
 });
 export type VoiceRecording = z.infer<typeof recordingSchema>;
 
-const routineSchema = z.object({ dayKey: z.string(), done: z.array(z.string()) });
+const routineSchema = z.object({
+  dayKey: z.string(),
+  done: z.array(z.string()),
+});
 
-const methodSchema = z.enum(['chair', 'checkIn', 'stayClose']);
+const methodSchema = z.enum(["chair", "checkIn", "stayClose"]);
 const dayKeySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const trainingSchema = z.object({
   method: methodSchema,
@@ -121,7 +125,12 @@ const trainingSchema = z.object({
   morning: z.record(
     z.string(),
     z.object({
-      fallAsleepMin: z.union([z.literal(5), z.literal(10), z.literal(20), z.literal(30)]),
+      fallAsleepMin: z.union([
+        z.literal(5),
+        z.literal(10),
+        z.literal(20),
+        z.literal(30),
+      ]),
       wakings: z.number().int().min(0).max(3),
     }),
   ),
@@ -165,7 +174,9 @@ function safeWrite(store: KeyValueStore, key: string, value: string) {
 export function createSettings(store: KeyValueStore) {
   return {
     getThemePreference(): StoredThemePreference | null {
-      const parsed = themePreferenceSchema.safeParse(safeRead(store, KEYS.themePreference));
+      const parsed = themePreferenceSchema.safeParse(
+        safeRead(store, KEYS.themePreference),
+      );
       return parsed.success ? parsed.data : null;
     },
     setThemePreference(value: StoredThemePreference) {
@@ -176,10 +187,10 @@ export function createSettings(store: KeyValueStore) {
       }
     },
     getAutoNight(): boolean {
-      return safeRead(store, KEYS.autoNight) !== '0';
+      return safeRead(store, KEYS.autoNight) !== "0";
     },
     setAutoNight(on: boolean) {
-      safeWrite(store, KEYS.autoNight, on ? '1' : '0');
+      safeWrite(store, KEYS.autoNight, on ? "1" : "0");
     },
     /** Kayıtlı değilse ya da bozuksa varsayılanlar */
     getNotificationPrefs(): NotificationPrefs {
@@ -194,7 +205,10 @@ export function createSettings(store: KeyValueStore) {
     },
     setNotificationPrefs(value: NotificationPrefs) {
       try {
-        store.setItemSync(KEYS.notificationPrefs, JSON.stringify(notificationPrefsSchema.parse(value)));
+        store.setItemSync(
+          KEYS.notificationPrefs,
+          JSON.stringify(notificationPrefsSchema.parse(value)),
+        );
       } catch {
         // Kaydedilemezse bir sonraki açılışta varsayılanlar kullanılır
       }
@@ -210,7 +224,9 @@ export function createSettings(store: KeyValueStore) {
     },
     getWakeWindowOffsetMin(): number {
       const value = Number(safeRead(store, KEYS.wakeWindowOffsetMin) ?? 0);
-      return (WAKE_WINDOW_OFFSETS as readonly number[]).includes(value) ? value : 0;
+      return (WAKE_WINDOW_OFFSETS as readonly number[]).includes(value)
+        ? value
+        : 0;
     },
     setWakeWindowOffsetMin(value: number) {
       safeWrite(store, KEYS.wakeWindowOffsetMin, String(value));
@@ -227,11 +243,22 @@ export function createSettings(store: KeyValueStore) {
     setBandNoticeDismissed(bandId: string) {
       safeWrite(store, KEYS.bandNoticeDismissed, bandId);
     },
+    /** Şimdi ekranındaki "uyku eğitimi" davet kartı kapatıldı mı */
+    getTrainingCardDismissed(): boolean {
+      return safeRead(store, KEYS.trainingCardDismissed) === "1";
+    },
+    setTrainingCardDismissed() {
+      safeWrite(store, KEYS.trainingCardDismissed, "1");
+    },
     /** O günün işaretlenen rutin adımları; başka güne aitse boş */
     getRoutineDone(dayKey: string): string[] {
       try {
-        const parsed = routineSchema.safeParse(JSON.parse(safeRead(store, KEYS.routine) ?? 'null'));
-        return parsed.success && parsed.data.dayKey === dayKey ? parsed.data.done : [];
+        const parsed = routineSchema.safeParse(
+          JSON.parse(safeRead(store, KEYS.routine) ?? "null"),
+        );
+        return parsed.success && parsed.data.dayKey === dayKey
+          ? parsed.data.done
+          : [];
       } catch {
         return [];
       }
@@ -277,7 +304,12 @@ export function createSettings(store: KeyValueStore) {
           // bozuk kayıt: aşağıda yeniden oluşturulur
         }
       }
-      const initial: AdState = { firstLaunchAt: now, lastShownAt: null, shownDayKey: null, shownCount: 0 };
+      const initial: AdState = {
+        firstLaunchAt: now,
+        lastShownAt: null,
+        shownDayKey: null,
+        shownCount: 0,
+      };
       safeWrite(store, KEYS.adState, JSON.stringify(initial));
       return initial;
     },
@@ -285,15 +317,15 @@ export function createSettings(store: KeyValueStore) {
       safeWrite(store, KEYS.adState, JSON.stringify(value));
     },
     getAdsRemoved(): boolean {
-      return safeRead(store, KEYS.adsRemoved) === 'true';
+      return safeRead(store, KEYS.adsRemoved) === "true";
     },
     setAdsRemoved(value: boolean) {
-      safeWrite(store, KEYS.adsRemoved, value ? 'true' : 'false');
+      safeWrite(store, KEYS.adsRemoved, value ? "true" : "false");
     },
     /** Bozuk kayıtlar atlanır, diğerleri korunur */
     getRecordings(): VoiceRecording[] {
       try {
-        const raw = JSON.parse(safeRead(store, KEYS.recordings) ?? '[]');
+        const raw = JSON.parse(safeRead(store, KEYS.recordings) ?? "[]");
         if (!Array.isArray(raw)) return [];
         return raw.flatMap((r) => {
           const parsed = recordingSchema.safeParse(r);
@@ -304,7 +336,11 @@ export function createSettings(store: KeyValueStore) {
       }
     },
     setRecordings(value: VoiceRecording[]) {
-      safeWrite(store, KEYS.recordings, JSON.stringify(value.map((r) => recordingSchema.parse(r))));
+      safeWrite(
+        store,
+        KEYS.recordings,
+        JSON.stringify(value.map((r) => recordingSchema.parse(r))),
+      );
     },
     getRecordInviteDismissed(): boolean {
       return safeRead(store, KEYS.recordInviteDismissed) !== null;
@@ -320,7 +356,9 @@ export function createSettings(store: KeyValueStore) {
     },
     getTraining(): TrainingState | null {
       try {
-        const parsed = trainingSchema.safeParse(JSON.parse(safeRead(store, KEYS.training) ?? 'null'));
+        const parsed = trainingSchema.safeParse(
+          JSON.parse(safeRead(store, KEYS.training) ?? "null"),
+        );
         return parsed.success ? parsed.data : null;
       } catch {
         return null;
@@ -328,11 +366,18 @@ export function createSettings(store: KeyValueStore) {
     },
     setTraining(value: TrainingState | null) {
       if (value === null) store.removeItemSync(KEYS.training);
-      else safeWrite(store, KEYS.training, JSON.stringify(trainingSchema.parse(value)));
+      else
+        safeWrite(
+          store,
+          KEYS.training,
+          JSON.stringify(trainingSchema.parse(value)),
+        );
     },
     getTrainingPrep(): string[] {
       try {
-        const parsed = z.array(z.string()).safeParse(JSON.parse(safeRead(store, KEYS.trainingPrep) ?? '[]'));
+        const parsed = z
+          .array(z.string())
+          .safeParse(JSON.parse(safeRead(store, KEYS.trainingPrep) ?? "[]"));
         return parsed.success ? parsed.data : [];
       } catch {
         return [];
@@ -342,16 +387,16 @@ export function createSettings(store: KeyValueStore) {
       safeWrite(store, KEYS.trainingPrep, JSON.stringify(value));
     },
     getTrainingDoctorOk(): boolean {
-      return safeRead(store, KEYS.trainingDoctorOk) === '1';
+      return safeRead(store, KEYS.trainingDoctorOk) === "1";
     },
     setTrainingDoctorOk(value: boolean) {
-      safeWrite(store, KEYS.trainingDoctorOk, value ? '1' : '0');
+      safeWrite(store, KEYS.trainingDoctorOk, value ? "1" : "0");
     },
     /** Bozuk kayıtlar atlanır, diğerleri korunur */
     getFoodTastings(): Tastings {
       try {
-        const raw = JSON.parse(safeRead(store, KEYS.foodTastings) ?? '{}');
-        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+        const raw = JSON.parse(safeRead(store, KEYS.foodTastings) ?? "{}");
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
         const out: Tastings = {};
         for (const [id, value] of Object.entries(raw)) {
           const parsed = tastingSchema.safeParse(value);
@@ -367,7 +412,9 @@ export function createSettings(store: KeyValueStore) {
     },
     getFoodSelected(): string[] {
       try {
-        const parsed = z.array(z.string()).safeParse(JSON.parse(safeRead(store, KEYS.foodSelected) ?? '[]'));
+        const parsed = z
+          .array(z.string())
+          .safeParse(JSON.parse(safeRead(store, KEYS.foodSelected) ?? "[]"));
         return parsed.success ? parsed.data : [];
       } catch {
         return [];
@@ -384,10 +431,19 @@ export function createSettings(store: KeyValueStore) {
     },
     /** Haftalık menü durumu; başka haftaya aitse yeni hafta boş başlar */
     getFoodMenu(weekKey: string): FoodMenuState {
-      const empty: FoodMenuState = { weekKey, overrides: {}, swaps: 0, checked: [] };
+      const empty: FoodMenuState = {
+        weekKey,
+        overrides: {},
+        swaps: 0,
+        checked: [],
+      };
       try {
-        const parsed = foodMenuSchema.safeParse(JSON.parse(safeRead(store, KEYS.foodMenu) ?? 'null'));
-        return parsed.success && parsed.data.weekKey === weekKey ? parsed.data : empty;
+        const parsed = foodMenuSchema.safeParse(
+          JSON.parse(safeRead(store, KEYS.foodMenu) ?? "null"),
+        );
+        return parsed.success && parsed.data.weekKey === weekKey
+          ? parsed.data
+          : empty;
       } catch {
         return empty;
       }
@@ -395,10 +451,10 @@ export function createSettings(store: KeyValueStore) {
     setFoodMenu(value: FoodMenuState) {
       safeWrite(store, KEYS.foodMenu, JSON.stringify(value));
     },
-    getGuideSection(): 'sleep' | 'food' {
-      return safeRead(store, KEYS.guideSection) === 'food' ? 'food' : 'sleep';
+    getGuideSection(): "sleep" | "food" {
+      return safeRead(store, KEYS.guideSection) === "food" ? "food" : "sleep";
     },
-    setGuideSection(value: 'sleep' | 'food') {
+    setGuideSection(value: "sleep" | "food") {
       safeWrite(store, KEYS.guideSection, value);
     },
     clear() {
