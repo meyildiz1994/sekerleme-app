@@ -372,10 +372,20 @@ export function buildNotifications(
     });
   }
 
-  if (next.type === 'nextNap') {
-    push('putDownSoon', `nap${next.napIndex}`, addMinutes(next.target, -prefs.putDownLeadMin), {
-      napIndex: next.napIndex,
-      target: next.target,
+  // Sıradaki VE sonraki tüm planlı uykular kurulur. Uygulama kapalıyken yeni bildirim hesaplanamaz;
+  // bir kayıt (ör. "Uyandı") unutulsa bile hatırlatmalar plana göre gelmeye devam etmeli.
+  // Sıradaki uykunun saati ekrandaki karttan alınır ki ikisi hiç ayrışmasın.
+  const upcomingNaps = plan.naps
+    .filter((nap) => nap.status === 'upcoming')
+    .map((nap) => ({
+      index: nap.index,
+      target: next.type === 'nextNap' && next.napIndex === nap.index ? next.target : nap.target,
+    }));
+
+  for (const nap of upcomingNaps) {
+    push('putDownSoon', `nap${nap.index}`, addMinutes(nap.target, -prefs.putDownLeadMin), {
+      napIndex: nap.index,
+      target: nap.target,
     });
   }
 
@@ -413,8 +423,8 @@ export function buildNotifications(
       ...extra,
     });
   };
-  if (next.type === 'nextNap') beforeSleep(`nap${next.napIndex}`, next.target, { napIndex: next.napIndex });
-  if (next.type === 'nextNap' || next.type === 'bedtime') beforeSleep('bed', plan.bedtime.target, { bedtime: true });
+  for (const nap of upcomingNaps) beforeSleep(`nap${nap.index}`, nap.target, { napIndex: nap.index });
+  beforeSleep('bed', plan.bedtime.target, { bedtime: true });
 
   return out.sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime());
 }
