@@ -25,7 +25,7 @@ const asleepNight = run([
 ]);
 
 describe('gece uyanmaları', () => {
-  it('gece uyandı → tekrar uyudu akışı uyanmayı kaydeder', () => {
+  it('eski kayıtta açık kalan gece uyanması kapatılabilir', () => {
     const woke = applyEvent(asleepNight, { type: 'nightWoke', at: at('02:10', 1) });
     expect(openNightWaking(woke)).toEqual({ at: at('02:10', 1), backAsleepAt: null });
     expect(getActions(woke, bedtimeNext)).toEqual({ primary: 'backAsleep', secondary: ['morningWoke'] });
@@ -33,7 +33,7 @@ describe('gece uyanmaları', () => {
     const back = applyEvent(woke, { type: 'backAsleep', at: at('02:35', 1) });
     expect(openNightWaking(back)).toBeUndefined();
     expect(back.sessions[0].wakings).toEqual([{ at: at('02:10', 1), backAsleepAt: at('02:35', 1) }]);
-    expect(getActions(back, bedtimeNext).primary).toBe('nightWoke');
+    expect(getActions(back, bedtimeNext)).toEqual({ primary: 'morningWoke', secondary: [] });
   });
 
   it('henüz uyumadan ya da uyanma açıkken yeniden uyanma kaydedilemez', () => {

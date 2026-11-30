@@ -9,6 +9,8 @@ import { Disclaimer } from '@/features/guide/Disclaimer';
 import { layoutBlocks } from '@/features/guide/layout';
 import { useGuide } from '@/features/guide/GuideProvider';
 import { useMonetization } from '@/features/monetization/MonetizationProvider';
+import { PremiumLock } from '@/features/monetization/PremiumLock';
+import { usePremium } from '@/features/monetization/PremiumProvider';
 import { tr } from '@/i18n/tr';
 import { AppText, Card, EmptyState, IconButton, fonts, Mascot, radius, Screen, spacing, useAppTheme } from '@/ui';
 
@@ -16,6 +18,7 @@ export default function ArticleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const pack = useGuide();
   const { maybeShowAd } = useMonetization();
+  const { has } = usePremium();
   const article = pack.articles.find((a) => a.id === id);
 
   const topBar = (
@@ -53,15 +56,19 @@ export default function ArticleScreen() {
         <AppText tone="secondary">{article.summary}</AppText>
       </View>
       <Disclaimer sample={pack.sample} />
-      <View style={styles.body}>
-        {layoutBlocks(article.body).map((item, i) =>
-          item.kind === 'art' ? (
-            <SectionArt key={i} articleId={article.id} index={item.index} />
-          ) : (
-            <Block key={i} block={item.block} lead={item.lead} />
-          ),
-        )}
-      </View>
+      {has('articles') ? (
+        <View style={styles.body}>
+          {layoutBlocks(article.body).map((item, i) =>
+            item.kind === 'art' ? (
+              <SectionArt key={i} articleId={article.id} index={item.index} />
+            ) : (
+              <Block key={i} block={item.block} lead={item.lead} />
+            ),
+          )}
+        </View>
+      ) : (
+        <PremiumLock feature="articles" />
+      )}
       <Card style={styles.sources}>
         <AppText variant="label" accessibilityRole="header">
           {tr.guide.sources}

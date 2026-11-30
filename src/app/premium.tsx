@@ -24,6 +24,7 @@ const ICONS: Record<string, SymbolViewProps['name']> = {
   devices: { ios: 'iphone', android: 'devices', web: 'devices' },
   heart: { ios: 'heart', android: 'favorite', web: 'favorite' },
   food: { ios: 'fork.knife', android: 'restaurant', web: 'restaurant' },
+  book: { ios: 'book.fill', android: 'menu_book', web: 'menu_book' },
 };
 
 const CHECK: SymbolViewProps['name'] = { ios: 'checkmark', android: 'check', web: 'check' };

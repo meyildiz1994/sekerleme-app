@@ -17,6 +17,7 @@ import { describeStatus, explainTiming } from '@/features/day/status';
 import { Timeline } from '@/features/day/Timeline';
 import { HealthBanner } from '@/features/notifications/HealthBanner';
 import { useProfile } from '@/features/profile/ProfileProvider';
+import { StartTrainingCard } from '@/features/training/StartTrainingCard';
 import { TonightCard } from '@/features/training/TonightCard';
 import { tr } from '@/i18n/tr';
 import { AppText, Button, Card, Mascot, radius, Screen, fonts, spacing, useAppTheme } from '@/ui';
@@ -194,6 +195,8 @@ export default function NowScreen() {
       <ParentCheckCard key={`pc-${day.dayKey}`} dayKey={day.dayKey} log={day.log} now={now} />
 
       <TonightCard todayKey={day.dayKey} />
+
+      <StartTrainingCard todayKey={day.dayKey} />
 
       {showBedtimeRoutine(day.log, state.next) ? <BedtimeRoutine key={day.dayKey} dayKey={day.dayKey} /> : null}
 

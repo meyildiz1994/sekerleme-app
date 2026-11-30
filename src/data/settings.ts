@@ -35,6 +35,7 @@ const KEYS = {
   wakeWindowOffsetMin: 'settings.wakeWindowOffsetMin',
   /** Kapatılan "uyku düzeni değişebilir" kartının yeni bant kimliği */
   bandNoticeDismissed: 'state.bandNoticeDismissed',
+  trainingCardDismissed: 'state.trainingCardDismissed',
   /** "Sen nasılsın?" kartının en son cevaplandığı gün */
   parentCheckDay: 'state.parentCheckDay',
   /** Akşam rutini: {"dayKey": "...", "done": ["banyo", ...]} (sadece o günün) */
@@ -226,6 +227,13 @@ export function createSettings(store: KeyValueStore) {
     },
     setBandNoticeDismissed(bandId: string) {
       safeWrite(store, KEYS.bandNoticeDismissed, bandId);
+    },
+    /** Şimdi ekranındaki "uyku eğitimi" davet kartı kapatıldı mı */
+    getTrainingCardDismissed(): boolean {
+      return safeRead(store, KEYS.trainingCardDismissed) === '1';
+    },
+    setTrainingCardDismissed() {
+      safeWrite(store, KEYS.trainingCardDismissed, '1');
     },
     /** O günün işaretlenen rutin adımları; başka güne aitse boş */
     getRoutineDone(dayKey: string): string[] {
