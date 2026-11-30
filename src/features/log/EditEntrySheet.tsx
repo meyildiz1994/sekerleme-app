@@ -6,15 +6,20 @@ import {
   removeSession,
   removeWaking,
   setMorningWake,
+  setSessionDetails,
+  SLEEP_PLACES,
+  SLEEP_TAGS,
   updateSessionTime,
   updateWakingTime,
   type DayLog,
   type SessionTimeField,
+  type SleepPlace,
+  type SleepTag,
   type WakingTimeField,
 } from '@/core';
 import { TimeStepper } from '@/features/day/TimeStepper';
 import { tr } from '@/i18n/tr';
-import { AppText, Button, radius, spacing, useAppTheme } from '@/ui';
+import { AppText, Button, radius, spacing, ToggleChip, useAppTheme } from '@/ui';
 
 import type { EditTarget } from './DayView';
 
@@ -36,12 +41,28 @@ export function EditEntrySheet({ target, log, onSave, onClose }: Props) {
   const [value, setValue] = useState<Date>(new Date());
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [place, setPlace] = useState<SleepPlace | null>(null);
+  const [tags, setTags] = useState<SleepTag[]>([]);
 
   const reset = () => {
     setField(target?.kind === 'morning' ? 'morning' : null);
     if (target?.kind === 'morning' && log.morningWakeAt) setValue(log.morningWakeAt);
     setError(null);
     setConfirmDelete(false);
+    setPlace(target?.kind === 'session' ? (target.session.place ?? null) : null);
+    setTags(target?.kind === 'session' ? (target.session.tags ?? []) : []);
+  };
+
+  /** Yer ve etiketler anında kaydedilir; pencere açık kalır. */
+  const saveDetails = (nextPlace: SleepPlace | null, nextTags: SleepTag[]) => {
+    if (target?.kind !== 'session') return;
+    setPlace(nextPlace);
+    setTags(nextTags);
+    try {
+      onSave(setSessionDetails(log, target.session.id, { place: nextPlace, tags: nextTags }));
+    } catch {
+      setError(tr.now.errors.invalidTransition);
+    }
   };
 
   const apply = (make: () => DayLog) => {
@@ -118,6 +139,33 @@ export function EditEntrySheet({ target, log, onSave, onClose }: Props) {
                 </Pressable>
               );
             })}
+            {target?.kind === 'session' ? (
+              <>
+                <AppText variant="label">{tr.log.details.place}</AppText>
+                <View style={styles.chips}>
+                  {SLEEP_PLACES.map((p) => (
+                    <ToggleChip
+                      key={p}
+                      role="radio"
+                      label={tr.log.details.places[p]}
+                      selected={place === p}
+                      onPress={() => saveDetails(place === p ? null : p, tags)}
+                    />
+                  ))}
+                </View>
+                <AppText variant="label">{tr.log.details.tags}</AppText>
+                <View style={styles.chips}>
+                  {SLEEP_TAGS.map((t) => (
+                    <ToggleChip
+                      key={t}
+                      label={tr.log.details.tagNames[t]}
+                      selected={tags.includes(t)}
+                      onPress={() => saveDetails(place, tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t])}
+                    />
+                  ))}
+                </View>
+              </>
+            ) : null}
             {error ? (
               <AppText tone="caution" style={styles.center}>
                 {error}
@@ -158,4 +206,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
   },
   flex: { flex: 1 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

@@ -121,6 +121,19 @@ export const tr = {
     fields: { morning: 'Sabah uyandı', putDownAt: 'Yatırdım', asleepAt: 'Uyudu', wokeAt: 'Uyandı', at: 'Uyandı', backAsleepAt: 'Tekrar uyudu' },
     wakingRow: (n: number) => `${n}. uyanma`,
     wakingOpen: 'uyanık',
+    details: {
+      place: 'Nerede uyudu?',
+      tags: 'Nasıl daldı, nasıldı?',
+      places: { bed: 'Yatağında', parentBed: 'Bizim yatakta', arms: 'Kucakta', stroller: 'Pusette', car: 'Arabada' },
+      tagNames: {
+        nursing: 'Emzirerek',
+        rocking: 'Sallayarak',
+        selfSettled: 'Kendi kendine',
+        sick: 'Hasta',
+        teething: 'Diş',
+        vaccine: 'Aşı sonrası',
+      },
+    },
     deleteEntry: 'Bu kaydı sil',
     confirmDelete: 'Silmek için tekrar dokun',
     close: 'Kapat',
@@ -233,6 +246,8 @@ export const tr = {
         nap: 'Gündüz uykusu',
         night: 'Gece uykusu',
         nightWaking: 'Gece uyanması (süre = uyanık kaldığı dk)',
+        place: 'Yer',
+        tags: 'Notlar',
       },
     },
     deleteScreen: {

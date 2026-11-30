@@ -60,7 +60,12 @@ export function DayView({ log, summary, onEdit, onAddNap }: Props) {
           const label = s.kind === 'nap' ? tr.now.napRow(++napNo) : tr.now.nightRow;
           return (
             <View key={s.id}>
-              <Row label={label} value={sessionText(s)} onPress={() => onEdit({ kind: 'session', session: s, label })} />
+              <Row
+                label={label}
+                sub={detailsText(s)}
+                value={sessionText(s)}
+                onPress={() => onEdit({ kind: 'session', session: s, label })}
+              />
               {(s.wakings ?? []).map((w, i) => {
                 const wakingLabel = tr.log.wakingRow(i + 1);
                 return (
@@ -95,6 +100,15 @@ function sessionText(s: SleepSession): string {
   return tr.clock(start);
 }
 
+/** "Kucakta · Emzirerek" gibi kısa özet; bilgi yoksa boş */
+function detailsText(s: SleepSession): string | undefined {
+  const parts = [
+    ...(s.place ? [tr.log.details.places[s.place]] : []),
+    ...(s.tags ?? []).map((t) => tr.log.details.tagNames[t]),
+  ];
+  return parts.length ? parts.join(' · ') : undefined;
+}
+
 function wakingText(w: NightWaking): string {
   if (!w.backAsleepAt) return `${tr.clock(w.at)} · ${tr.log.wakingOpen}`;
   const min = Math.round((w.backAsleepAt.getTime() - w.at.getTime()) / 60_000);
@@ -117,20 +131,39 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   );
 }
 
-function Row({ label, value, onPress, nested }: { label: string; value: string; onPress: () => void; nested?: boolean }) {
+function Row({
+  label,
+  sub,
+  value,
+  onPress,
+  nested,
+}: {
+  label: string;
+  sub?: string;
+  value: string;
+  onPress: () => void;
+  nested?: boolean;
+}) {
   const { colors } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${label}, ${value}`}
+      accessibilityLabel={sub ? `${label}, ${sub}, ${value}` : `${label}, ${value}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, nested && styles.nested, { borderTopColor: colors.border }, pressed && styles.pressed]}>
-      <View style={[styles.dot, nested && styles.smallDot, { backgroundColor: nested ? colors.caution : colors.accent }]} />
-      <AppText style={styles.flex} tone={nested ? 'secondary' : undefined}>
-        {label}
-      </AppText>
-      <AppText variant="label">{value}</AppText>
-      <AppText tone="secondary">›</AppText>
+      style={({ pressed }) => [styles.rowWrap, { borderTopColor: colors.border }, pressed && styles.pressed]}>
+      <View style={[styles.row, nested && styles.nested]}>
+        <View style={[styles.dot, nested && styles.smallDot, { backgroundColor: nested ? colors.caution : colors.accent }]} />
+        <View style={styles.flex}>
+          <AppText tone={nested ? 'secondary' : undefined}>{label}</AppText>
+        </View>
+        <AppText variant="label">{value}</AppText>
+        <AppText tone="secondary">›</AppText>
+      </View>
+      {sub ? (
+        <AppText variant="caption" tone="secondary" style={styles.sub}>
+          {sub}
+        </AppText>
+      ) : null}
     </Pressable>
   );
 }
@@ -141,13 +174,10 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', alignSelf: 'stretch', marginTop: spacing.sm },
   stat: { flex: 1, alignItems: 'center', gap: 2 },
   hint: { marginBottom: spacing.xs },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: 48,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
+  rowWrap: { borderTopWidth: StyleSheet.hairlineWidth, minHeight: 48, justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48 },
+  /** Nokta (10) + boşluk (8) kadar içeriden, etiketle hizalı */
+  sub: { marginTop: -spacing.sm, paddingLeft: 18, paddingBottom: spacing.sm },
   dot: { width: 10, height: 10, borderRadius: 5 },
   nested: { paddingLeft: spacing.lg },
   smallDot: { width: 6, height: 6, borderRadius: 3 },

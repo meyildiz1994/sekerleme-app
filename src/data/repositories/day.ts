@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, inArray, lte } from 'drizzle-orm';
 
-import type { DayLog, SleepSession } from '@/core';
+import { SLEEP_PLACES, SLEEP_TAGS, type DayLog, type SleepPlace, type SleepSession, type SleepTag } from '@/core';
 
 import { days, sleepSessions, type StoredWaking } from '../schema';
 import { createId, type AppDatabase } from '../types';
@@ -22,6 +22,9 @@ function toSession(row: SessionRow): SleepSession {
       backAsleepAt: w.backAsleepAt === null ? null : new Date(w.backAsleepAt),
     }));
   }
+  if (row.place && (SLEEP_PLACES as readonly string[]).includes(row.place)) session.place = row.place as SleepPlace;
+  const tags = (row.tags ?? []).filter((t): t is SleepTag => (SLEEP_TAGS as readonly string[]).includes(t));
+  if (tags.length) session.tags = tags;
   return session;
 }
 
@@ -104,7 +107,16 @@ export function saveDay(db: AppDatabase, babyId: string, dayKey: string, log: Da
     }
     if (log.sessions.length > 0) {
       tx.insert(sleepSessions)
-        .values(log.sessions.map((s, position) => ({ ...s, wakings: toWakingsColumn(s), dayId: id, position })))
+        .values(
+          log.sessions.map((s, position) => ({
+            ...s,
+            wakings: toWakingsColumn(s),
+            place: s.place ?? null,
+            tags: s.tags?.length ? s.tags : null,
+            dayId: id,
+            position,
+          })),
+        )
         .run();
     }
     return { id, dayKey, log };
