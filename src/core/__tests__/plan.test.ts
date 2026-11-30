@@ -22,7 +22,10 @@ describe('config/sleep-plan.json', () => {
   });
 
   it('yaş büyüdükçe uyanıklık süresi kısalmaz', () => {
-    const bands = [...bundledSleepPlan.bands].sort((a, b) => a.ageMonths.from - b.ageMonths.from);
+    // 3. aydan itibaren eğitmen tablosu; 0–3 ay eski verisiyle aralarında kopukluk var (Emre'ye soruldu)
+    const bands = [...bundledSleepPlan.bands]
+      .filter((b) => b.ageMonths.from >= 3)
+      .sort((a, b) => a.ageMonths.from - b.ageMonths.from);
     for (let i = 1; i < bands.length; i++) {
       expect(bands[i].wakeWindowsMin[0].min).toBeGreaterThanOrEqual(bands[i - 1].wakeWindowsMin[0].min);
     }

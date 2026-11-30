@@ -15,6 +15,7 @@ import {
   type AdState,
   type GuidePack,
   type NotificationPrefs,
+  type TrainingState,
 } from '@/core';
 
 export type KeyValueStore = {
@@ -51,6 +52,14 @@ const KEYS = {
   recordings: 'music.recordings',
   /** Müzik'teki "ninni kaydet" davetinin kapatıldığı an */
   recordInviteDismissed: 'state.recordInviteDismissed',
+  /** Kısa tanıtımın görüldüğü (ya da atlandığı) an */
+  tourSeen: 'state.tourSeen',
+  /** Uyku eğitimi programının durumu (JSON, TrainingState) */
+  training: 'training.state',
+  /** Başlamadan önce işaretlenen hazırlık adımları */
+  trainingPrep: 'training.prep',
+  /** 4–6 ay: "çocuk doktorumuzla konuştuk" onayı */
+  trainingDoctorOk: 'training.doctorOk',
 } as const;
 
 export const ALL_SETTING_KEYS = Object.values(KEYS);
@@ -75,6 +84,24 @@ export type VoiceRecording = z.infer<typeof recordingSchema>;
 
 const routineSchema = z.object({ dayKey: z.string(), done: z.array(z.string()) });
 
+const methodSchema = z.enum(['chair', 'checkIn', 'stayClose']);
+const dayKeySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const trainingSchema = z.object({
+  method: methodSchema,
+  startDayKey: dayKeySchema,
+  extraDays: z.number().int().min(0),
+  pausedDays: z.number().int().min(0),
+  pausedSince: dayKeySchema.nullable(),
+  done: z.record(z.string(), z.array(z.string())),
+  morning: z.record(
+    z.string(),
+    z.object({
+      fallAsleepMin: z.union([z.literal(5), z.literal(10), z.literal(20), z.literal(30)]),
+      wakings: z.number().int().min(0).max(3),
+    }),
+  ),
+});
+
 const leadSchema = z.number().int().min(0).max(60);
 const notificationPrefsSchema = z.object({
   enabled: z.object({
@@ -84,9 +111,13 @@ const notificationPrefsSchema = z.object({
     shortNapRetry: z.boolean(),
     // Sonradan eklendi: eski kayıtlarda yok, varsayılan açık
     forgotLog: z.boolean().default(true),
+    feedBeforeSleep: z.boolean().default(true),
+    activityBeforeSleep: z.boolean().default(true),
   }),
   putDownLeadMin: leadSchema,
   bedtimeLeadMin: leadSchema,
+  feedLeadMin: z.number().int().min(0).max(120).default(60),
+  activityLeadMin: z.number().int().min(0).max(120).default(30),
 });
 
 /** Bir ayar okunamazsa varsayılan kullanılır; ayar yüzünden uygulama açılmaz hale gelmez. */
@@ -145,7 +176,9 @@ export function createSettings(store: KeyValueStore) {
     },
     getShortNapWaitMin(): number {
       const value = Number(safeRead(store, KEYS.shortNapWaitMin));
-      return (SHORT_NAP_WAIT_OPTIONS as readonly number[]).includes(value) ? value : DEFAULT_SCHEDULE_OPTIONS.shortNapWaitMin;
+      return (SHORT_NAP_WAIT_OPTIONS as readonly number[]).includes(value)
+        ? value
+        : DEFAULT_SCHEDULE_OPTIONS.shortNapWaitMin;
     },
     setShortNapWaitMin(value: number) {
       safeWrite(store, KEYS.shortNapWaitMin, String(value));
@@ -253,6 +286,41 @@ export function createSettings(store: KeyValueStore) {
     },
     setRecordInviteDismissed() {
       safeWrite(store, KEYS.recordInviteDismissed, String(Date.now()));
+    },
+    getTourSeen(): boolean {
+      return safeRead(store, KEYS.tourSeen) !== null;
+    },
+    setTourSeen() {
+      safeWrite(store, KEYS.tourSeen, String(Date.now()));
+    },
+    getTraining(): TrainingState | null {
+      try {
+        const parsed = trainingSchema.safeParse(JSON.parse(safeRead(store, KEYS.training) ?? 'null'));
+        return parsed.success ? parsed.data : null;
+      } catch {
+        return null;
+      }
+    },
+    setTraining(value: TrainingState | null) {
+      if (value === null) store.removeItemSync(KEYS.training);
+      else safeWrite(store, KEYS.training, JSON.stringify(trainingSchema.parse(value)));
+    },
+    getTrainingPrep(): string[] {
+      try {
+        const parsed = z.array(z.string()).safeParse(JSON.parse(safeRead(store, KEYS.trainingPrep) ?? '[]'));
+        return parsed.success ? parsed.data : [];
+      } catch {
+        return [];
+      }
+    },
+    setTrainingPrep(value: string[]) {
+      safeWrite(store, KEYS.trainingPrep, JSON.stringify(value));
+    },
+    getTrainingDoctorOk(): boolean {
+      return safeRead(store, KEYS.trainingDoctorOk) === '1';
+    },
+    setTrainingDoctorOk(value: boolean) {
+      safeWrite(store, KEYS.trainingDoctorOk, value ? '1' : '0');
     },
     clear() {
       for (const key of ALL_SETTING_KEYS) store.removeItemSync(key);

@@ -25,6 +25,7 @@ export const ARTICLE_COVERS: Record<string, ArticleCover> = {
   'guvenli-uyku': { mood: 'sleeping', icons: [shield, star], tone: 'night' },
   'uyku-ortami': { mood: 'sleeping', icons: [bed, moon], tone: 'night' },
   'yenidogan-uykusu': { mood: 'sleeping', icons: [heart, star], tone: 'rose' },
+  'uyaniklik-penceresi': { mood: 'happy', icons: [clock, sun], tone: 'cream' },
   'uyku-isaretleri': { mood: 'yawning', icons: [clock, star], tone: 'rose' },
   'uyku-rutini': { mood: 'yawning', icons: [bath, moon], tone: 'night' },
   'kisa-gunduz-uykulari': { mood: 'happy', icons: [sun, clock], tone: 'cream' },

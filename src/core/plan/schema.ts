@@ -29,6 +29,8 @@ export const planBandSchema = z
     typicalNapMin: z.number().int().positive(),
     /** Bu süre dolunca "uyandırma zamanı" bildirimi (dk) */
     maxNapMin: z.number().int().positive(),
+    /** İsteğe bağlı: her gündüz uykusunun kendi en uzun süresi (dk). Sıra: 1. uyku, 2. uyku, ... */
+    napMaxMin: z.array(z.number().int().positive()).optional(),
     /** Bundan kısa gündüz uykusu "kısa uyku" sayılır (dk) */
     shortNapThresholdMin: z.number().int().positive(),
     bedtime: timeRange,
@@ -39,6 +41,9 @@ export const planBandSchema = z
   .refine((b) => b.napCount.min <= b.napCount.max, { message: 'napCount.min <= napCount.max olmalı' })
   .refine((b) => b.wakeWindowsMin.length === b.napCount.max, {
     message: 'wakeWindowsMin, napCount.max kadar eleman içermeli',
+  })
+  .refine((b) => !b.napMaxMin || b.napMaxMin.length === b.napCount.max, {
+    message: 'napMaxMin, napCount.max kadar eleman içermeli',
   });
 
 export const sleepPlanSchema = z

@@ -13,6 +13,7 @@ const TABS: Record<string, { label: string; icon: SymbolViewProps['name'] }> = {
   gunluk: { label: tr.tabs.log, icon: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' } },
   muzik: { label: tr.tabs.music, icon: { ios: 'music.note', android: 'music_note', web: 'music_note' } },
   rehber: { label: tr.tabs.guide, icon: { ios: 'book', android: 'menu_book', web: 'menu_book' } },
+  profilim: { label: tr.tabs.profile, icon: { ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' } },
 };
 
 /**
@@ -67,6 +68,7 @@ export default function WebTabsLayout() {
       <Tabs.Screen name="gunluk" />
       <Tabs.Screen name="muzik" />
       <Tabs.Screen name="rehber" />
+      <Tabs.Screen name="profilim" />
     </Tabs>
   );
 }

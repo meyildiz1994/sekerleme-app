@@ -87,10 +87,7 @@ describe('günler ve uyku kayıtları', () => {
     saveDay(db, babyId, '2026-11-30', emptyDay());
     saveDay(db, babyId, '2026-11-29', sampleDay());
     expect(getLatestDay(db, babyId)?.dayKey).toBe('2026-11-30');
-    expect(listDays(db, babyId, '2026-11-29', '2026-11-30').map((d) => d.dayKey)).toEqual([
-      '2026-11-29',
-      '2026-11-30',
-    ]);
+    expect(listDays(db, babyId, '2026-11-29', '2026-11-30').map((d) => d.dayKey)).toEqual(['2026-11-29', '2026-11-30']);
   });
 
   it('gün silinince uyku kayıtları da silinir', () => {
@@ -150,7 +147,35 @@ describe('ayarlar', () => {
       bedtimeLeadMin: 30,
     };
     store.setItemSync('settings.notificationPrefs', JSON.stringify(old));
-    expect(createSettings(store).getNotificationPrefs()).toEqual({ ...old, enabled: { ...old.enabled, forgotLog: true } });
+    expect(createSettings(store).getNotificationPrefs()).toEqual({
+      ...old,
+      feedLeadMin: 60,
+      activityLeadMin: 30,
+      enabled: { ...old.enabled, forgotLog: true, feedBeforeSleep: true, activityBeforeSleep: true },
+    });
+  });
+});
+
+describe('uyku eğitimi durumu', () => {
+  it('kaydedilir, okunur, bozuk veri yok sayılır', () => {
+    const store = createMemoryStore();
+    const settings = createSettings(store);
+    expect(settings.getTraining()).toBeNull();
+    const state = {
+      method: 'chair' as const,
+      startDayKey: '2026-12-01',
+      extraDays: 2,
+      pausedDays: 0,
+      pausedSince: null,
+      done: { '1': ['tam-rutin'] },
+      morning: { '2026-12-02': { fallAsleepMin: 20 as const, wakings: 1 } },
+    };
+    settings.setTraining(state);
+    expect(createSettings(store).getTraining()).toEqual(state);
+    store.setItemSync('training.state', '{"method":"uçmak"}');
+    expect(createSettings(store).getTraining()).toBeNull();
+    settings.setTraining(null);
+    expect(createSettings(store).getTraining()).toBeNull();
   });
 });
 

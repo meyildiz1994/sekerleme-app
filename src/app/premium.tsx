@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PRIVACY_POLICY_URL } from '@/content/legal';
+import { PREMIUM_PRICE_FALLBACK } from '@/content/monetization';
 import { Hearts } from '@/features/monetization/Hearts';
 import { useMonetization } from '@/features/monetization/MonetizationProvider';
 import { SunRays } from '@/features/monetization/SunRays';
@@ -12,6 +13,11 @@ import { tr } from '@/i18n/tr';
 import { AppText, Button, IconButton, Mascot, radius, spacing, useAppTheme } from '@/ui';
 
 const ICONS: Record<string, SymbolViewProps['name']> = {
+  training: { ios: 'checklist', android: 'checklist', web: 'checklist' },
+  bell: { ios: 'bell.badge.fill', android: 'notifications_active', web: 'notifications_active' },
+  voice: { ios: 'mic.fill', android: 'mic', web: 'mic' },
+  timer: { ios: 'timer', android: 'timer', web: 'timer' },
+  chart: { ios: 'chart.bar.fill', android: 'bar_chart', web: 'bar_chart' },
   noAds: { ios: 'rectangle.slash', android: 'block', web: 'block' },
   once: { ios: 'checkmark.seal', android: 'verified', web: 'verified' },
   devices: { ios: 'iphone', android: 'devices', web: 'devices' },
@@ -20,8 +26,8 @@ const ICONS: Record<string, SymbolViewProps['name']> = {
 
 const CHECK: SymbolViewProps['name'] = { ios: 'checkmark', android: 'check', web: 'check' };
 
-/** Reklamları kaldır: tek seferlik satın alma ekranı */
-export default function RemoveAdsScreen() {
+/** Şekerleme Premium: tek seferlik satın alma ekranı (reklamları da kaldırır) */
+export default function PremiumScreen() {
   const { colors } = useAppTheme();
   const { adsRemoved, price, status, buy, restore } = useMonetization();
   const busy = status === 'buying' || status === 'restoring';
@@ -34,7 +40,11 @@ export default function RemoveAdsScreen() {
       </View>
       <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.root}>
         <View style={styles.topBar}>
-          <IconButton icon={{ ios: 'xmark', android: 'close', web: 'close' }} label={tr.premium.close} onPress={() => router.back()} />
+          <IconButton
+            icon={{ ios: 'xmark', android: 'close', web: 'close' }}
+            label={tr.premium.close}
+            onPress={() => router.back()}
+          />
           {adsRemoved ? null : (
             <Pressable accessibilityRole="button" onPress={restore} disabled={busy} hitSlop={12}>
               <AppText variant="label" style={styles.link}>
@@ -68,7 +78,10 @@ export default function RemoveAdsScreen() {
             {tr.premium.benefits.map((benefit, i) => (
               <View
                 key={benefit.icon}
-                style={[styles.benefit, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
+                style={[
+                  styles.benefit,
+                  i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+                ]}>
                 <SymbolView name={ICONS[benefit.icon]} size={20} tintColor={colors.text} weight="medium" />
                 <AppText style={styles.flex}>{benefit.text}</AppText>
                 <SymbolView name={CHECK} size={16} tintColor={colors.text} weight="semibold" />
@@ -93,8 +106,8 @@ export default function RemoveAdsScreen() {
                     <SymbolView name={CHECK} size={14} tintColor={colors.onPrimary} weight="bold" />
                   </View>
                 </View>
-                <AppText variant="display" accessibilityLabel={price ?? tr.premium.priceLoading}>
-                  {price ?? '—'}
+                <AppText variant="display" accessibilityLabel={price ?? PREMIUM_PRICE_FALLBACK}>
+                  {price ?? PREMIUM_PRICE_FALLBACK}
                 </AppText>
               </View>
             </View>
@@ -103,14 +116,22 @@ export default function RemoveAdsScreen() {
 
         <View style={styles.footer}>
           {statusText ? (
-            <AppText variant="caption" tone={status === 'failed' || status === 'notFound' ? 'caution' : 'secondary'} style={styles.center} accessibilityLiveRegion="polite">
+            <AppText
+              variant="caption"
+              tone={status === 'failed' || status === 'notFound' ? 'caution' : 'secondary'}
+              style={styles.center}
+              accessibilityLiveRegion="polite">
               {statusText}
             </AppText>
           ) : null}
           {adsRemoved ? (
             <Button label={tr.premium.close} onPress={() => router.back()} />
           ) : (
-            <Button label={tr.premium.buy(price)} onPress={buy} disabled={busy || status === 'pending'} />
+            <Button
+              label={tr.premium.buy(price ?? PREMIUM_PRICE_FALLBACK)}
+              onPress={buy}
+              disabled={busy || status === 'pending'}
+            />
           )}
           <AppText variant="caption" tone="secondary" style={styles.center}>
             {tr.premium.footer}
@@ -144,12 +165,17 @@ const styles = StyleSheet.create({
   hero: { height: 176, alignItems: 'center', justifyContent: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   brand: { fontSize: 40, lineHeight: 46 },
-  tag: { borderRadius: radius.md, paddingHorizontal: spacing.sm + 2, paddingVertical: 2, transform: [{ rotate: '-3deg' }] },
+  tag: {
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 2,
+    transform: [{ rotate: '-3deg' }],
+  },
   center: { textAlign: 'center' },
   underline: { textDecorationLine: 'underline' },
   flex: { flex: 1 },
   benefits: { borderRadius: radius.lg, borderWidth: 1, paddingHorizontal: spacing.md },
-  benefit: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 54 },
+  benefit: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingVertical: spacing.sm },
   planWrap: { paddingTop: spacing.sm },
   badge: {
     position: 'absolute',

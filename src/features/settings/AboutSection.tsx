@@ -20,9 +20,6 @@ export function AboutSection() {
 
   return (
     <>
-      <AppText variant="heading" style={styles.sectionTitle} accessibilityRole="header">
-        {tr.settings.about.title}
-      </AppText>
       <Card style={styles.card}>
         <ListRow
           icon={{ ios: 'doc.text', android: 'description', web: 'description' }}

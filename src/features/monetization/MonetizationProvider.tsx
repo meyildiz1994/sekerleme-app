@@ -1,7 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PropsWithChildren,
+} from 'react';
 
 import { AD_RULES, recordAdShown, shouldShowAd, type AdTrigger } from '@/core';
-import { REMOVE_ADS_PRODUCT_ID } from '@/content/monetization';
+import { PREMIUM_PRODUCT_ID } from '@/content/monetization';
 import { useData } from '@/data/DatabaseProvider';
 import { useDay } from '@/features/day/DayProvider';
 import { usePlayer } from '@/features/music/PlayerProvider';
@@ -10,9 +19,12 @@ import { adService } from '@/services/ads';
 import type { InterstitialController } from '@/services/ads.types';
 import { purchaseService } from '@/services/purchases';
 
+import { usePremium } from './PremiumProvider';
+
 export type PurchaseStatus = 'idle' | 'buying' | 'pending' | 'restoring' | 'failed' | 'notFound';
 
 type MonetizationContextValue = {
+  /** Premium satın alındıysa reklam yok (isPremium ile aynı) */
   adsRemoved: boolean;
   /** Mağazadaki yerel fiyat; henüz bilinmiyorsa null */
   price: string | null;
@@ -33,7 +45,7 @@ export function MonetizationProvider({ children }: PropsWithChildren) {
   const { phase } = useDay();
   const { playing } = usePlayer();
 
-  const [adsRemoved, setAdsRemovedState] = useState(() => settings.getAdsRemoved());
+  const { isPremium: adsRemoved, setOwned: setAdsRemoved } = usePremium();
   const [price, setPrice] = useState<string | null>(null);
   const [status, setStatus] = useState<PurchaseStatus>('idle');
   const [adReady, setAdReady] = useState(false);
@@ -41,18 +53,10 @@ export function MonetizationProvider({ children }: PropsWithChildren) {
   const interstitial = useRef<InterstitialController | null>(null);
   const showing = useRef(false);
 
-  const setAdsRemoved = useCallback(
-    (value: boolean) => {
-      settings.setAdsRemoved(value);
-      setAdsRemovedState(value);
-    },
-    [settings],
-  );
-
   // Mağaza bağlantısı: fiyat, satın alma olayları ve açılışta sahiplik kontrolü
   useEffect(() => {
     let active = true;
-    const unsubscribe = purchaseService.listen(REMOVE_ADS_PRODUCT_ID, {
+    const unsubscribe = purchaseService.listen(PREMIUM_PRODUCT_ID, {
       onOwned: () => {
         if (!active) return;
         setAdsRemoved(true);
@@ -64,8 +68,8 @@ export function MonetizationProvider({ children }: PropsWithChildren) {
     purchaseService.connect().then(async (connected) => {
       if (!active || !connected) return;
       const [storePrice, owned] = await Promise.all([
-        purchaseService.getPrice(REMOVE_ADS_PRODUCT_ID),
-        purchaseService.isOwned(REMOVE_ADS_PRODUCT_ID),
+        purchaseService.getPrice(PREMIUM_PRODUCT_ID),
+        purchaseService.isOwned(PREMIUM_PRODUCT_ID),
       ]);
       if (!active) return;
       setPrice(storePrice);
@@ -118,7 +122,13 @@ export function MonetizationProvider({ children }: PropsWithChildren) {
       const state = settings.getAdState(now.getTime());
       const { adsRemoved: removed, adReady: ready, phase: currentPhase, playing: soundPlaying } = live.current;
       const decision = shouldShowAd(
-        { now, adsRemoved: removed, adReady: ready && controller.loaded, phase: currentPhase, soundPlaying },
+        {
+          now,
+          adsRemoved: removed,
+          adReady: ready && controller.loaded,
+          phase: currentPhase,
+          soundPlaying,
+        },
         state,
       );
       if (!decision.show) return;
@@ -134,12 +144,12 @@ export function MonetizationProvider({ children }: PropsWithChildren) {
 
   const buy = useCallback(() => {
     setStatus('buying');
-    purchaseService.buy(REMOVE_ADS_PRODUCT_ID).catch(() => setStatus('failed'));
+    purchaseService.buy(PREMIUM_PRODUCT_ID).catch(() => setStatus('failed'));
   }, []);
 
   const restore = useCallback(() => {
     setStatus('restoring');
-    purchaseService.restore(REMOVE_ADS_PRODUCT_ID).then((owned) => {
+    purchaseService.restore(PREMIUM_PRODUCT_ID).then((owned) => {
       if (owned) setAdsRemoved(true);
       setStatus(owned === null ? 'failed' : owned ? 'idle' : 'notFound');
     });
@@ -150,7 +160,16 @@ export function MonetizationProvider({ children }: PropsWithChildren) {
   }, []);
 
   const value = useMemo(
-    () => ({ adsRemoved, price, status, buy, restore, maybeShowAd, privacyOptionsRequired, showPrivacyOptions }),
+    () => ({
+      adsRemoved,
+      price,
+      status,
+      buy,
+      restore,
+      maybeShowAd,
+      privacyOptionsRequired,
+      showPrivacyOptions,
+    }),
     [adsRemoved, price, status, buy, restore, maybeShowAd, privacyOptionsRequired, showPrivacyOptions],
   );
   return <MonetizationContext.Provider value={value}>{children}</MonetizationContext.Provider>;

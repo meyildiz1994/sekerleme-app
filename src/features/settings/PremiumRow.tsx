@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
+import { PREMIUM_PRICE_FALLBACK } from '@/content/monetization';
 import { useMonetization } from '@/features/monetization/MonetizationProvider';
 import { tr } from '@/i18n/tr';
 import { AppText, Card, ListRow, spacing } from '@/ui';
@@ -14,8 +15,8 @@ export function PremiumRow() {
         <ListRow
           icon={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
           label={adsRemoved ? tr.premium.settingsOwned : tr.premium.settingsRow}
-          description={adsRemoved ? tr.premium.owned : price ? `${tr.premium.settingsRowHint} · ${price}` : tr.premium.settingsRowHint}
-          onPress={() => router.push('/reklamsiz')}
+          description={adsRemoved ? tr.premium.owned : `${tr.premium.settingsRowHint} · ${price ?? PREMIUM_PRICE_FALLBACK}`}
+          onPress={() => router.push('/premium')}
           divider={!adsRemoved && privacyOptionsRequired}
         />
         {!adsRemoved && privacyOptionsRequired ? (

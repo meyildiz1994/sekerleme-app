@@ -3,11 +3,14 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { useDataActions, type ExportKind } from '@/features/data/useDataActions';
+import { usePremium } from '@/features/monetization/PremiumProvider';
 import { tr } from '@/i18n/tr';
 import { AppText, Card, ListRow, spacing } from '@/ui';
 
 export function DataSection() {
   const { exportData, shareDoctorReport } = useDataActions();
+  const { has, openPaywall } = usePremium();
+  const canReport = has('doctorReport');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -31,9 +34,6 @@ export function DataSection() {
 
   return (
     <>
-      <AppText variant="heading" style={styles.sectionTitle} accessibilityRole="header">
-        {tr.settings.data.title}
-      </AppText>
       <AppText tone="secondary" style={styles.sectionTitle}>
         {tr.settings.data.intro}
       </AppText>
@@ -41,8 +41,8 @@ export function DataSection() {
         <ListRow
           icon={{ ios: 'stethoscope', android: 'medical_information', web: 'medical_information' }}
           label={tr.settings.data.doctorPdf}
-          description={tr.settings.data.doctorPdfHint}
-          onPress={() => run('doctor')}
+          description={canReport ? tr.settings.data.doctorPdfHint : tr.premium.locks.doctorReport}
+          onPress={() => (canReport ? run('doctor') : openPaywall())}
           divider
         />
         <ListRow

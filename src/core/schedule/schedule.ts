@@ -89,6 +89,18 @@ function bedtimeWindow(band: PlanBand, lastWake: Date, dayDate: Date): TimeWindo
   };
 }
 
+/** n. gündüz uykusunun en uzun süresi (dk). Bantta uyku başına süre yoksa genel en uzun süre. */
+export function napMaxFor(band: PlanBand, napIndex: number): number {
+  const list = band.napMaxMin;
+  if (!list || list.length === 0) return band.maxNapMin;
+  return list[Math.min(napIndex - 1, list.length - 1)];
+}
+
+/** Planlanan uykunun tahmini süresi: uyku başına süre varsa onun tamamı, yoksa tipik süre */
+function plannedNapMin(band: PlanBand, napIndex: number): number {
+  return band.napMaxMin ? napMaxFor(band, napIndex) : Math.min(band.typicalNapMin, band.maxNapMin);
+}
+
 function wakeWindowFor(band: PlanBand, napIndex: number) {
   const list = band.wakeWindowsMin;
   return list[Math.min(napIndex - 1, list.length - 1)] ?? band.bedtimeWakeWindowMin;
@@ -115,8 +127,7 @@ export function planDay(day: DayLog, band: PlanBand, now: Date): PlannedDay {
     napIndex += 1;
     const window = windowFrom(cursor, wakeWindowFor(band, napIndex));
     const start = session.asleepAt ?? session.putDownAt ?? window.target;
-    const expectedWake =
-      session.wokeAt ?? addMinutes(start, Math.min(band.typicalNapMin, band.maxNapMin));
+    const expectedWake = session.wokeAt ?? addMinutes(start, plannedNapMin(band, napIndex));
     naps.push({
       kind: 'nap',
       index: napIndex,
@@ -140,8 +151,9 @@ export function planDay(day: DayLog, band: PlanBand, now: Date): PlannedDay {
 
       let napMinutes: number;
       let isCatnap = false;
-      if (fits(window.target, band.typicalNapMin)) {
-        napMinutes = band.typicalNapMin;
+      const planned = plannedNapMin(band, napIndex + 1);
+      if (fits(window.target, planned)) {
+        napMinutes = planned;
       } else if (
         // Uyku yapılmazsa akşama kadar uyanıklık önerilen en uzun süreyi aşıyor:
         // uyanıklık penceresinin başında kısa bir köprü uykusu önerilir.
@@ -203,13 +215,18 @@ export function computeNow(
       next = { type: 'nightSleep', since: last!.asleepAt ?? last!.putDownAt! };
       break;
     case 'settling':
-      next = { type: 'settling', napIndex: plan.naps.find((n) => n.status === 'inProgress')?.index ?? null, since: last!.putDownAt! };
+      next = {
+        type: 'settling',
+        napIndex: plan.naps.find((n) => n.status === 'inProgress')?.index ?? null,
+        since: last!.putDownAt!,
+      };
       break;
     case 'napping': {
-      const wakeBy = addMinutes(last!.asleepAt!, band.maxNapMin);
+      const napIndex = plan.naps.find((n) => n.status === 'inProgress')?.index ?? completedNaps(day).length + 1;
+      const wakeBy = addMinutes(last!.asleepAt!, napMaxFor(band, napIndex));
       next = {
         type: 'napInProgress',
-        napIndex: plan.naps.find((n) => n.status === 'inProgress')?.index ?? completedNaps(day).length + 1,
+        napIndex,
         asleepAt: last!.asleepAt!,
         wakeBy,
         minutesUntilWakeBy: minutesBetween(now, wakeBy),
@@ -239,7 +256,23 @@ export function computeNow(
 // Bildirimler
 // ---------------------------------------------------------------------------
 
-export type NotificationKind = 'putDownSoon' | 'wakeUpDue' | 'bedtimeSoon' | 'shortNapRetry' | 'forgotLog';
+export type NotificationKind =
+  | 'putDownSoon'
+  | 'wakeUpDue'
+  | 'bedtimeSoon'
+  | 'shortNapRetry'
+  | 'forgotLog'
+  /** Premium: uykudan önce son beslenme zamanı */
+  | 'feedBeforeSleep'
+  /** Premium: uykudan önce hareket/oyun zamanı */
+  | 'activityBeforeSleep';
+
+/** Premium ile açılan akıllı hatırlatmalar */
+export const PREMIUM_NOTIFICATION_KINDS: readonly NotificationKind[] = [
+  'feedBeforeSleep',
+  'activityBeforeSleep',
+  'wakeUpDue',
+];
 
 export type PlannedNotification = {
   /** Aynı bildirim için her hesaplamada aynı kalır; planlayıcı değişmeyeni yeniden kurmaz */
@@ -247,14 +280,24 @@ export type PlannedNotification = {
   kind: NotificationKind;
   fireAt: Date;
   /** Metin çekirdekte değil, arayüz katmanında üretilir; burada sadece parametreler var */
-  params: { napIndex?: number; target: Date; reason?: ForgotLogReason };
+  params: {
+    napIndex?: number;
+    target: Date;
+    reason?: ForgotLogReason;
+    /** Gece yatışı için mi (uyku öncesi hatırlatmalarda) */
+    bedtime?: boolean;
+    /** Uyku öncesi hatırlatmalarda uykuya kalan süre (dk) */
+    leadMin?: number;
+    /** Arayüz katmanı ekler: bildirim metninde bebeğin adı */
+    babyName?: string;
+  };
 };
 
 /** "Kaydetmeyi unuttun mu?" hatırlatmasının nedeni */
-export type ForgotLogReason = 'stillSettling' | 'stillNapping' | 'noNapLogged';
+export type ForgotLogReason = 'stillSettling' | 'stillNapping' | 'noNapLogged' | 'noMorningLog';
 
 /** Unutulan kayıt hatırlatmaları için bekleme süreleri (dk) */
-export const FORGOT_LOG_AFTER = { settling: 45, napping: 60, awake: 60 } as const;
+export const FORGOT_LOG_AFTER = { settling: 45, napping: 60, awake: 60, morning: 60 } as const;
 
 export type NotificationPrefs = {
   enabled: Record<NotificationKind, boolean>;
@@ -262,13 +305,31 @@ export type NotificationPrefs = {
   putDownLeadMin: number;
   /** Akşam yatışından kaç dk önce */
   bedtimeLeadMin: number;
+  /** Uykudan kaç dk önce son beslenme hatırlatması */
+  feedLeadMin: number;
+  /** Uykudan kaç dk önce hareket zamanı hatırlatması */
+  activityLeadMin: number;
 };
 
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
-  enabled: { putDownSoon: true, wakeUpDue: true, bedtimeSoon: true, shortNapRetry: true, forgotLog: true },
+  enabled: {
+    putDownSoon: true,
+    wakeUpDue: true,
+    bedtimeSoon: true,
+    shortNapRetry: true,
+    forgotLog: true,
+    feedBeforeSleep: true,
+    activityBeforeSleep: true,
+  },
   putDownLeadMin: 10,
   bedtimeLeadMin: 15,
+  feedLeadMin: 60,
+  activityLeadMin: 30,
 };
+
+/** Ayarlardan seçilebilen süreler (dk) */
+export const FEED_LEAD_OPTIONS = [45, 60, 90] as const;
+export const ACTIVITY_LEAD_OPTIONS = [20, 30, 45] as const;
 
 /** iOS en fazla 64 bekleyen bildirime izin verir; biz sadece önümüzdeki 24 saati kurarız. */
 export const NOTIFICATION_HORIZON_MIN = 24 * 60;
@@ -289,6 +350,18 @@ export function buildNotifications(
   };
 
   if (next.type === 'logMorningWake' || next.type === 'nightSleep') {
+    // Sabah uyanışı girilmeden günün planı kurulamaz: tahmini uyanıştan bir saat sonra hatırlat.
+    // Gece sürerken bu, ertesi sabahın hatırlatmasıdır.
+    const wake = next.type === 'nightSleep' ? addMinutes(plan.dayStart, 24 * 60) : plan.dayStart;
+    const at = addMinutes(wake, FORGOT_LOG_AFTER.morning);
+    if (prefs.enabled.forgotLog && at > now && minutesBetween(now, at) <= NOTIFICATION_HORIZON_MIN) {
+      out.push({
+        id: `forgotLog:${localDateKey(wake)}:morning`,
+        kind: 'forgotLog',
+        fireAt: at,
+        params: { target: at, reason: 'noMorningLog' },
+      });
+    }
     return out;
   }
 
@@ -326,6 +399,22 @@ export function buildNotifications(
 
   push('bedtimeSoon', 'bed', addMinutes(plan.bedtime.target, -prefs.bedtimeLeadMin), { target: plan.bedtime.target });
 
+  // Uyku öncesi akıllı hatırlatmalar: sıradaki gündüz uykusu ve gece yatışı için.
+  // Saatler plandan gelir; kayıt girildikçe plan kayar, bildirimler de yeniden kurulur.
+  const beforeSleep = (key: string, target: Date, extra: Partial<PlannedNotification['params']>) => {
+    push('feedBeforeSleep', key, addMinutes(target, -prefs.feedLeadMin), {
+      target,
+      leadMin: prefs.feedLeadMin,
+      ...extra,
+    });
+    push('activityBeforeSleep', key, addMinutes(target, -prefs.activityLeadMin), {
+      target,
+      leadMin: prefs.activityLeadMin,
+      ...extra,
+    });
+  };
+  if (next.type === 'nextNap') beforeSleep(`nap${next.napIndex}`, next.target, { napIndex: next.napIndex });
+  if (next.type === 'nextNap' || next.type === 'bedtime') beforeSleep('bed', plan.bedtime.target, { bedtime: true });
+
   return out.sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime());
 }
-

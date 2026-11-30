@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { napMaxFor } from '@/core';
 import { useDay } from '@/features/day/DayProvider';
 import { tr } from '@/i18n/tr';
 import { AppText, Card, Chip, spacing, useAppTheme } from '@/ui';
@@ -34,10 +35,7 @@ export function PlanView() {
           }
           detail={
             nap.status === 'upcoming'
-              ? `${tr.log.planWindow(tr.clock(nap.windowStart), tr.clock(nap.windowEnd))} · ${tr.log.planNapLength(
-                  tr.duration(band.typicalNapMin),
-                  tr.duration(band.maxNapMin),
-                )}`
+              ? `${tr.log.planWindow(tr.clock(nap.windowStart), tr.clock(nap.windowEnd))} · ${tr.log.planNapMax(tr.duration(napMaxFor(band, nap.index)))}`
               : nap.status === 'done'
                 ? tr.log.done
                 : undefined

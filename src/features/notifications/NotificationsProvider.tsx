@@ -8,9 +8,14 @@ import {
   type NotificationHealth,
   type NotificationPrefs,
   type PermissionState,
+  type PlannedNotification,
+  PREMIUM_NOTIFICATION_KINDS,
 } from '@/core';
 import { settings } from '@/data/DatabaseProvider';
 import { useDay } from '@/features/day/DayProvider';
+import { usePremium } from '@/features/monetization/PremiumProvider';
+import { useProfile } from '@/features/profile/ProfileProvider';
+import { tr } from '@/i18n/tr';
 import { notificationService } from '@/services/notifications';
 
 type NotificationsContextValue = {
@@ -22,6 +27,11 @@ type NotificationsContextValue = {
   /** Şimdi ekranındaki uyarı bu oturumda kapatıldı mı */
   bannerDismissed: boolean;
   dismissBanner: () => void;
+  /** Cihaza kurulu ilk bildirim; izin yoksa ya da hiç yoksa null */
+  upcoming: PlannedNotification | null;
+  /** İzin hiç sorulmadıysa sorar (hatırlatma açılınca, tanıtım bitince) */
+  askIfNeeded: () => Promise<void>;
+  sendTest: () => Promise<void>;
 };
 
 async function readDevice(): Promise<DeviceState> {
@@ -74,11 +84,32 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
     ? assessNotificationHealth({ permission: device.permission, exactAlarms: device.exactAlarms, prefs })
     : 'ok';
 
+  const { has } = usePremium();
+  const { baby } = useProfile();
+  const smart = has('smartReminders');
+  const babyName = baby?.name ?? '';
+
+  // Premium yoksa akıllı hatırlatmalar kurulmaz (tercih saklı kalır, satın alınca kendiliğinden açılır)
+  const effectivePrefs = useMemo(
+    () =>
+      smart
+        ? prefs
+        : {
+            ...prefs,
+            enabled: { ...prefs.enabled, ...Object.fromEntries(PREMIUM_NOTIFICATION_KINDS.map((k) => [k, false])) },
+          },
+    [prefs, smart],
+  );
+
   // Saat her ilerlediğinde liste yeniden hesaplanır ama içerik değişmedikçe cihaza dokunulmaz
-  const wanted = useMemo(() => buildNotifications(state, now, prefs), [state, now, prefs]);
-  const wantedKey = wanted.map((n) => `${n.id}@${n.fireAt.getTime()}`).join('|');
+  const wanted = useMemo(
+    () => buildNotifications(state, now, effectivePrefs).map((n) => ({ ...n, params: { ...n.params, babyName } })),
+    [state, now, effectivePrefs, babyName],
+  );
+  // Ad değişince metin değişir: özete katılır ki bildirimler yeni adla yeniden kurulsun
+  const wantedKey = `${babyName}#` + wanted.map((n) => `${n.id}@${n.fireAt.getTime()}`).join('|');
   const canSchedule = device.permission === 'granted';
-  const enabled = anyNotificationEnabled(prefs);
+  const enabled = anyNotificationEnabled(effectivePrefs);
 
   useEffect(() => {
     if (!canSchedule) return;
@@ -102,9 +133,37 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
     await refresh();
   }, [health, refresh]);
 
+  const askIfNeeded = useCallback(async () => {
+    const d = await readDevice();
+    if (d.permission === 'undetermined') await notificationService.requestPermission().catch(() => undefined);
+    await refresh();
+  }, [refresh]);
+
+  const sendTest = useCallback(async () => {
+    await askIfNeeded();
+    await notificationService.sendTest(tr.notifications.health.testTitle, tr.notifications.health.testBody);
+  }, [askIfNeeded]);
+
+  const upcoming = useMemo(
+    () =>
+      canSchedule && enabled ? ([...wanted].sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime())[0] ?? null) : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [wantedKey, canSchedule, enabled],
+  );
+
   const value = useMemo(
-    () => ({ prefs, setPrefs, health, fix, bannerDismissed, dismissBanner: () => setBannerDismissed(true) }),
-    [prefs, setPrefs, health, fix, bannerDismissed],
+    () => ({
+      prefs,
+      setPrefs,
+      health,
+      fix,
+      bannerDismissed,
+      dismissBanner: () => setBannerDismissed(true),
+      upcoming,
+      askIfNeeded,
+      sendTest,
+    }),
+    [prefs, setPrefs, health, fix, bannerDismissed, upcoming, askIfNeeded, sendTest],
   );
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;

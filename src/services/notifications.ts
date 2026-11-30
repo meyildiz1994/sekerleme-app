@@ -103,6 +103,14 @@ export const notificationService: NotificationService = {
     );
   },
 
+  async sendTest(title: string, body: string) {
+    await ensureChannel();
+    await Notifications.scheduleNotificationAsync({
+      content: { title, body, data: { kind: 'test' } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: CHANNEL_ID },
+    });
+  },
+
   async openSystemSettings() {
     await Linking.openSettings();
   },

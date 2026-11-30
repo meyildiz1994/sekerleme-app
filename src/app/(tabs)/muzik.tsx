@@ -8,6 +8,8 @@ import { SLEEP_TIMER_OPTIONS, SOUNDS, type Sound, type SoundCategory } from '@/c
 import { useData } from '@/data/DatabaseProvider';
 import { usePlayer } from '@/features/music/PlayerProvider';
 import { RECORDING_PREFIX, useRecordings } from '@/features/music/useRecordings';
+import { PremiumBadge, PremiumLock } from '@/features/monetization/PremiumLock';
+import { usePremium } from '@/features/monetization/PremiumProvider';
 import { tr } from '@/i18n/tr';
 import { AppText, Button, Card, Mascot, radius, Screen, spacing, touch, useAppTheme } from '@/ui';
 
@@ -17,6 +19,10 @@ const CATEGORIES: SoundCategory[] = ['lullaby', 'noise', 'home', 'nature'];
 export default function MusicScreen() {
   const { colors } = useAppTheme();
   const { current, playing, toggle, pause, resume, timerMinutes, timerEndsAt, setTimer } = usePlayer();
+  const { has, openPaywall } = usePremium();
+  const canTimer = has('sleepTimer');
+  const canRecord = has('ownVoice');
+  const startRecording = () => (canRecord ? router.push('/ses-kaydet') : openPaywall());
   const { sounds: mine, remove, canAdd } = useRecordings();
   const m = tr.music.mine;
   const { settings } = useData();
@@ -49,7 +55,11 @@ export default function MusicScreen() {
         accessibilityState={{ selected: active }}
         onPress={() => toggle(sound)}
         onLongPress={onLongPress}
-        style={({ pressed }) => [styles.tile, { backgroundColor: active ? colors.primary : colors.surface }, pressed && styles.pressed]}>
+        style={({ pressed }) => [
+          styles.tile,
+          { backgroundColor: active ? colors.primary : colors.surface },
+          pressed && styles.pressed,
+        ]}>
         <SymbolView name={sound.icon} size={26} tintColor={active ? colors.onPrimary : colors.text} />
         <AppText variant="label" style={{ color: active ? colors.onPrimary : colors.text }}>
           {sound.title}
@@ -73,7 +83,7 @@ export default function MusicScreen() {
             {m.inviteBody}
           </AppText>
           <View style={styles.inviteButtons}>
-            <Button label={m.inviteAction} onPress={() => router.push('/ses-kaydet')} />
+            <Button label={m.inviteAction} onPress={startRecording} />
             <Button
               variant="text"
               label={m.inviteLater}
@@ -101,34 +111,56 @@ export default function MusicScreen() {
             onPress={playing ? pause : resume}
             style={[styles.bigButton, { backgroundColor: colors.primary }]}>
             <SymbolView
-              name={playing ? { ios: 'pause.fill', android: 'pause', web: 'pause' } : { ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' }}
+              name={
+                playing
+                  ? { ios: 'pause.fill', android: 'pause', web: 'pause' }
+                  : {
+                      ios: 'play.fill',
+                      android: 'play_arrow',
+                      web: 'play_arrow',
+                    }
+              }
               size={34}
               tintColor={colors.onPrimary}
             />
           </Pressable>
         )}
 
-        <AppText variant="label" style={styles.timerTitle}>
-          {tr.music.timer}
-        </AppText>
-        <View style={styles.chips} accessibilityRole="radiogroup">
-          {[null, ...SLEEP_TIMER_OPTIONS].map((minutes) => {
-            const selected = timerMinutes === minutes;
-            return (
-              <Pressable
-                key={minutes ?? 'off'}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                onPress={() => setTimer(minutes)}
-                style={[styles.chip, { backgroundColor: selected ? colors.primary : colors.surfaceRaised }]}>
-                <AppText variant="caption" style={{ color: selected ? colors.onPrimary : colors.text }}>
-                  {minutes === null ? tr.music.timerOff : tr.music.timerOption(minutes)}
-                </AppText>
-              </Pressable>
-            );
-          })}
+        <View style={styles.timerHead}>
+          <AppText variant="label">{tr.music.timer}</AppText>
+          {canTimer ? null : <PremiumBadge />}
         </View>
-        {timerEndsAt ? <TimerText endsAt={timerEndsAt} /> : (
+        {canTimer ? (
+          <View style={styles.chips} accessibilityRole="radiogroup">
+            {[null, ...SLEEP_TIMER_OPTIONS].map((minutes) => {
+              const selected = timerMinutes === minutes;
+              return (
+                <Pressable
+                  key={minutes ?? 'off'}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  onPress={() => setTimer(minutes)}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: selected ? colors.primary : colors.surfaceRaised,
+                    },
+                  ]}>
+                  <AppText variant="caption" style={{ color: selected ? colors.onPrimary : colors.text }}>
+                    {minutes === null ? tr.music.timerOff : tr.music.timerOption(minutes)}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : (
+          <View style={styles.lockWrap}>
+            <PremiumLock feature="sleepTimer" />
+          </View>
+        )}
+        {timerEndsAt ? (
+          <TimerText endsAt={timerEndsAt} />
+        ) : (
           <AppText variant="caption" tone="secondary" style={styles.center}>
             {tr.music.timerNone}
           </AppText>
@@ -136,9 +168,10 @@ export default function MusicScreen() {
       </Card>
 
       <View style={styles.section}>
-        <AppText variant="heading" style={styles.sectionTitle}>
-          {tr.music.categories.mine}
-        </AppText>
+        <View style={[styles.sectionTitle, styles.titleRow]}>
+          <AppText variant="heading">{tr.music.categories.mine}</AppText>
+          {canRecord ? null : <PremiumBadge />}
+        </View>
         <AppText variant="caption" tone="secondary" style={styles.sectionTitle}>
           {m.intro}
         </AppText>
@@ -148,7 +181,7 @@ export default function MusicScreen() {
             accessibilityRole="button"
             accessibilityLabel={m.add}
             disabled={!canAdd}
-            onPress={() => router.push('/ses-kaydet')}
+            onPress={startRecording}
             style={({ pressed }) => [
               styles.tile,
               styles.addTile,
@@ -156,7 +189,11 @@ export default function MusicScreen() {
               pressed && styles.pressed,
               !canAdd && styles.disabled,
             ]}>
-            <SymbolView name={{ ios: 'mic.badge.plus', android: 'mic', web: 'mic' }} size={26} tintColor={colors.text} />
+            <SymbolView
+              name={{ ios: 'mic.badge.plus', android: 'mic', web: 'mic' }}
+              size={26}
+              tintColor={colors.text}
+            />
             <AppText variant="label">{m.add}</AppText>
             <AppText variant="caption" tone="secondary">
               {canAdd ? m.addHint : m.full}
@@ -175,9 +212,7 @@ export default function MusicScreen() {
               {tr.music.categoryHints[category]}
             </AppText>
           ) : null}
-          <View style={styles.grid}>
-            {SOUNDS.filter((s) => s.category === category).map((sound) => tile(sound))}
-          </View>
+          <View style={styles.grid}>{SOUNDS.filter((s) => s.category === category).map((sound) => tile(sound))}</View>
         </View>
       ))}
 
@@ -213,13 +248,37 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  timerTitle: { marginTop: spacing.sm },
+  timerHead: {
+    marginTop: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  lockWrap: { alignSelf: 'stretch' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   chips: { flexDirection: 'row', gap: spacing.xs, alignSelf: 'stretch' },
-  chip: { flex: 1, minHeight: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  chip: {
+    flex: 1,
+    minHeight: 40,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   section: { gap: spacing.sm },
   sectionTitle: { paddingHorizontal: spacing.sm },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.sm },
-  tile: { width: '48.5%', borderRadius: radius.lg, padding: spacing.md, gap: 4, minHeight: 108 },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: spacing.sm,
+  },
+  tile: {
+    width: '48.5%',
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    gap: 4,
+    minHeight: 108,
+  },
   pressed: { opacity: 0.7 },
   addTile: { borderWidth: 1.5, borderStyle: 'dashed' },
   disabled: { opacity: 0.5 },
