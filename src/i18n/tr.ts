@@ -168,7 +168,7 @@ export const tr = {
     planNap: (n: number) => `${n}. uyku`,
     planCatnap: 'Kısa köprü uykusu',
     planWindow: (a: string, b: string) => `${a}–${b}`,
-    planNapLength: (typical: string, max: string) => `Yaklaşık ${typical}, en fazla ${max}`,
+    planNapMax: (max: string) => `En fazla ${max}`,
     planBedtime: 'Gece yatışı',
     planTotal: (min: number, max: number) => `Günde toplam ${min}–${max} saat uyku önerilir.`,
     done: 'Tamamlandı',
