@@ -8,6 +8,11 @@ name: TestFlight
 
 on:
   workflow_dispatch:
+    inputs:
+      sadece_gonder:
+        description: "Derleme alma, EAS'teki son derlemeyi TestFlight'a gönder"
+        type: boolean
+        default: false
 
 concurrency:
   group: testflight
@@ -52,9 +57,11 @@ jobs:
       # Yenilemek gerekirse bir kez etkileşimli çalıştır: eas credentials:configure-build -p ios -e production
 
       - name: iOS derlemesi
+        if: ${{ !inputs.sadece_gonder }}
         run: eas build --platform ios --profile production --non-interactive
 
       - name: TestFlight'a gönder
+        timeout-minutes: 30
         run: eas submit --platform ios --profile production --latest --non-interactive
 
       - name: Anahtarı sil
