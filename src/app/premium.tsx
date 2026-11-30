@@ -4,6 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FEATURE_FOOD } from '@/content/features';
 import { PRIVACY_POLICY_URL } from '@/content/legal';
 import { PREMIUM_PRICE_FALLBACK } from '@/content/monetization';
 import { Hearts } from '@/features/monetization/Hearts';
@@ -22,6 +23,7 @@ const ICONS: Record<string, SymbolViewProps['name']> = {
   once: { ios: 'checkmark.seal', android: 'verified', web: 'verified' },
   devices: { ios: 'iphone', android: 'devices', web: 'devices' },
   heart: { ios: 'heart', android: 'favorite', web: 'favorite' },
+  food: { ios: 'fork.knife', android: 'restaurant', web: 'restaurant' },
 };
 
 const CHECK: SymbolViewProps['name'] = { ios: 'checkmark', android: 'check', web: 'check' };
@@ -75,7 +77,9 @@ export default function PremiumScreen() {
           </AppText>
 
           <View style={[styles.benefits, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            {tr.premium.benefits.map((benefit, i) => (
+            {tr.premium.benefits
+              .filter((benefit) => FEATURE_FOOD || benefit.icon !== 'food')
+              .map((benefit, i) => (
               <View
                 key={benefit.icon}
                 style={[

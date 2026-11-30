@@ -27,13 +27,13 @@ export function useDataActions() {
   const exportData = useCallback(
     async (kind: ExportKind): Promise<ShareResult> => {
       const now = new Date();
-      const data = exportAllData(db, now);
+      const data = { ...exportAllData(db, now), foodTastings: settings.getFoodTastings() };
       const base = exportFileBase(now);
       return kind === 'json'
         ? shareTextFile(`${base}.json`, toExportJson(data), 'application/json', 'public.json')
         : shareTextFile(`${base}.csv`, toSessionsCsv(data), 'text/csv', 'public.comma-separated-values-text');
     },
-    [db],
+    [db, settings],
   );
 
   /** Son 14 günün doktor özeti; kayıt yoksa 'empty' */

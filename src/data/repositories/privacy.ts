@@ -3,6 +3,7 @@ import { listConsents, type ConsentRecord } from './consent';
 import { listDays, type StoredDay } from './day';
 import { babies, consents, days, sleepSessions } from '../schema';
 import type { Settings } from '../settings';
+import type { Tastings } from '@/core';
 import type { AppDatabase } from '../types';
 
 /**
@@ -24,6 +25,8 @@ export type ExportedData = {
   baby: Baby | null;
   days: StoredDay[];
   consents: ConsentRecord[];
+  /** Ek gıda tadım günlüğü (ayarlarda durur) */
+  foodTastings?: Tastings;
 };
 
 /** KVKK veri taşınabilirliği: cihazdaki tüm kişisel veriler tek seferde */

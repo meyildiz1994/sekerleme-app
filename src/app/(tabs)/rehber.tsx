@@ -1,8 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 
 import { AGE_FILTERS, ageFilterFor, articlesFor, getAge, searchFaq } from '@/core';
+import { FEATURE_FOOD } from '@/content/features';
 import { toBirthInfo } from '@/data';
+import { useData } from '@/data/DatabaseProvider';
+import { FoodHome } from '@/features/food/FoodHome';
 import { ArticleCard } from '@/features/guide/ArticleCard';
 import { Disclaimer } from '@/features/guide/Disclaimer';
 import { FaqItem } from '@/features/guide/FaqItem';
@@ -18,7 +21,31 @@ const VIEWS: { value: GuideView; label: string }[] = [
 ];
 const ALL = 'all';
 
+type Section = 'sleep' | 'food';
+const SECTIONS: { value: Section; label: string }[] = [
+  { value: 'sleep', label: tr.food.sections.sleep },
+  { value: 'food', label: tr.food.sections.food },
+];
+
 export default function GuideScreen() {
+  const { settings } = useData();
+  const [section, setSection] = useState<Section>(() => (FEATURE_FOOD ? settings.getGuideSection() : 'sleep'));
+  const choose = (next: Section) => {
+    settings.setGuideSection(next);
+    setSection(next);
+  };
+  if (FEATURE_FOOD && section === 'food') {
+    return (
+      <Screen title={tr.guide.title}>
+        <Segmented options={SECTIONS} value={section} onChange={choose} />
+        <FoodHome />
+      </Screen>
+    );
+  }
+  return <SleepGuide header={FEATURE_FOOD ? <Segmented options={SECTIONS} value={section} onChange={choose} /> : null} />;
+}
+
+function SleepGuide({ header }: { header: ReactNode }) {
   const pack = useGuide();
   const { baby } = useProfile();
   const [view, setView] = useState<GuideView>('articles');
@@ -31,6 +58,7 @@ export default function GuideScreen() {
 
   return (
     <Screen title={tr.guide.title}>
+      {header}
       <Segmented options={VIEWS} value={view} onChange={setView} />
       <Disclaimer sample={pack.sample} />
       {view === 'articles' ? (

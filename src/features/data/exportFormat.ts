@@ -31,6 +31,15 @@ export function toExportJson(data: ExportedData): string {
         })),
       })),
       consents: data.consents.map((c) => ({ kind: c.kind, version: c.version, granted: c.granted, at: iso(c.at) })),
+      ...(data.foodTastings && Object.keys(data.foodTastings).length
+        ? {
+            foodTastings: Object.entries(data.foodTastings).map(([food, t]) => ({
+              food,
+              firstAt: iso(new Date(t.firstAt)),
+              reaction: t.reaction,
+            })),
+          }
+        : {}),
     },
     null,
     2,

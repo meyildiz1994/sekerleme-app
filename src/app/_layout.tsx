@@ -7,6 +7,7 @@ import { DatabaseProvider, settings } from '@/data/DatabaseProvider';
 import { AppResetBoundary } from '@/features/data/AppReset';
 import { DayProvider } from '@/features/day/DayProvider';
 import { NightDimmer } from '@/features/day/NightDimmer';
+import { FoodProvider } from '@/features/food/FoodProvider';
 import { GuideProvider } from '@/features/guide/GuideProvider';
 import { MonetizationProvider } from '@/features/monetization/MonetizationProvider';
 import { PremiumProvider } from '@/features/monetization/PremiumProvider';
@@ -48,6 +49,10 @@ function RootNavigator() {
           <Stack.Screen name="ayarlar/[bolum]" />
           <Stack.Screen name="makale/[id]" />
           <Stack.Screen name="egitim" />
+          <Stack.Screen name="ek-gida/malzeme" />
+          <Stack.Screen name="ek-gida/tarifler" />
+          <Stack.Screen name="ek-gida/tarif/[id]" />
+          <Stack.Screen name="ek-gida/besin/[id]" />
           <Stack.Screen name="veri-sil" options={{ presentation: 'modal' }} />
           <Stack.Screen name="lisanslar" options={{ presentation: 'modal' }} />
           <Stack.Screen name="ses-kaydet" options={{ presentation: 'modal' }} />
@@ -97,7 +102,9 @@ export default function RootLayout() {
                   <PlayerProvider>
                     <MonetizationProvider>
                       <GuideProvider>
-                        <RootNavigator />
+                        <FoodProvider>
+                          <RootNavigator />
+                        </FoodProvider>
                       </GuideProvider>
                     </MonetizationProvider>
                   </PlayerProvider>

@@ -6,6 +6,7 @@ const SOURCES = {
   sleeping: require('../../../assets/images/lokum/lokum-uyuyor.png'),
   happy: require('../../../assets/images/lokum/lokum-mutlu.png'),
   yawning: require('../../../assets/images/lokum/lokum-esniyor.png'),
+  chef: require('../../../assets/images/lokum/lokum-asci.png'),
 } as const;
 
 export type MascotMood = keyof typeof SOURCES;

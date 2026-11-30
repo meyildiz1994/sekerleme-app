@@ -15,6 +15,7 @@ import {
   type AdState,
   type GuidePack,
   type NotificationPrefs,
+  type Tastings,
   type TrainingState,
 } from '@/core';
 
@@ -60,12 +61,26 @@ const KEYS = {
   trainingPrep: 'training.prep',
   /** 4–6 ay: "çocuk doktorumuzla konuştuk" onayı */
   trainingDoctorOk: 'training.doctorOk',
+  /** Ek gıda tadım günlüğü (JSON, Tastings) */
+  foodTastings: 'food.tastings',
+  /** "Elimde ne var?" ekranında en son seçilen malzemeler */
+  foodSelected: 'food.selected',
+  /** Ek gıda sağlık uyarısının onaylandığı an */
+  foodDisclaimerSeen: 'food.disclaimerSeen',
+  /** Rehber sekmesinde son açılan bölüm: "sleep" ya da "food" */
+  guideSection: 'state.guideSection',
 } as const;
 
 export const ALL_SETTING_KEYS = Object.values(KEYS);
 
 const themePreferenceSchema = z.enum(['dark', 'light', 'system']);
 export type StoredThemePreference = z.infer<typeof themePreferenceSchema>;
+
+const tastingSchema = z.object({
+  firstAt: z.number(),
+  reaction: z.enum(['liked', 'disliked', 'reaction']).nullable(),
+  note: z.string().optional(),
+});
 
 const adStateSchema = z.object({
   firstLaunchAt: z.number(),
@@ -321,6 +336,47 @@ export function createSettings(store: KeyValueStore) {
     },
     setTrainingDoctorOk(value: boolean) {
       safeWrite(store, KEYS.trainingDoctorOk, value ? '1' : '0');
+    },
+    /** Bozuk kayıtlar atlanır, diğerleri korunur */
+    getFoodTastings(): Tastings {
+      try {
+        const raw = JSON.parse(safeRead(store, KEYS.foodTastings) ?? '{}');
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+        const out: Tastings = {};
+        for (const [id, value] of Object.entries(raw)) {
+          const parsed = tastingSchema.safeParse(value);
+          if (parsed.success) out[id] = parsed.data;
+        }
+        return out;
+      } catch {
+        return {};
+      }
+    },
+    setFoodTastings(value: Tastings) {
+      safeWrite(store, KEYS.foodTastings, JSON.stringify(value));
+    },
+    getFoodSelected(): string[] {
+      try {
+        const parsed = z.array(z.string()).safeParse(JSON.parse(safeRead(store, KEYS.foodSelected) ?? '[]'));
+        return parsed.success ? parsed.data : [];
+      } catch {
+        return [];
+      }
+    },
+    setFoodSelected(value: string[]) {
+      safeWrite(store, KEYS.foodSelected, JSON.stringify(value));
+    },
+    getFoodDisclaimerSeen(): boolean {
+      return safeRead(store, KEYS.foodDisclaimerSeen) !== null;
+    },
+    setFoodDisclaimerSeen() {
+      safeWrite(store, KEYS.foodDisclaimerSeen, String(Date.now()));
+    },
+    getGuideSection(): 'sleep' | 'food' {
+      return safeRead(store, KEYS.guideSection) === 'food' ? 'food' : 'sleep';
+    },
+    setGuideSection(value: 'sleep' | 'food') {
+      safeWrite(store, KEYS.guideSection, value);
     },
     clear() {
       for (const key of ALL_SETTING_KEYS) store.removeItemSync(key);
