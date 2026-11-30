@@ -7,16 +7,24 @@ import { tr } from '@/i18n/tr';
 import { AppText, Card, ListRow, spacing } from '@/ui';
 
 export function DataSection() {
-  const { exportData } = useDataActions();
+  const { exportData, shareDoctorReport } = useDataActions();
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const run = (kind: ExportKind) => {
+  const run = (kind: ExportKind | 'doctor') => {
     if (busy) return;
     setBusy(true);
     setMessage(null);
-    exportData(kind)
-      .then((result) => setMessage(result === 'unavailable' ? tr.settings.data.exportUnavailable : null))
+    (kind === 'doctor' ? shareDoctorReport() : exportData(kind))
+      .then((result) =>
+        setMessage(
+          result === 'unavailable'
+            ? tr.settings.data.exportUnavailable
+            : result === 'empty'
+              ? tr.settings.data.doctorPdfEmpty
+              : null,
+        ),
+      )
       .catch(() => setMessage(tr.settings.data.exportFailed))
       .finally(() => setBusy(false));
   };
@@ -30,6 +38,13 @@ export function DataSection() {
         {tr.settings.data.intro}
       </AppText>
       <Card style={styles.card}>
+        <ListRow
+          icon={{ ios: 'stethoscope', android: 'medical_information', web: 'medical_information' }}
+          label={tr.settings.data.doctorPdf}
+          description={tr.settings.data.doctorPdfHint}
+          onPress={() => run('doctor')}
+          divider
+        />
         <ListRow
           icon={{ ios: 'tablecells', android: 'table_view', web: 'table_view' }}
           label={tr.settings.data.exportCsv}

@@ -166,6 +166,69 @@ def heartbeat():
     return normalize(lowpass(out, rate, 300) + 0.25 * normalize(bed, 1), 0.6)
 
 
+def _hum(t, f0, harmonics, wobble=0.004, wobble_hz=0.13):
+    """Motor uğultusu: hafif dalgalanan temel frekans ve harmonikleri"""
+    drift = 1 + wobble * np.sin(2 * np.pi * wobble_hz * t) + 0.5 * wobble * np.sin(2 * np.pi * 0.071 * t)
+    phase = 2 * np.pi * f0 * np.cumsum(drift) / NOISE_RATE
+    return sum(a * np.sin(k * phase) for k, a in harmonics)
+
+
+def hair_dryer():
+    """Saç kurutma makinesi: sıcak hava hışırtısı ve arkada motor vınlaması"""
+    rate = NOISE_RATE
+    n = noise_len(rate)
+    t = np.arange(n) / rate
+    air = bandpass(colored(n, rate, 0.6), rate, 250, 7000)
+    motor = _hum(t, 185, [(1, 1), (2, 0.5), (3, 0.3), (5, 0.12)])
+    return normalize(0.85 * normalize(air, 1) + 0.12 * normalize(motor, 1), 0.4)
+
+
+def vacuum():
+    """Elektrikli süpürge: emiş gürültüsü ve tiz motor sesi"""
+    rate = NOISE_RATE
+    n = noise_len(rate)
+    t = np.arange(n) / rate
+    suction = bandpass(colored(n, rate, 0.9), rate, 120, 5000)
+    whine = _hum(t, 410, [(1, 0.6), (2, 1), (3, 0.35), (4, 0.2)], wobble=0.006)
+    body = bandpass(rng.standard_normal(n), rate, 700, 1600)
+    mix = normalize(suction, 1) + 0.14 * normalize(whine, 1) + 0.3 * normalize(body, 1)
+    return normalize(lowpass(mix, rate, 6500), 0.4)
+
+
+def washing_machine():
+    """Çamaşır makinesi: dönen tamburda çalkalanan su, boğuk motor ve hafif tık tık"""
+    rate = NOISE_RATE
+    n = noise_len(rate)
+    t = np.arange(n) / rate
+    turn = 2.6  # tamburun bir turu (sn)
+    phase = (t % turn) / turn
+    slosh_env = np.exp(-((phase - 0.35) / 0.12) ** 2) + 0.6 * np.exp(-((phase - 0.8) / 0.1) ** 2)
+    water = bandpass(colored(n, rate, 1.2), rate, 150, 2500) * (0.25 + slosh_env)
+    motor = _hum(t, 48, [(1, 1), (2, 0.6), (3, 0.2)], wobble=0.01)
+    rumble = bandpass(colored(n, rate, 2.0), rate, 25, 220) * (0.8 + 0.3 * np.sin(2 * np.pi * t / turn))
+    clicks = np.zeros(n)
+    clen = int(0.03 * rate)
+    ct = np.arange(clen) / rate
+    for start in np.arange(0.9, t[-1] - 1, turn):
+        a = int(start * rate)
+        clicks[a:a + clen] += np.sin(2 * np.pi * 320 * ct) * np.exp(-ct / 0.006)
+    mix = normalize(water, 1) + 0.35 * normalize(motor, 1) + 0.6 * normalize(rumble, 1) + 0.12 * normalize(clicks, 1)
+    return normalize(lowpass(mix, rate, 4000), 0.5)
+
+
+def car():
+    """Araba yolculuğu: motorun derin uğultusu ve asfaltın yumuşak hışırtısı"""
+    rate = NOISE_RATE
+    n = noise_len(rate)
+    t = np.arange(n) / rate
+    engine = _hum(t, 38, [(1, 1), (2, 0.7), (3, 0.3), (4, 0.15)], wobble=0.03, wobble_hz=0.05)
+    road = bandpass(colored(n, rate, 1.4), rate, 60, 1400)
+    road *= 1 + 0.12 * np.sin(2 * np.pi * t / 17) + 0.08 * np.sin(2 * np.pi * t / 29)
+    wind = bandpass(colored(n, rate, 1.0), rate, 400, 3000) * (0.5 + 0.2 * np.sin(2 * np.pi * t / 41))
+    mix = 0.35 * normalize(engine, 1) + normalize(road, 1) + 0.25 * normalize(wind, 1)
+    return normalize(lowpass(mix, rate, 3500), 0.5)
+
+
 # ---------------------------------------------------------------------------
 # Ninniler: müzik kutusu tınısı
 # ---------------------------------------------------------------------------
@@ -257,9 +320,7 @@ def encode(samples, rate, name, bitrate):
     print(f'{name}.m4a  {os.path.getsize(target) // 1024} KB')
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
-    for name, make in (
+NOISES = (
         ('beyaz-gurultu', white),
         ('pembe-gurultu', pink),
         ('kahverengi-gurultu', brown),
@@ -267,11 +328,26 @@ def main():
         ('dalgalar', waves),
         ('sss', shush),
         ('kalp-atisi', heartbeat),
-    ):
-        encode(seamless(make(), NOISE_RATE), NOISE_RATE, name, '64k')
-    encode(render(BRAHMS, 66), MUSIC_RATE, 'ninni-brahms', '96k')
-    encode(render(TWINKLE, 80), MUSIC_RATE, 'ninni-yildiz', '96k')
+        ('sac-kurutma', hair_dryer),
+        ('supurge', vacuum),
+        ('camasir-makinesi', washing_machine),
+        ('araba', car),
+)
+
+
+def main(only=None):
+    """Hepsini ya da sadece adı verilenleri üretir: python3 scripts/generate-sounds.py araba supurge"""
+    os.makedirs(OUT, exist_ok=True)
+    for name, make in NOISES:
+        if not only or name in only:
+            encode(seamless(make(), NOISE_RATE), NOISE_RATE, name, '64k')
+    if not only or 'ninni-brahms' in only:
+        encode(render(BRAHMS, 66), MUSIC_RATE, 'ninni-brahms', '96k')
+    if not only or 'ninni-yildiz' in only:
+        encode(render(TWINKLE, 80), MUSIC_RATE, 'ninni-yildiz', '96k')
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+
+    main(set(sys.argv[1:]) or None)
