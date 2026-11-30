@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "planVersion": "2026.11e-egitmen",
+  "planVersion": "2026.12a-egitmen",
   "isSampleData": true,
   "sampleNotice": "ÖRNEK VERİ: 3–36 ay değerleri bir uyku eğitmeni tablosundan, 0–3 ay değerleri Cleveland Clinic, Sleep Foundation ve Huckleberry aralıklarından alınmıştır; uzman tarafından henüz gözden geçirilmemiştir.",
   "reviewedBy": null,
@@ -506,10 +506,10 @@
         "min": 225,
         "max": 255
       },
-      "typicalNapMin": 90,
-      "maxNapMin": 90,
+      "typicalNapMin": 120,
+      "maxNapMin": 120,
       "napMaxMin": [
-        90,
+        120,
         90
       ],
       "shortNapThresholdMin": 40,
@@ -554,10 +554,10 @@
         "min": 240,
         "max": 270
       },
-      "typicalNapMin": 90,
-      "maxNapMin": 90,
+      "typicalNapMin": 120,
+      "maxNapMin": 120,
       "napMaxMin": [
-        90,
+        120,
         90
       ],
       "shortNapThresholdMin": 40,
@@ -571,7 +571,7 @@
       },
       "daytimeSleepHours": {
         "min": 2,
-        "max": 3
+        "max": 3.5
       }
     },
     {

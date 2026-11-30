@@ -42,9 +42,10 @@ export function getActions(day: DayLog, next: NextAction, shortNapWait: ShortNap
       return { primary: 'wokeUp', secondary: [] };
     case 'night':
       if (!last?.asleepAt) return { primary: 'fellAsleep', secondary: ['cancelPutDown'] };
+      // Gece uyanışları artık kaydedilmiyor (1.1); eski kayıtta açık bir uyanış varsa kapatılabilsin.
       return openNightWaking(day)
         ? { primary: 'backAsleep', secondary: ['morningWoke'] }
-        : { primary: 'nightWoke', secondary: ['morningWoke'] };
+        : { primary: 'morningWoke', secondary: [] };
   }
 }
 
