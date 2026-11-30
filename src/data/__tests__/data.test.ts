@@ -223,3 +223,21 @@ describe('uyku yeri ve etiketler kaydı', () => {
     expect(back?.at(-1)?.tags).toBeUndefined();
   });
 });
+
+describe('ses kayıtları listesi', () => {
+  it('kayıtları saklar, bozuk girdileri atlar, tümünü sil ile temizlenir', () => {
+    const store = createMemoryStore();
+    const settings = createSettings(store);
+    expect(settings.getRecordings()).toEqual([]);
+    const rec = { id: 'abc-12', title: 'Benim ninnim 1', createdAt: 1, durationSec: 42 };
+    settings.setRecordings([rec]);
+    expect(createSettings(store).getRecordings()).toEqual([rec]);
+    store.setItemSync('music.recordings', JSON.stringify([rec, { id: '../kötü', title: '' }]));
+    expect(settings.getRecordings()).toEqual([rec]);
+    store.setItemSync('music.recordings', '{bozuk');
+    expect(settings.getRecordings()).toEqual([]);
+    settings.setRecordings([rec]);
+    settings.clear();
+    expect(settings.getRecordings()).toEqual([]);
+  });
+});

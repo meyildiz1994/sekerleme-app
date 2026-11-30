@@ -5,6 +5,7 @@ import { bundledSleepPlan } from '@/core/plan/default-plan';
 import { deleteAllData, exportAllData, listDays, toBirthInfo } from '@/data';
 import { useData } from '@/data/DatabaseProvider';
 import { notificationService } from '@/services/notifications';
+import { deleteAllRecordingFiles } from '@/services/recordings';
 import { sharePdf, shareTextFile, type ShareResult } from '@/services/share';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
@@ -57,6 +58,7 @@ export function useDataActions() {
     } catch {
       // Bildirim izni yoksa ya da web önizlemesindeysek silinecek bildirim de yoktur
     }
+    deleteAllRecordingFiles();
     deleteAllData(db, settings);
     reset();
   }, [db, settings, reset]);
