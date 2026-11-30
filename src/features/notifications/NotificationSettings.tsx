@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import {
@@ -31,12 +32,14 @@ const LEAD_OPTIONS: Partial<Record<NotificationKind, { key: LeadKey; values: rea
 
 /** Ayarlar ekranındaki "Bildirimler" bölümü: durum, açma/kapama ve ne kadar önce. */
 export function NotificationSettings() {
-  const { health, fix } = useNotifications();
+  const { health, fix, upcoming, sendTest } = useNotifications();
+  const [testSent, setTestSent] = useState(false);
   const needsFix = healthNeedsAttention(health);
   const statusText = needsFix
     ? tr.notifications.health[health as 'needsPermission' | 'blocked' | 'mayBeLate'].body
     : tr.notifications.health[health as 'ok' | 'off' | 'unsupported'];
 
+  const { colors } = useAppTheme();
   const { has } = usePremium();
   const { baby } = useProfile();
   const smart = has('smartReminders');
@@ -51,6 +54,31 @@ export function NotificationSettings() {
             onPress={() => void fix()}
           />
         ) : null}
+        {health === 'ok' || health === 'mayBeLate' ? (
+          <View style={[styles.next, { backgroundColor: colors.surfaceRaised }]}>
+            <AppText variant="label">
+              {upcoming
+                ? tr.notifications.health.nextAt(
+                    tr.notifications.content[upcoming.kind]({ ...upcoming.params, babyName: baby?.name ?? '' } as never)
+                      .title,
+                    upcoming.fireAt,
+                  )
+                : tr.notifications.health.noneYet}
+            </AppText>
+          </View>
+        ) : null}
+        {health !== 'unsupported' && health !== 'blocked' ? (
+          <Button
+            variant="soft"
+            label={tr.notifications.health.testButton}
+            onPress={() => void sendTest().then(() => setTestSent(true))}
+          />
+        ) : null}
+        {testSent ? (
+          <AppText variant="caption" tone="secondary" accessibilityLiveRegion="polite">
+            {tr.notifications.health.testSent}
+          </AppText>
+        ) : null}
         {KINDS.map((kind) => (
           <KindRow key={kind} kind={kind} />
         ))}
@@ -63,7 +91,11 @@ export function NotificationSettings() {
       </View>
       <Card style={styles.card}>
         <AppText tone="secondary">{tr.notifications.smartSectionHint(baby?.name ?? '')}</AppText>
-        {smart ? SMART_KINDS.map((kind) => <KindRow key={kind} kind={kind} />) : <PremiumLock feature="smartReminders" />}
+        {smart ? (
+          SMART_KINDS.map((kind) => <KindRow key={kind} kind={kind} />)
+        ) : (
+          <PremiumLock feature="smartReminders" />
+        )}
       </Card>
     </View>
   );
@@ -75,8 +107,15 @@ const styles = StyleSheet.create({
   card: { gap: spacing.sm },
   row: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.sm, gap: spacing.sm },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: touch.button - spacing.md },
-  smartHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, marginTop: spacing.sm },
+  smartHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    marginTop: spacing.sm,
+  },
   flex: { flex: 1 },
+  next: { borderRadius: radius.md, padding: spacing.md },
   leads: { flexDirection: 'row', gap: spacing.xs },
   lead: {
     flex: 1,
@@ -90,11 +129,15 @@ const styles = StyleSheet.create({
 /** Bir hatırlatma türü: aç/kapa ve varsa "kaç dk önce" seçimi */
 function KindRow({ kind }: { kind: NotificationKind }) {
   const { colors } = useAppTheme();
-  const { prefs, setPrefs } = useNotifications();
+  const { prefs, setPrefs, askIfNeeded } = useNotifications();
   const lead = LEAD_OPTIONS[kind];
   const on = prefs.enabled[kind];
   const hint = tr.notifications.kindHints[kind];
-  const toggle = (value: boolean) => setPrefs({ ...prefs, enabled: { ...prefs.enabled, [kind]: value } });
+  const toggle = (value: boolean) => {
+    setPrefs({ ...prefs, enabled: { ...prefs.enabled, [kind]: value } });
+    // Hatırlatma açıldıysa ve izin hiç sorulmadıysa hemen sor: yoksa açık görünür ama gelmez
+    if (value) void askIfNeeded();
+  };
   const setLead = (key: LeadKey, value: number) => setPrefs({ ...prefs, [key]: value } as NotificationPrefs);
 
   return (

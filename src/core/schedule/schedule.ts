@@ -127,8 +127,7 @@ export function planDay(day: DayLog, band: PlanBand, now: Date): PlannedDay {
     napIndex += 1;
     const window = windowFrom(cursor, wakeWindowFor(band, napIndex));
     const start = session.asleepAt ?? session.putDownAt ?? window.target;
-    const expectedWake =
-      session.wokeAt ?? addMinutes(start, plannedNapMin(band, napIndex));
+    const expectedWake = session.wokeAt ?? addMinutes(start, plannedNapMin(band, napIndex));
     naps.push({
       kind: 'nap',
       index: napIndex,
@@ -216,7 +215,11 @@ export function computeNow(
       next = { type: 'nightSleep', since: last!.asleepAt ?? last!.putDownAt! };
       break;
     case 'settling':
-      next = { type: 'settling', napIndex: plan.naps.find((n) => n.status === 'inProgress')?.index ?? null, since: last!.putDownAt! };
+      next = {
+        type: 'settling',
+        napIndex: plan.naps.find((n) => n.status === 'inProgress')?.index ?? null,
+        since: last!.putDownAt!,
+      };
       break;
     case 'napping': {
       const napIndex = plan.naps.find((n) => n.status === 'inProgress')?.index ?? completedNaps(day).length + 1;
@@ -265,7 +268,11 @@ export type NotificationKind =
   | 'activityBeforeSleep';
 
 /** Premium ile açılan akıllı hatırlatmalar */
-export const PREMIUM_NOTIFICATION_KINDS: readonly NotificationKind[] = ['feedBeforeSleep', 'activityBeforeSleep', 'wakeUpDue'];
+export const PREMIUM_NOTIFICATION_KINDS: readonly NotificationKind[] = [
+  'feedBeforeSleep',
+  'activityBeforeSleep',
+  'wakeUpDue',
+];
 
 export type PlannedNotification = {
   /** Aynı bildirim için her hesaplamada aynı kalır; planlayıcı değişmeyeni yeniden kurmaz */
@@ -287,10 +294,10 @@ export type PlannedNotification = {
 };
 
 /** "Kaydetmeyi unuttun mu?" hatırlatmasının nedeni */
-export type ForgotLogReason = 'stillSettling' | 'stillNapping' | 'noNapLogged';
+export type ForgotLogReason = 'stillSettling' | 'stillNapping' | 'noNapLogged' | 'noMorningLog';
 
 /** Unutulan kayıt hatırlatmaları için bekleme süreleri (dk) */
-export const FORGOT_LOG_AFTER = { settling: 45, napping: 60, awake: 60 } as const;
+export const FORGOT_LOG_AFTER = { settling: 45, napping: 60, awake: 60, morning: 60 } as const;
 
 export type NotificationPrefs = {
   enabled: Record<NotificationKind, boolean>;
@@ -343,6 +350,18 @@ export function buildNotifications(
   };
 
   if (next.type === 'logMorningWake' || next.type === 'nightSleep') {
+    // Sabah uyanışı girilmeden günün planı kurulamaz: tahmini uyanıştan bir saat sonra hatırlat.
+    // Gece sürerken bu, ertesi sabahın hatırlatmasıdır.
+    const wake = next.type === 'nightSleep' ? addMinutes(plan.dayStart, 24 * 60) : plan.dayStart;
+    const at = addMinutes(wake, FORGOT_LOG_AFTER.morning);
+    if (prefs.enabled.forgotLog && at > now && minutesBetween(now, at) <= NOTIFICATION_HORIZON_MIN) {
+      out.push({
+        id: `forgotLog:${localDateKey(wake)}:morning`,
+        kind: 'forgotLog',
+        fireAt: at,
+        params: { target: at, reason: 'noMorningLog' },
+      });
+    }
     return out;
   }
 
@@ -383,7 +402,11 @@ export function buildNotifications(
   // Uyku öncesi akıllı hatırlatmalar: sıradaki gündüz uykusu ve gece yatışı için.
   // Saatler plandan gelir; kayıt girildikçe plan kayar, bildirimler de yeniden kurulur.
   const beforeSleep = (key: string, target: Date, extra: Partial<PlannedNotification['params']>) => {
-    push('feedBeforeSleep', key, addMinutes(target, -prefs.feedLeadMin), { target, leadMin: prefs.feedLeadMin, ...extra });
+    push('feedBeforeSleep', key, addMinutes(target, -prefs.feedLeadMin), {
+      target,
+      leadMin: prefs.feedLeadMin,
+      ...extra,
+    });
     push('activityBeforeSleep', key, addMinutes(target, -prefs.activityLeadMin), {
       target,
       leadMin: prefs.activityLeadMin,
@@ -395,4 +418,3 @@ export function buildNotifications(
 
   return out.sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime());
 }
-

@@ -541,18 +541,26 @@ export const tr = {
         title: 'Bekleme süresi doldu',
         body: 'Tekrar dalmadıysa artık kaldırabilirsin. Dalarsa uygulamada "Tekrar uyudu"ya dokun.',
       }),
-      forgotLog: (p: { reason?: 'stillSettling' | 'stillNapping' | 'noNapLogged' }) =>
-        p.reason === 'stillSettling'
+      forgotLog: (p: { reason?: 'stillSettling' | 'stillNapping' | 'noNapLogged' | 'noMorningLog' }) =>
+        p.reason === 'noMorningLog'
           ? {
-              title: 'Uyudu mu?',
-              body: 'Yatırdığından beri epey oldu. Uyuduysa "Uyudu"ya dokun, saatini sonra düzeltebilirsin.',
+              title: 'Günaydın! Uyandı mı?',
+              body: 'Sabah uyanışını kaydet, günün uyku saatleri ve hatırlatmaları hazırlansın.',
             }
-          : p.reason === 'stillNapping'
-            ? { title: 'Hâlâ uyuyor mu?', body: 'Uyandıysa "Uyandı"yı kaydetmeyi unutma; plan buna göre güncellenir.' }
-            : {
-                title: 'Bir uyku kaçmış olabilir',
-                body: 'Uyuduysa Günlük\'ten "Unutulan uykuyu ekle" ile ekleyebilirsin.',
-              },
+          : p.reason === 'stillSettling'
+            ? {
+                title: 'Uyudu mu?',
+                body: 'Yatırdığından beri epey oldu. Uyuduysa "Uyudu"ya dokun, saatini sonra düzeltebilirsin.',
+              }
+            : p.reason === 'stillNapping'
+              ? {
+                  title: 'Hâlâ uyuyor mu?',
+                  body: 'Uyandıysa "Uyandı"yı kaydetmeyi unutma; plan buna göre güncellenir.',
+                }
+              : {
+                  title: 'Bir uyku kaçmış olabilir',
+                  body: 'Uyuduysa Günlük\'ten "Unutulan uykuyu ekle" ile ekleyebilirsin.',
+                },
     },
     // Ayarlar ekranı
     section: 'Bildirimler',
@@ -566,6 +574,7 @@ export const tr = {
       activityBeforeSleep: 'Uyku öncesi hareket zamanı',
     },
     kindHints: {
+      forgotLog: 'Sabah uyanışı ya da bir uyku kaydedilmediyse hatırlatır',
       feedBeforeSleep: 'Her uykudan ve gece yatışından önce son beslenme hatırlatması',
       activityBeforeSleep: 'Uykudan önce biraz oyun, sonra sakinleşme',
       wakeUpDue: 'Uyku, yaşına göre en uzun süresine ulaşınca',
@@ -602,6 +611,13 @@ export const tr = {
         action: 'İzni aç',
       },
       ok: 'Hatırlatmalar açık ve zamanında gelecek.',
+      nextAt: (title: string, at: Date) => `Sıradaki bildirim: ${tr.clock(at)} · ${title}`,
+      noneYet:
+        'Şu an kurulu bildirim yok. Sabah uyanışını ve uykuları kaydettikçe sıradaki uyku için hatırlatma kurulur.',
+      testButton: 'Deneme bildirimi gönder',
+      testSent: 'Birkaç saniye içinde bir deneme bildirimi gelecek. Gelmezse telefonun bildirim ayarlarına bak.',
+      testTitle: 'Şekerleme bildirimleri çalışıyor',
+      testBody: 'Hatırlatmalar bu şekilde gelecek. Uygulamayı kapatsan da gelir.',
       off: 'Tüm hatırlatmalar kapalı.',
       unsupported: 'Bildirimler telefonda çalışır, web önizlemesinde gösterilmez.',
       dismiss: 'Şimdi değil',

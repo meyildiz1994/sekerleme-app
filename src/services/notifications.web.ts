@@ -9,4 +9,5 @@ export const notificationService: NotificationService = {
   sync: async () => {},
   cancelAll: async () => {},
   openSystemSettings: async () => {},
+  sendTest: async () => {},
 };

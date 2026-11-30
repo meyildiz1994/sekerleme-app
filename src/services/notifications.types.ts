@@ -15,4 +15,6 @@ export type NotificationService = {
   /** Uygulamanın kurduğu tüm bildirimleri kaldırır (tüm verilerimi sil, bildirimler kapalı) */
   cancelAll(): Promise<void>;
   openSystemSettings(): Promise<void>;
+  /** Birkaç saniye sonra gelen deneme bildirimi */
+  sendTest(title: string, body: string): Promise<void>;
 };

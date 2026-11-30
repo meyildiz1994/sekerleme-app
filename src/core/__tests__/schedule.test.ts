@@ -159,7 +159,9 @@ describe('buildNotifications', () => {
     const awake = forgot(morning, at('08:00'));
     const next = computeNow(morning, band6m, at('08:00')).next;
     expect(awake?.params.reason).toBe('noNapLogged');
-    expect(next.type === 'nextNap' && awake?.fireAt.getTime()).toBe(next.type === 'nextNap' && next.windowEnd.getTime() + 60 * 60_000);
+    expect(next.type === 'nextNap' && awake?.fireAt.getTime()).toBe(
+      next.type === 'nextNap' && next.windowEnd.getTime() + 60 * 60_000,
+    );
 
     // Yatırıldı ama "Uyudu" yok: 45 dk sonra
     const settling = run([{ type: 'putDown', at: at('09:10'), kind: 'nap', id: 'n1' }], morning);
@@ -171,12 +173,41 @@ describe('buildNotifications', () => {
     const napping = run([{ type: 'fellAsleep', at: at('09:20') }], settling);
     const n = forgot(napping, at('09:30'));
     expect(n?.params.reason).toBe('stillNapping');
-    const wake = buildNotifications(computeNow(napping, band6m, at('09:30')), at('09:30')).find((x) => x.kind === 'wakeUpDue');
+    const wake = buildNotifications(computeNow(napping, band6m, at('09:30')), at('09:30')).find(
+      (x) => x.kind === 'wakeUpDue',
+    );
     expect(n && wake && n.fireAt.getTime() - wake.fireAt.getTime()).toBe(60 * 60_000);
   });
 
-  it('gün başlamadıysa ya da gece uykusundaysa bildirim kurmaz', () => {
-    expect(buildNotifications(computeNow(emptyDay(), band6m, at('06:00')), at('06:00'))).toHaveLength(0);
+  it('gün başlamadıysa yalnızca sabah uyanışını kaydet hatırlatması kurar', () => {
+    const now = at('06:00');
+    const state = computeNow(emptyDay(), band6m, now);
+    const list = buildNotifications(state, now);
+    expect(list).toHaveLength(1);
+    expect(list[0].kind).toBe('forgotLog');
+    expect(list[0].params.reason).toBe('noMorningLog');
+    expect(list[0].fireAt.getTime() - state.plan.dayStart.getTime()).toBe(60 * 60_000);
+  });
+
+  it('gece uykusundayken ertesi sabah için tek hatırlatma kurar', () => {
+    const day = run([
+      { type: 'morningWoke', at: at('07:00') },
+      { type: 'putDown', at: at('19:00'), kind: 'night', id: 'night' },
+    ]);
+    const now = at('19:05');
+    const list = buildNotifications(computeNow(day, band6m, now), now);
+    expect(list).toHaveLength(1);
+    expect(list[0].params.reason).toBe('noMorningLog');
+    expect(list[0].fireAt.getTime() - at('07:00').getTime()).toBe(25 * 60 * 60_000);
+  });
+
+  it('kayıt unutma hatırlatması kapalıysa sabah hatırlatması da kurulmaz', () => {
+    const now = at('06:00');
+    const prefs = {
+      ...DEFAULT_NOTIFICATION_PREFS,
+      enabled: { ...DEFAULT_NOTIFICATION_PREFS.enabled, forgotLog: false },
+    };
+    expect(buildNotifications(computeNow(emptyDay(), band6m, now), now, prefs)).toHaveLength(0);
   });
 });
 
@@ -248,7 +279,10 @@ describe('uyanıklık pencereleri (test kullanıcısı geri bildirimi)', () => {
   it('ebeveynin farkı tüm pencerelere eklenir', () => {
     const band = selectBand(bundledSleepPlan, 9);
     const longer = withWakeWindowOffset(band, 15);
-    expect(longer.wakeWindowsMin[1]).toEqual({ min: band.wakeWindowsMin[1].min + 15, max: band.wakeWindowsMin[1].max + 15 });
+    expect(longer.wakeWindowsMin[1]).toEqual({
+      min: band.wakeWindowsMin[1].min + 15,
+      max: band.wakeWindowsMin[1].max + 15,
+    });
     expect(longer.bedtimeWakeWindowMin.min).toBe(band.bedtimeWakeWindowMin.min + 15);
     expect(withWakeWindowOffset(band, 0)).toBe(band);
   });

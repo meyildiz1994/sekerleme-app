@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useData } from '@/data/DatabaseProvider';
 import { PremiumBadge } from '@/features/monetization/PremiumLock';
+import { useNotifications } from '@/features/notifications/NotificationsProvider';
 import { tr } from '@/i18n/tr';
 import { AppText, Button, Mascot, radius, spacing, useAppTheme } from '@/ui';
 
@@ -12,6 +13,7 @@ import { AppText, Button, Mascot, radius, spacing, useAppTheme } from '@/ui';
 export default function TourScreen() {
   const { colors } = useAppTheme();
   const { settings } = useData();
+  const { askIfNeeded } = useNotifications();
   const [index, setIndex] = useState(0);
   const pages = tr.tour.pages;
   const page = pages[index];
@@ -21,6 +23,8 @@ export default function TourScreen() {
     settings.setTourSeen();
     if (router.canGoBack()) router.back();
     else router.replace('/');
+    // Tanıtım bitince bildirim izni sorulur (bir kez); reddedilirse Şimdi ekranı ve Ayarlar uyarır
+    void askIfNeeded();
   };
 
   return (
