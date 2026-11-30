@@ -517,7 +517,8 @@ export const tr = {
       wakeUpDue: 'Uyku, yaşına göre en uzun süresine ulaşınca',
     } as Partial<Record<string, string>>,
     smartSection: 'Akıllı hatırlatmalar',
-    smartSectionHint: (name: string) => `Planına göre ${possessive(name)} günü için hatırlatmalar. Saatler plan değiştikçe kendiliğinden güncellenir.`,
+    smartSectionHint: (name: string) =>
+      `${name ? `${possessive(name)} planına` : 'Bebeğinin planına'} göre uyku öncesi hatırlatmalar. Saatler plan değiştikçe kendiliğinden güncellenir.`,
     leadTime: (minutes: number) => `${minutes} dk önce`,
     // Kısa uyku bekleme süresi (Ayarlar)
     shortNapSection: 'Kısa uyku',

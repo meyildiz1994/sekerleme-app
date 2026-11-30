@@ -96,7 +96,8 @@ export function explainTiming(state: NowState, ageMonths: number): string | null
   if (before) wokeAt = before.status === 'done' ? before.expectedWake : null;
   else wokeAt = plan.isEstimate ? null : plan.dayStart;
   if (!wokeAt) return null;
-  const awake = minutesBetween(wokeAt, next.target);
+  // Saniyeler ve 5 dakikalık yuvarlama "2 sa 59 dk" gibi garip süreler çıkarmasın
+  const awake = Math.round(minutesBetween(wokeAt, next.target) / 5) * 5;
   if (awake <= 0) return null;
   return tr.now.explain({
     wokeAt: tr.clock(wokeAt),

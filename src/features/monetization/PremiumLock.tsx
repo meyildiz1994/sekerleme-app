@@ -8,6 +8,7 @@ import { AppText, radius, spacing, useAppTheme } from '@/ui';
 import { usePremium } from './PremiumProvider';
 
 const SPARKLE = { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' } as const;
+const CHEVRON = { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' } as const;
 const LOCK = { ios: 'lock.fill', android: 'lock', web: 'lock' } as const;
 
 /** Küçük "Premium" etiketi: başlıkların yanında, özelliğin Premium olduğunu gösterir. */
@@ -44,7 +45,7 @@ export function PremiumLock({ feature }: { feature: PremiumFeature }) {
         <AppText tone="secondary">{tr.premium.locks[feature]}</AppText>
         <AppText variant="label">{tr.premium.lockAction}</AppText>
       </View>
-      <PremiumBadge />
+      <SymbolView name={CHEVRON} size={14} tintColor={colors.textSecondary} />
     </Pressable>
   );
 }
