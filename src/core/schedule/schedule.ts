@@ -89,6 +89,18 @@ function bedtimeWindow(band: PlanBand, lastWake: Date, dayDate: Date): TimeWindo
   };
 }
 
+/** n. gündüz uykusunun en uzun süresi (dk). Bantta uyku başına süre yoksa genel en uzun süre. */
+export function napMaxFor(band: PlanBand, napIndex: number): number {
+  const list = band.napMaxMin;
+  if (!list || list.length === 0) return band.maxNapMin;
+  return list[Math.min(napIndex - 1, list.length - 1)];
+}
+
+/** Planlanan uykunun tahmini süresi: uyku başına süre varsa onun tamamı, yoksa tipik süre */
+function plannedNapMin(band: PlanBand, napIndex: number): number {
+  return band.napMaxMin ? napMaxFor(band, napIndex) : Math.min(band.typicalNapMin, band.maxNapMin);
+}
+
 function wakeWindowFor(band: PlanBand, napIndex: number) {
   const list = band.wakeWindowsMin;
   return list[Math.min(napIndex - 1, list.length - 1)] ?? band.bedtimeWakeWindowMin;
@@ -116,7 +128,7 @@ export function planDay(day: DayLog, band: PlanBand, now: Date): PlannedDay {
     const window = windowFrom(cursor, wakeWindowFor(band, napIndex));
     const start = session.asleepAt ?? session.putDownAt ?? window.target;
     const expectedWake =
-      session.wokeAt ?? addMinutes(start, Math.min(band.typicalNapMin, band.maxNapMin));
+      session.wokeAt ?? addMinutes(start, plannedNapMin(band, napIndex));
     naps.push({
       kind: 'nap',
       index: napIndex,
@@ -140,8 +152,9 @@ export function planDay(day: DayLog, band: PlanBand, now: Date): PlannedDay {
 
       let napMinutes: number;
       let isCatnap = false;
-      if (fits(window.target, band.typicalNapMin)) {
-        napMinutes = band.typicalNapMin;
+      const planned = plannedNapMin(band, napIndex + 1);
+      if (fits(window.target, planned)) {
+        napMinutes = planned;
       } else if (
         // Uyku yapılmazsa akşama kadar uyanıklık önerilen en uzun süreyi aşıyor:
         // uyanıklık penceresinin başında kısa bir köprü uykusu önerilir.
@@ -206,10 +219,11 @@ export function computeNow(
       next = { type: 'settling', napIndex: plan.naps.find((n) => n.status === 'inProgress')?.index ?? null, since: last!.putDownAt! };
       break;
     case 'napping': {
-      const wakeBy = addMinutes(last!.asleepAt!, band.maxNapMin);
+      const napIndex = plan.naps.find((n) => n.status === 'inProgress')?.index ?? completedNaps(day).length + 1;
+      const wakeBy = addMinutes(last!.asleepAt!, napMaxFor(band, napIndex));
       next = {
         type: 'napInProgress',
-        napIndex: plan.naps.find((n) => n.status === 'inProgress')?.index ?? completedNaps(day).length + 1,
+        napIndex,
         asleepAt: last!.asleepAt!,
         wakeBy,
         minutesUntilWakeBy: minutesBetween(now, wakeBy),

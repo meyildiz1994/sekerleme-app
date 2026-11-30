@@ -39,8 +39,9 @@ describe('computeNow: 6 aylık bebek (örnek veri, bant m6)', () => {
     const state = computeNow(day, band6m, at('10:00'));
     expect(state.next).toMatchObject({ type: 'napInProgress', napIndex: 1 });
     if (state.next.type === 'napInProgress') {
-      expect(hhmm(state.next.wakeBy)).toBe('11:20');
-      expect(state.next.minutesUntilWakeBy).toBe(80);
+      // 6 ayda 1. uyku en fazla 1,5 saat: 09:20 + 1:30 = 10:50
+      expect(hhmm(state.next.wakeBy)).toBe('10:50');
+      expect(state.next.minutesUntilWakeBy).toBe(50);
     }
   });
 
@@ -52,9 +53,9 @@ describe('computeNow: 6 aylık bebek (örnek veri, bant m6)', () => {
       { type: 'wokeUp', at: at('10:40') },
     ]);
     const state = computeNow(day, band6m, at('11:00'));
-    // 2. uyanıklık 135–165 dk, orta 150 → 10:40 + 2:30 = 13:10
+    // 6 ayda 1. uykudan sonra 2 sa 15 dk uyanıklık → 10:40 + 2:15 = 12:55
     expect(state.next).toMatchObject({ type: 'nextNap', napIndex: 2 });
-    if (state.next.type === 'nextNap') expect(hhmm(state.next.target)).toBe('13:10');
+    if (state.next.type === 'nextNap') expect(hhmm(state.next.target)).toBe('12:55');
   });
 
   it('kalan uyku sığmıyorsa sıradaki adım akşam yatışıdır ve yatış aralık içindedir', () => {
@@ -66,8 +67,11 @@ describe('computeNow: 6 aylık bebek (örnek veri, bant m6)', () => {
       { type: 'putDown', at: at('13:15'), kind: 'nap', id: 'n2' },
       { type: 'fellAsleep', at: at('13:20') },
       { type: 'wokeUp', at: at('14:50') },
+      { type: 'putDown', at: at('17:20'), kind: 'nap', id: 'n3' },
+      { type: 'fellAsleep', at: at('17:20') },
+      { type: 'wokeUp', at: at('17:50') },
     ]);
-    const state = computeNow(day, band6m, at('15:00'));
+    const state = computeNow(day, band6m, at('18:00'));
     expect(state.next.type).toBe('bedtime');
     const bed = state.plan.bedtime.target;
     expect(bed >= atLocalTime(bed, band6m.bedtime.earliest)).toBe(true);
@@ -126,7 +130,7 @@ describe('buildNotifications', () => {
     ]);
     const now = at('09:30');
     const wake = buildNotifications(computeNow(day, band6m, now), now).find((n) => n.kind === 'wakeUpDue');
-    expect(wake && hhmm(wake.fireAt)).toBe('11:20');
+    expect(wake && hhmm(wake.fireAt)).toBe('10:50');
   });
 
   it('kapatılan bildirim türünü kurmaz, geçmiş saate kurmaz', () => {
@@ -207,7 +211,7 @@ describe('her yaş bandında "ideal gün" simülasyonu', () => {
 });
 
 describe('uyanıklık pencereleri (test kullanıcısı geri bildirimi)', () => {
-  it('9 aylıkta 11:26 uyanışından sonra 2. uyku 3 sa 15 dk sonra: 14:40', () => {
+  it('9 aylıkta 11:26 uyanışından sonra 2. uyku 3,5 saat sonra: 14:55 (eğitmen tablosu)', () => {
     const band = selectBand(bundledSleepPlan, 9);
     const day = run([
       { type: 'morningWoke', at: at('06:50') },
@@ -217,7 +221,7 @@ describe('uyanıklık pencereleri (test kullanıcısı geri bildirimi)', () => {
     ]);
     const state = computeNow(day, band, at('11:30'));
     expect(state.next).toMatchObject({ type: 'nextNap', napIndex: 2 });
-    if (state.next.type === 'nextNap') expect(hhmm(state.next.target)).toBe('14:40');
+    if (state.next.type === 'nextNap') expect(hhmm(state.next.target)).toBe('14:55');
   });
 
   it('pencereler gün içinde uzar ve yaşla birlikte kısalmaz', () => {
@@ -225,7 +229,10 @@ describe('uyanıklık pencereleri (test kullanıcısı geri bildirimi)', () => {
       const mids = [...band.wakeWindowsMin, band.bedtimeWakeWindowMin].map((r) => r.min + r.max);
       for (let i = 1; i < mids.length; i++) expect(mids[i]).toBeGreaterThanOrEqual(mids[i - 1]);
     }
-    const sorted = [...bundledSleepPlan.bands].sort((a, b) => a.ageMonths.from - b.ageMonths.from);
+    // 3. aydan itibaren eğitmen tablosu; 0–3 ay eski verisiyle aralarında kopukluk var (Emre'ye soruldu)
+    const sorted = [...bundledSleepPlan.bands]
+      .filter((b) => b.ageMonths.from >= 3)
+      .sort((a, b) => a.ageMonths.from - b.ageMonths.from);
     for (let i = 1; i < sorted.length; i++) {
       expect(sorted[i].wakeWindowsMin[0].min).toBeGreaterThanOrEqual(sorted[i - 1].wakeWindowsMin[0].min);
     }
