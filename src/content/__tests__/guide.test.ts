@@ -4,8 +4,8 @@ import { tr } from '@/i18n/tr';
 import { BUNDLED_GUIDE, GUIDE_PACK_URL } from '../guide';
 
 describe('paketle gelen Rehber içeriği', () => {
-  it('geçerli ve örnek veri olarak işaretli', () => {
-    expect(BUNDLED_GUIDE.sample).toBe(true);
+  it('geçerli ve yayın içeriği (örnek değil)', () => {
+    expect(BUNDLED_GUIDE.sample).toBe(false);
     expect(GUIDE_PACK_URL.startsWith('https://')).toBe(true);
   });
 
