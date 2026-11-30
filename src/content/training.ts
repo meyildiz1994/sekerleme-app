@@ -133,7 +133,7 @@ export const PREP_CHECKLIST: TrainingStep[] = [
   },
   { id: 'oda', text: 'Oda karanlık, serin ve sessiz; istersen beyaz gürültü' },
   { id: 'plan', text: 'Gündüz uykuları ve yatma saati Şekerleme planına göre' },
-  { id: 'rutin', text: 'Her gece aynı sırayla yapılacak 20–30 dakikalık rutin seçildi' },
+  { id: 'rutin', text: 'Her gece aynı sırayla yapılacak akşam rutini seçildi: pijama, son beslenme, hareketli oyun, ninni' },
   {
     id: 'ninni',
     text: 'Yatağa koyarken çalacağın tek bir ninni seçildi',
@@ -159,14 +159,18 @@ export const DAILY_STEPS: TrainingStep[] = [
     why: 'Uzayan gündüz uykusu akşam yatışını zorlaştırır. Süre dolunca uyandır.',
   },
   {
-    id: 'beslenme',
-    text: 'Yatmadan 1 saat önce son beslenme, sonra hareketli oyun',
-    why: 'Beslenme ile uyku arasındaki bağı koparır.',
+    id: 'rutin',
+    text: 'Aynı sırayla rutin: pijama, son beslenme, hareketli oyun, ninni, "iyi geceler"',
   },
   {
-    id: 'rutin',
-    text: 'Banyo yatıştan 40–50 dakika önce bitsin; sonra aynı sırayla pijama, kitap, "iyi geceler"',
-    why: 'Banyodan sonra vücut ısısı düşerken uyku gelir; bunun için 40–50 dakika gerekir.',
+    id: 'banyo',
+    text: 'Banyo rutinin parçası değil; yapacaksan yatıştan 1 saat önce bitsin',
+    why: 'Banyo büyük çocuklarda uykuyu açabilir, küçüklerde uyku getirebilir. Bu yüzden rutinden ayrı ve yatıştan uzak tutulur.',
+  },
+  {
+    id: 'beslenme',
+    text: 'Son beslenme yatıştan yarım saat önce bitsin, son yarım saat hareketli oyun',
+    why: 'Örnek akşam: 18:30 banyo, 18:50 pijama, 19:30\'a kadar beslenme, 20:00\'a kadar hareket, 20:00 yatış. Emekleme, ayağa kalkma, oyun halısı gibi el ve ayakların çalıştığı hareketlerle fazla enerji atılır; puset, mama sandalyesi ya da kucakta değil. Beslenme ile uyku arasındaki bağ da kopar.',
   },
   { id: 'ninni', text: 'Yatağa koyarken hep aynı ninniyi kısık sesle çal' },
   {
@@ -185,10 +189,10 @@ export const TRAINING_DAYS: TrainingDay[] = [
     day: 1,
     title: 'Başlıyoruz',
     steps: [
-      { id: 'tam-rutin', text: 'Rutini ilk kez tam haliyle uygula: banyo yatıştan 40–50 dakika önce bitsin' },
+      { id: 'tam-rutin', text: 'Rutini ilk kez tam haliyle uygula, süresini not et' },
       {
         id: 'eski-aliskanlik',
-        text: 'Beslenmeyi rutinin başına al; yatağa uyanıkken yatır',
+        text: 'Beslenmeyi yatıştan yarım saat önce bitir; yatağa uyanıkken yatır',
         why: 'Emerek ya da sallanarak uyuyan bebek gece uyanınca aynı şeyi bekler.',
       },
       {
@@ -251,7 +255,7 @@ export const TRAINING_DAYS: TrainingDay[] = [
     title: 'Tekrar',
     steps: [
       { id: 'tekrar', text: 'Dünkü adımları tekrar et' },
-      { id: 'sure', text: 'Rutinin süresine bak: 30 dakikayı geçiyorsa kısalt' },
+      { id: 'sure', text: 'Saatlere bak: beslenme yarım saat önce, banyo varsa 1 saat önce bitiyor mu?' },
     ],
   },
   {

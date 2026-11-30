@@ -332,7 +332,7 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   },
   putDownLeadMin: 10,
   bedtimeLeadMin: 15,
-  feedLeadMin: 60,
+  feedLeadMin: 45,
   activityLeadMin: 30,
 };
 

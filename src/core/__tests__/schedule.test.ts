@@ -316,17 +316,17 @@ describe('uyanıklık pencereleri (test kullanıcısı geri bildirimi)', () => {
 describe('akıllı hatırlatmalar (premium)', () => {
   const band9 = selectBand(bundledSleepPlan, 9);
 
-  it('uykudan 1 saat önce beslenme, 30 dk önce hareket hatırlatması kurar; gece yatışı için de', () => {
+  it('uykudan 45 dk önce beslenme (yarım saat önce bitsin), 30 dk önce hareket hatırlatması kurar; gece yatışı için de', () => {
     const day = run([{ type: 'morningWoke', at: at('07:00') }]);
     const now = at('07:05');
     const list = buildNotifications(computeNow(day, band9, now), now);
-    // 9 ay: 07:00 + 3 sa = 10:00 → beslenme 09:00, hareket 09:30
+    // 9 ay: 07:00 + 3 sa = 10:00 → beslenme 09:15, hareket 09:30
     const nap = list.filter((n) => n.id.endsWith(':nap1') && n.kind !== 'putDownSoon' && n.kind !== 'forgotLog');
     expect(nap.map((n) => [n.kind, hhmm(n.fireAt)])).toEqual([
-      ['feedBeforeSleep', '09:00'],
+      ['feedBeforeSleep', '09:15'],
       ['activityBeforeSleep', '09:30'],
     ]);
-    expect(nap[0].params).toMatchObject({ napIndex: 1, leadMin: 60 });
+    expect(nap[0].params).toMatchObject({ napIndex: 1, leadMin: 45 });
     const bed = list.filter((n) => n.id.endsWith(':bed') && n.kind !== 'bedtimeSoon');
     expect(bed.map((n) => n.kind)).toEqual(['feedBeforeSleep', 'activityBeforeSleep']);
     expect(bed[0].params.bedtime).toBe(true);
@@ -339,8 +339,8 @@ describe('akıllı hatırlatmalar (premium)', () => {
     const feedA = a.find((n) => n.kind === 'feedBeforeSleep' && n.id.endsWith(':nap1'));
     const feedB = b.find((n) => n.kind === 'feedBeforeSleep' && n.id.endsWith(':nap1'));
     expect(feedA?.id).toBe(feedB?.id);
-    expect(hhmm(feedA!.fireAt)).toBe('09:00');
-    expect(hhmm(feedB!.fireAt)).toBe('09:30');
+    expect(hhmm(feedA!.fireAt)).toBe('09:15');
+    expect(hhmm(feedB!.fireAt)).toBe('09:45');
   });
 
   it('süreler ayarlardan değişir ve tür kapatılabilir', () => {

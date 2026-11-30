@@ -520,9 +520,9 @@ export const tr = {
         babyName?: string;
       }) => ({
         title: 'Uyku öncesi beslenme',
-        body: `${possessive(p.babyName ?? '')} uyku öncesi beslenmesi için son ${tr.duration(p.leadMin ?? 60)}. ${
-          p.bedtime ? 'Gece yatışı' : `${p.napIndex ?? ''}. uyku`
-        } ${tr.clock(p.target)} civarında.`,
+        body: `${possessive(p.babyName ?? '')} son beslenme zamanı. Beslenme uykudan yarım saat önce, ${tr.clock(
+          new Date(p.target.getTime() - 30 * 60_000),
+        )} gibi bitsin. ${p.bedtime ? 'Gece yatışı' : `${p.napIndex ?? ''}. uyku`} ${tr.clock(p.target)} civarında.`,
       }),
       activityBeforeSleep: (p: {
         napIndex?: number;
@@ -532,7 +532,7 @@ export const tr = {
         babyName?: string;
       }) => ({
         title: 'Hareket zamanı',
-        body: `${possessive(p.babyName ?? '')} uyku öncesi hareket zamanı. Biraz oynayın, son dakikalarda ışığı ve sesi azaltıp sakinleşin. ${
+        body: `${possessive(p.babyName ?? '')} uyku öncesi hareket zamanı: emekleme, ayağa kalkma, oyun halısı, el ve ayakların çalıştığı oyunlar. Puset, mama sandalyesi ya da kucak değil. ${
           p.bedtime ? 'Gece yatışı' : `${p.napIndex ?? ''}. uyku`
         } ${tr.clock(p.target)} civarında.`,
       }),
@@ -578,8 +578,8 @@ export const tr = {
     },
     kindHints: {
       forgotLog: 'Sabah uyanışı ya da bir uyku kaydedilmediyse hatırlatır',
-      feedBeforeSleep: 'Her uykudan ve gece yatışından önce son beslenme hatırlatması',
-      activityBeforeSleep: 'Uykudan önce biraz oyun, sonra sakinleşme',
+      feedBeforeSleep: 'Son beslenme uykudan yarım saat önce bitsin diye hatırlatır',
+      activityBeforeSleep: 'Uykudan önceki son yarım saat hareketli oyun',
       wakeUpDue: 'Gündüz uykusu en uzun süresine ulaşınca ve sabah planlanan uyanma saatinde',
     } as Partial<Record<string, string>>,
     smartSection: 'Akıllı hatırlatmalar',
