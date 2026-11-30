@@ -532,7 +532,7 @@ export const tr = {
         babyName?: string;
       }) => ({
         title: 'Hareket zamanı',
-        body: `${possessive(p.babyName ?? '')} uyku öncesi hareket zamanı: emekleme, oyun halısı, el ve ayakların çalıştığı oyunlar. Puset, mama sandalyesi ya da kucak değil. ${
+        body: `${possessive(p.babyName ?? '')} uyku öncesi hareket zamanı: emekleme, ayağa kalkma, oyun halısı, el ve ayakların çalıştığı oyunlar. Puset, mama sandalyesi ya da kucak değil. ${
           p.bedtime ? 'Gece yatışı' : `${p.napIndex ?? ''}. uyku`
         } ${tr.clock(p.target)} civarında.`,
       }),

@@ -170,7 +170,7 @@ export const DAILY_STEPS: TrainingStep[] = [
   {
     id: 'beslenme',
     text: 'Son beslenme yatıştan yarım saat önce bitsin, son yarım saat hareketli oyun',
-    why: 'Örneğin 20:00 yatış için beslenme 19:30\'da biter. Sonra emekleme, oyun halısı gibi el ve ayakların çalıştığı hareketlerle fazla enerji atılır; puset, mama sandalyesi ya da kucakta değil. Beslenme ile uyku arasındaki bağ da kopar.',
+    why: 'Örnek akşam: 18:30 banyo, 18:50 pijama, 19:30\'a kadar beslenme, 20:00\'a kadar hareket, 20:00 yatış. Emekleme, ayağa kalkma, oyun halısı gibi el ve ayakların çalıştığı hareketlerle fazla enerji atılır; puset, mama sandalyesi ya da kucakta değil. Beslenme ile uyku arasındaki bağ da kopar.',
   },
   { id: 'ninni', text: 'Yatağa koyarken hep aynı ninniyi kısık sesle çal' },
   {
