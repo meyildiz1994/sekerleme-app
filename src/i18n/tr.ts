@@ -1,4 +1,4 @@
-import { possessive } from './turkish';
+import { atClock, possessive } from './turkish';
 
 /**
  * Arayüz metinleri. Tüm görünen metinler burada durur, ekran kodunda Türkçe metin yazılmaz.
@@ -34,6 +34,13 @@ export const tr = {
       nightWoke: 'Gece uyandı',
       backAsleep: 'Tekrar uyudu',
     },
+    explainTitle: 'Neden bu saat?',
+    explain: (p: { wokeAt: string; age: string; awake: string; target: string; bedtime: boolean }) =>
+      `${atClock(p.wokeAt)} uyandı. ${p.age} bebekler bu noktada yaklaşık ${p.awake} uyanık kalabilir, bu yüzden ${
+        p.bedtime ? 'gece yatışı' : 'yatırma saati'
+      } ${p.target}.`,
+    explainAge: (months: number) => (months < 24 ? `${months} aylık` : `${Math.floor(months / 12)} yaşındaki`),
+    explainMore: 'Uyanıklık penceresi nedir?',
     status: {
       morningTitle: 'Günaydın!',
       morningBody: 'Bebek uyandığında kaydet, günün uyku planını hazırlayalım.',
@@ -336,6 +343,37 @@ export const tr = {
       licenseLine: (license: string) => `Lisans: ${license}`,
       sourceLine: (source: string) => `Kaynak: ${source}`,
     },
+  },
+  tour: {
+    skip: 'Atla',
+    next: 'İleri',
+    done: 'Başlayalım',
+    step: (i: number, n: number) => `${i}/${n}`,
+    settingsRow: 'Tanıtımı tekrar izle',
+    settingsRowHint: 'Şekerleme nasıl çalışır, 4 kısa ekran',
+    pages: [
+      {
+        mood: 'waving',
+        title: 'Uyanıklık penceresi',
+        body: 'Bebekler uyandıktan sonra belli bir süre rahatça uyanık kalabilir. Bu süre yaşla ve gün içinde uzar.',
+      },
+      {
+        mood: 'happy',
+        title: 'Saati sen hesaplama',
+        body: 'Şekerleme bebeğinin yaşına göre bir sonraki uyku saatini kendisi bulur. Şimdi ekranında hazır görürsün.',
+      },
+      {
+        mood: 'yawning',
+        title: 'Tek dokunuşla kayıt',
+        body: 'Uyuyunca "Uyudu", uyanınca "Uyandı"ya dokun. Plan gerçek saatlere göre kendiliğinden kayar.',
+      },
+      {
+        mood: 'sleeping',
+        title: 'Premium ile akıllı hatırlatmalar',
+        body: 'Uyku öncesi beslenme, hareket ve uyandırma zamanı bebeğinin adıyla gelir. Tek seferlik ödeme, abonelik yok.',
+        premium: true,
+      },
+    ] as { mood: 'waving' | 'happy' | 'yawning' | 'sleeping'; title: string; body: string; premium?: boolean }[],
   },
   premium: {
     tag: 'premium',

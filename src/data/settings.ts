@@ -51,6 +51,8 @@ const KEYS = {
   recordings: 'music.recordings',
   /** Müzik'teki "ninni kaydet" davetinin kapatıldığı an */
   recordInviteDismissed: 'state.recordInviteDismissed',
+  /** Kısa tanıtımın görüldüğü (ya da atlandığı) an */
+  tourSeen: 'state.tourSeen',
 } as const;
 
 export const ALL_SETTING_KEYS = Object.values(KEYS);
@@ -257,6 +259,12 @@ export function createSettings(store: KeyValueStore) {
     },
     setRecordInviteDismissed() {
       safeWrite(store, KEYS.recordInviteDismissed, String(Date.now()));
+    },
+    getTourSeen(): boolean {
+      return safeRead(store, KEYS.tourSeen) !== null;
+    },
+    setTourSeen() {
+      safeWrite(store, KEYS.tourSeen, String(Date.now()));
     },
     clear() {
       for (const key of ALL_SETTING_KEYS) store.removeItemSync(key);

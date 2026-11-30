@@ -10,7 +10,7 @@ import { AboutSection } from '@/features/settings/AboutSection';
 import { DataSection } from '@/features/settings/DataSection';
 import { PremiumRow } from '@/features/settings/PremiumRow';
 import { tr } from '@/i18n/tr';
-import { AppText, Card, IconButton, Mascot, radius, Screen, spacing, touch, useAppTheme, type ThemePreference } from '@/ui';
+import { AppText, Card, IconButton, ListRow, Mascot, radius, Screen, spacing, touch, useAppTheme, type ThemePreference } from '@/ui';
 
 const OPTIONS: { value: ThemePreference; label: string }[] = [
   { value: 'light', label: tr.settings.themeLight },
@@ -45,6 +45,15 @@ export default function SettingsScreen() {
       </Link>
 
       <PremiumRow />
+
+      <Card style={styles.tourCard}>
+        <ListRow
+          icon={{ ios: 'play.rectangle', android: 'slideshow', web: 'slideshow' }}
+          label={tr.tour.settingsRow}
+          description={tr.tour.settingsRowHint}
+          onPress={() => router.push('/tanitim')}
+        />
+      </Card>
 
       <AppText variant="heading" style={styles.sectionTitle}>
         {tr.settings.appearance}
@@ -96,6 +105,7 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  tourCard: { paddingVertical: spacing.xs, gap: 0 },
   babyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   babyText: { flex: 1, gap: 2 },
   sectionTitle: { paddingHorizontal: spacing.sm, marginTop: spacing.sm },

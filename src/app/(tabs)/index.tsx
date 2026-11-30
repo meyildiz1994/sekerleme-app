@@ -1,8 +1,10 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 
-import { DayTransitionError, showBedtimeRoutine, type QuickAction } from '@/core';
+import { DayTransitionError, getAge, showBedtimeRoutine, type QuickAction } from '@/core';
+import { toBirthInfo } from '@/data';
+import { useData } from '@/data/DatabaseProvider';
 import { useDay } from '@/features/day/DayProvider';
 import { BandChangeCard } from '@/features/day/BandChangeCard';
 import { BedtimeRoutine } from '@/features/day/BedtimeRoutine';
@@ -10,7 +12,7 @@ import { Countdown } from '@/features/day/Countdown';
 import { ParentCheckCard } from '@/features/day/ParentCheckCard';
 import { planShareText } from '@/features/day/sharePlan';
 import { RetimeSheet } from '@/features/day/RetimeSheet';
-import { describeStatus } from '@/features/day/status';
+import { describeStatus, explainTiming } from '@/features/day/status';
 import { Timeline } from '@/features/day/Timeline';
 import { HealthBanner } from '@/features/notifications/HealthBanner';
 import { useProfile } from '@/features/profile/ProfileProvider';
@@ -41,6 +43,15 @@ export default function NowScreen() {
   const [error, setError] = useState<string | null>(null);
   const [retimeOpen, setRetimeOpen] = useState(false);
   const status = describeStatus(state, day.log, now);
+  const explanation = baby ? explainTiming(state, getAge(toBirthInfo(baby), now).planAgeMonths) : null;
+
+  // Kurulumdan sonraki ilk açılışta kısa tanıtım (bir kez)
+  const { settings } = useData();
+  useEffect(() => {
+    if (settings.getTourSeen()) return;
+    const timer = setTimeout(() => router.push('/tanitim'), 400);
+    return () => clearTimeout(timer);
+  }, [settings]);
 
   // Kaydedildi bildirimi bir süre sonra kendiliğinden kapanır
   useEffect(() => {
@@ -121,6 +132,24 @@ export default function NowScreen() {
         ) : null}
       </View>
 
+      {explanation ? (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityHint={tr.now.explainMore}
+          onPress={() => router.push({ pathname: '/makale/[id]', params: { id: 'uyaniklik-penceresi' } })}
+          style={({ pressed }) => pressed && styles.pressed}>
+          <Card tone="soft" style={styles.explain}>
+            <AppText variant="caption" tone="secondary">
+              {tr.now.explainTitle}
+            </AppText>
+            <AppText>{explanation}</AppText>
+            <AppText variant="label" style={styles.explainLink}>
+              {tr.now.explainMore}
+            </AppText>
+          </Card>
+        </Pressable>
+      ) : null}
+
       <HealthBanner />
 
       <BandChangeCard dayKey={day.dayKey} />
@@ -152,6 +181,8 @@ export default function NowScreen() {
 }
 
 const styles = StyleSheet.create({
+  explain: { gap: spacing.xs },
+  explainLink: { textDecorationLine: 'underline' },
   status: { alignItems: 'center', paddingVertical: spacing.sm },
   mascot: { marginBottom: spacing.md },
   center: { textAlign: 'center' },

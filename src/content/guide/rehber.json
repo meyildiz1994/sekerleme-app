@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-11-30",
   "sample": false,
   "articles": [
@@ -228,6 +228,61 @@
           "title": "DSÖ: 5 yaş altı çocuklarda hareket, oturma ve uyku rehberi",
           "url": "https://www.who.int/publications/i/item/9789241550536"
         },
+        {
+          "title": "NHS: Bebeğinin uyumasına yardım etmek",
+          "url": "https://www.nhs.uk/baby/caring-for-a-newborn/helping-your-baby-to-sleep/"
+        },
+        {
+          "title": "AAP / HealthyChildren: Bebeğini uyutmak",
+          "url": "https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/Getting-Your-Baby-to-Sleep.aspx"
+        }
+      ]
+    },
+    {
+      "id": "uyaniklik-penceresi",
+      "title": "Uyanıklık penceresi nedir?",
+      "summary": "Bebeğin iki uyku arasında rahatça uyanık kalabildiği süre. Şekerleme bunu senin yerine hesaplar.",
+      "ageMonths": {
+        "from": 0,
+        "to": 37
+      },
+      "readMinutes": 2,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Uyanıklık penceresi, bebeğin uyandıktan sonra yorulmadan uyanık kalabildiği süredir. Bu süre dolmadan yatırılan bebek çoğu zaman daha kolay uykuya dalar."
+        },
+        {
+          "type": "paragraph",
+          "text": "Pencere yaşla birlikte uzar. Yenidoğanda bir saatin altındayken, bir yaşına doğru üç dört saate çıkar. Gün içinde de uzar: sabahki pencere genelde en kısa, akşam yatışından önceki en uzundur."
+        },
+        {
+          "type": "heading",
+          "text": "Şekerleme bunu nasıl kullanır?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Bebeğin uyandığında \"Uyandı\"ya dokunursun.",
+            "Uygulama yaşına göre pencereyi ekler ve bir sonraki uyku saatini gösterir.",
+            "Uyku kısa ya da uzun sürerse plan kendiliğinden kayar."
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "text": "Örnek: 9 aylık bebek 11:26'da uyandıysa, yaklaşık 3,5 saat sonra 14:55 civarında yeniden yatırmak uygun olur. Hesabı sen yapmazsın, Şimdi ekranında hazır görürsün."
+        },
+        {
+          "type": "heading",
+          "text": "Bebeğim farklıysa?"
+        },
+        {
+          "type": "paragraph",
+          "text": "Her bebek farklıdır. Uyku işaretleri önerilen saatten önce geliyorsa onlara güven. Bebeğin sürekli erken ya da geç yoruluyorsa Ayarlar'daki uyanıklık süresi ayarıyla planı biraz kaydırabilirsin."
+        }
+      ],
+      "sources": [
         {
           "title": "NHS: Bebeğinin uyumasına yardım etmek",
           "url": "https://www.nhs.uk/baby/caring-for-a-newborn/helping-your-baby-to-sleep/"

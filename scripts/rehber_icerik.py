@@ -121,6 +121,27 @@ articles = [
         'sources': src('who', 'nhs_sleep', 'aap_getsleep'),
     },
     {
+        'id': 'uyaniklik-penceresi',
+        'title': 'Uyanıklık penceresi nedir?',
+        'summary': 'Bebeğin iki uyku arasında rahatça uyanık kalabildiği süre. Şekerleme bunu senin yerine hesaplar.',
+        'ageMonths': {'from': 0, 'to': 37},
+        'readMinutes': 2,
+        'body': [
+            p('Uyanıklık penceresi, bebeğin uyandıktan sonra yorulmadan uyanık kalabildiği süredir. Bu süre dolmadan yatırılan bebek çoğu zaman daha kolay uykuya dalar.'),
+            p('Pencere yaşla birlikte uzar. Yenidoğanda bir saatin altındayken, bir yaşına doğru üç dört saate çıkar. Gün içinde de uzar: sabahki pencere genelde en kısa, akşam yatışından önceki en uzundur.'),
+            h('Şekerleme bunu nasıl kullanır?'),
+            ul(
+                'Bebeğin uyandığında "Uyandı"ya dokunursun.',
+                'Uygulama yaşına göre pencereyi ekler ve bir sonraki uyku saatini gösterir.',
+                'Uyku kısa ya da uzun sürerse plan kendiliğinden kayar.',
+            ),
+            tip('Örnek: 9 aylık bebek 11:26\'da uyandıysa, yaklaşık 3,5 saat sonra 14:55 civarında yeniden yatırmak uygun olur. Hesabı sen yapmazsın, Şimdi ekranında hazır görürsün.'),
+            h('Bebeğim farklıysa?'),
+            p('Her bebek farklıdır. Uyku işaretleri önerilen saatten önce geliyorsa onlara güven. Bebeğin sürekli erken ya da geç yoruluyorsa Ayarlar\'daki uyanıklık süresi ayarıyla planı biraz kaydırabilirsin.'),
+        ],
+        'sources': src('nhs_sleep', 'aap_getsleep'),
+    },
+    {
         'id': 'uyku-isaretleri',
         'title': 'Uyku işaretlerini tanımak',
         'summary': 'Esneme, boş bakış, göz ovuşturma. Bebeği aşırı yorulmadan yatırmanın anahtarı.',
@@ -389,7 +410,7 @@ faq = [
 
 pack = {
     'format': 1,
-    'version': 2,
+    'version': 3,
     'updatedAt': '2026-11-30',
     'sample': False,
     'articles': articles,
