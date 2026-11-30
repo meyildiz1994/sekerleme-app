@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { deleteAllData, exportAllData } from '@/data';
 import { useData } from '@/data/DatabaseProvider';
 import { notificationService } from '@/services/notifications';
+import { deleteAllRecordingFiles } from '@/services/recordings';
 import { shareTextFile, type ShareResult } from '@/services/share';
 
 import { useAppReset } from './AppReset';
@@ -33,6 +34,7 @@ export function useDataActions() {
     } catch {
       // Bildirim izni yoksa ya da web önizlemesindeysek silinecek bildirim de yoktur
     }
+    deleteAllRecordingFiles();
     deleteAllData(db, settings);
     reset();
   }, [db, settings, reset]);

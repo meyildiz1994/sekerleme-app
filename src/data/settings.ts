@@ -44,6 +44,8 @@ const KEYS = {
   adState: 'ads.state',
   /** Mağazanın son bildirdiği "reklamları kaldır" durumu; çevrimdışı açılış için */
   adsRemoved: 'purchase.adsRemoved',
+  /** Ebeveynin kendi ses kayıtları (sadece liste; ses dosyaları belge klasöründe) */
+  recordings: 'music.recordings',
 } as const;
 
 export const ALL_SETTING_KEYS = Object.values(KEYS);
@@ -57,6 +59,14 @@ const adStateSchema = z.object({
   shownDayKey: z.string().nullable(),
   shownCount: z.number().int().min(0),
 });
+
+const recordingSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: z.string().min(1).max(40),
+  createdAt: z.number(),
+  durationSec: z.number().min(0),
+});
+export type VoiceRecording = z.infer<typeof recordingSchema>;
 
 const routineSchema = z.object({ dayKey: z.string(), done: z.array(z.string()) });
 
@@ -209,6 +219,22 @@ export function createSettings(store: KeyValueStore) {
     },
     setAdsRemoved(value: boolean) {
       safeWrite(store, KEYS.adsRemoved, value ? 'true' : 'false');
+    },
+    /** Bozuk kayıtlar atlanır, diğerleri korunur */
+    getRecordings(): VoiceRecording[] {
+      try {
+        const raw = JSON.parse(safeRead(store, KEYS.recordings) ?? '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw.flatMap((r) => {
+          const parsed = recordingSchema.safeParse(r);
+          return parsed.success ? [parsed.data] : [];
+        });
+      } catch {
+        return [];
+      }
+    },
+    setRecordings(value: VoiceRecording[]) {
+      safeWrite(store, KEYS.recordings, JSON.stringify(value.map((r) => recordingSchema.parse(r))));
     },
     clear() {
       for (const key of ALL_SETTING_KEYS) store.removeItemSync(key);

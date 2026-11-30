@@ -64,8 +64,8 @@
       [
         "expo-audio",
         {
-          "microphonePermission": false,
-          "recordAudioAndroid": false,
+          "microphonePermission": "Ninniyi ya da şşş sesini kendi sesinle kaydetmek için mikrofon kullanılır. Kayıtlar yalnızca bu cihazda kalır.",
+          "recordAudioAndroid": true,
           "enableBackgroundPlayback": true
         }
       ],

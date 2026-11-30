@@ -4,7 +4,8 @@
  */
 import type { SymbolViewProps } from 'expo-symbols';
 
-export type SoundCategory = 'noise' | 'home' | 'nature' | 'lullaby';
+/** 'mine': ebeveynin kendi kayıtları (uygulamayla gelmez) */
+export type SoundCategory = 'mine' | 'noise' | 'home' | 'nature' | 'lullaby';
 
 export type Sound = {
   id: string;
@@ -13,7 +14,8 @@ export type Sound = {
   description: string;
   category: SoundCategory;
   icon: SymbolViewProps['name'];
-  source: number;
+  /** Uygulamayla gelen dosya (require) ya da cihazdaki kayıt */
+  source: number | { uri: string };
   /** Hakkında > Ses lisansları ekranındaki açıklama */
   credit: string;
 };

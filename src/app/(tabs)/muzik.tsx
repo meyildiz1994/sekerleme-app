@@ -1,10 +1,12 @@
+import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { formatRemaining } from '@/core';
-import { SLEEP_TIMER_OPTIONS, SOUNDS, type SoundCategory } from '@/content/sounds';
+import { SLEEP_TIMER_OPTIONS, SOUNDS, type Sound, type SoundCategory } from '@/content/sounds';
 import { usePlayer } from '@/features/music/PlayerProvider';
+import { RECORDING_PREFIX, useRecordings } from '@/features/music/useRecordings';
 import { tr } from '@/i18n/tr';
 import { AppText, Card, Mascot, radius, Screen, spacing, touch, useAppTheme } from '@/ui';
 
@@ -13,6 +15,46 @@ const CATEGORIES: SoundCategory[] = ['noise', 'home', 'nature', 'lullaby'];
 export default function MusicScreen() {
   const { colors } = useAppTheme();
   const { current, playing, toggle, pause, resume, timerMinutes, timerEndsAt, setTimer } = usePlayer();
+  const { sounds: mine, remove, canAdd } = useRecordings();
+  const m = tr.music.mine;
+
+  const confirmRemove = (sound: Sound) => {
+    Alert.alert(m.deleteTitle(sound.title), m.deleteBody, [
+      { text: m.cancel, style: 'cancel' },
+      {
+        text: m.deleteConfirm,
+        style: 'destructive',
+        onPress: () => {
+          if (current?.id === sound.id) pause();
+          remove(sound.id.slice(RECORDING_PREFIX.length));
+        },
+      },
+    ]);
+  };
+
+  const tile = (sound: Sound, onLongPress?: () => void) => {
+    const active = current?.id === sound.id;
+    const isPlaying = active && playing;
+    return (
+      <Pressable
+        key={sound.id}
+        accessibilityRole="button"
+        accessibilityLabel={isPlaying ? tr.music.pauseSound(sound.title) : tr.music.playSound(sound.title)}
+        accessibilityHint={onLongPress ? m.longPressHint : undefined}
+        accessibilityState={{ selected: active }}
+        onPress={() => toggle(sound)}
+        onLongPress={onLongPress}
+        style={({ pressed }) => [styles.tile, { backgroundColor: active ? colors.primary : colors.surface }, pressed && styles.pressed]}>
+        <SymbolView name={sound.icon} size={26} tintColor={active ? colors.onPrimary : colors.text} />
+        <AppText variant="label" style={{ color: active ? colors.onPrimary : colors.text }}>
+          {sound.title}
+        </AppText>
+        <AppText variant="caption" style={{ color: active ? colors.onPrimary : colors.textSecondary }}>
+          {sound.description}
+        </AppText>
+      </Pressable>
+    );
+  };
 
   return (
     <Screen title={tr.music.title}>
@@ -66,37 +108,43 @@ export default function MusicScreen() {
         )}
       </Card>
 
+      <View style={styles.section}>
+        <AppText variant="heading" style={styles.sectionTitle}>
+          {tr.music.categories.mine}
+        </AppText>
+        <AppText variant="caption" tone="secondary" style={styles.sectionTitle}>
+          {m.intro}
+        </AppText>
+        <View style={styles.grid}>
+          {mine.map((sound) => tile(sound, () => confirmRemove(sound)))}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={m.add}
+            disabled={!canAdd}
+            onPress={() => router.push('/ses-kaydet')}
+            style={({ pressed }) => [
+              styles.tile,
+              styles.addTile,
+              { borderColor: colors.border },
+              pressed && styles.pressed,
+              !canAdd && styles.disabled,
+            ]}>
+            <SymbolView name={{ ios: 'mic.badge.plus', android: 'mic', web: 'mic' }} size={26} tintColor={colors.text} />
+            <AppText variant="label">{m.add}</AppText>
+            <AppText variant="caption" tone="secondary">
+              {canAdd ? m.addHint : m.full}
+            </AppText>
+          </Pressable>
+        </View>
+      </View>
+
       {CATEGORIES.map((category) => (
         <View key={category} style={styles.section}>
           <AppText variant="heading" style={styles.sectionTitle}>
             {tr.music.categories[category]}
           </AppText>
           <View style={styles.grid}>
-            {SOUNDS.filter((s) => s.category === category).map((sound) => {
-              const active = current?.id === sound.id;
-              const isPlaying = active && playing;
-              return (
-                <Pressable
-                  key={sound.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={isPlaying ? tr.music.pauseSound(sound.title) : tr.music.playSound(sound.title)}
-                  accessibilityState={{ selected: active }}
-                  onPress={() => toggle(sound)}
-                  style={({ pressed }) => [
-                    styles.tile,
-                    { backgroundColor: active ? colors.primary : colors.surface },
-                    pressed && styles.pressed,
-                  ]}>
-                  <SymbolView name={sound.icon} size={26} tintColor={active ? colors.onPrimary : colors.text} />
-                  <AppText variant="label" style={{ color: active ? colors.onPrimary : colors.text }}>
-                    {sound.title}
-                  </AppText>
-                  <AppText variant="caption" style={{ color: active ? colors.onPrimary : colors.textSecondary }}>
-                    {sound.description}
-                  </AppText>
-                </Pressable>
-              );
-            })}
+            {SOUNDS.filter((s) => s.category === category).map((sound) => tile(sound))}
           </View>
         </View>
       ))}
@@ -139,4 +187,6 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.sm },
   tile: { width: '48.5%', borderRadius: radius.lg, padding: spacing.md, gap: 4, minHeight: 108 },
   pressed: { opacity: 0.7 },
+  addTile: { borderWidth: 1.5, borderStyle: 'dashed' },
+  disabled: { opacity: 0.5 },
 });
