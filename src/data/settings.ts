@@ -116,7 +116,7 @@ const notificationPrefsSchema = z.object({
   }),
   putDownLeadMin: leadSchema,
   bedtimeLeadMin: leadSchema,
-  feedLeadMin: z.number().int().min(0).max(120).default(60),
+  feedLeadMin: z.number().int().min(0).max(120).default(45),
   activityLeadMin: z.number().int().min(0).max(120).default(30),
 });
 

@@ -180,11 +180,11 @@ articles = [
             ul(
                 'Ilık bir banyo ya da yüz ve ellerin silinmesi; yatıştan 40–50 dakika önce bitsin',
                 'Bez değişimi ve pijama',
-                'Beslenme',
-                'Kısa bir kitap; yatağa koyarken her gece aynı ninni, kısık sesle',
-                'Işıklar kısık, sakin bir iyi geceler ve yatağa',
+                'Son beslenme; yatıştan yarım saat önce bitsin',
+                'Son yarım saat hareketli oyun: emekleme, oyun halısı (puset, mama sandalyesi ya da kucak değil)',
+                'Işıklar kısık; yatağa koyarken her gece aynı ninni, kısık sesle',
             ),
-            p('Adımların ne olduğundan çok her akşam aynı sırayla ve benzer saatte yapılması önemlidir. Toplamda 20 ile 30 dakika genelde yeterlidir.'),
+            p('Adımların ne olduğundan çok her akşam aynı sırayla ve benzer saatte yapılması önemlidir. Banyodan yatağa kadar yaklaşık 45–50 dakika sürer.'),
             h('İpuçları'),
             ul(
                 'Rutinin son adımlarını bebeğin uyuyacağı odada yap.',

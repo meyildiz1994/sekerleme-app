@@ -149,7 +149,7 @@ describe('ayarlar', () => {
     store.setItemSync('settings.notificationPrefs', JSON.stringify(old));
     expect(createSettings(store).getNotificationPrefs()).toEqual({
       ...old,
-      feedLeadMin: 60,
+      feedLeadMin: 45,
       activityLeadMin: 30,
       enabled: { ...old.enabled, forgotLog: true, feedBeforeSleep: true, activityBeforeSleep: true },
     });
