@@ -118,6 +118,7 @@ export default function NowScreen() {
                 <View key={action} style={styles.secondaryItem}>
                   <Button
                     variant="soft"
+                    layout="stacked"
                     label={tr.now.actions[action]}
                     icon={ACTION_ICONS[action]}
                     onPress={() => run(action)}
@@ -130,7 +131,7 @@ export default function NowScreen() {
       }>
       <View style={styles.status}>
         <View style={styles.mascot}>
-          <Mascot mood={status.mood} size={150} />
+          <Mascot mood={status.mood} size={120} />
         </View>
         <AppText variant="label" style={[styles.center, styles.label]}>
           {status.label}
@@ -243,8 +244,8 @@ const styles = StyleSheet.create({
   // Büyük rakamların alt boşluğu geniş: birim yazısını rakama yaklaştır
   unit: { marginTop: -spacing.md },
   center: { textAlign: 'center' },
-  secondary: { gap: spacing.sm },
-  secondaryItem: {},
+  secondary: { flexDirection: 'row', gap: spacing.sm },
+  secondaryItem: { flex: 1 },
   toast: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -13,9 +13,20 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
   size?: 'normal' | 'big';
   /** Yazının solunda küçük ikon */
   icon?: SymbolViewProps['name'];
+  /** stacked: ikon üstte, yazı altta (iki satıra kadar); yan yana kutular için */
+  layout?: 'row' | 'stacked';
 };
 
-export function Button({ label, variant = 'primary', size = 'normal', icon, onPress, disabled, ...rest }: Props) {
+export function Button({
+  label,
+  variant = 'primary',
+  size = 'normal',
+  icon,
+  layout = 'row',
+  onPress,
+  disabled,
+  ...rest
+}: Props) {
   const { colors } = useAppTheme();
   const background = { primary: colors.primary, soft: colors.surfaceRaised, text: 'transparent' }[variant];
   const color = variant === 'primary' ? colors.onPrimary : colors.text;
@@ -36,6 +47,7 @@ export function Button({ label, variant = 'primary', size = 'normal', icon, onPr
         styles.base,
         { minHeight: size === 'big' ? touch.bigAction : touch.button, backgroundColor: background },
         variant === 'text' && styles.text,
+        layout === 'stacked' && styles.stacked,
         pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] },
         disabled && { opacity: 0.35 },
       ]}
@@ -65,5 +77,12 @@ const styles = StyleSheet.create({
   },
   label: { textAlign: 'center', flexShrink: 1 },
   text: { alignSelf: 'center', minHeight: 44 },
+  stacked: {
+    flexDirection: 'column',
+    gap: spacing.xs,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+  },
   bigLabel: { fontSize: 20 },
 });

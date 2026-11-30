@@ -56,7 +56,17 @@ export function Screen({ title, headerRight, topBar, footer, scroll = true, cent
         ) : (
           <View style={[styles.body, ...body]}>{children}</View>
         )}
-        {footer ? <View style={styles.footer}>{footer}</View> : null}
+        {footer ? (
+          <View style={styles.footer}>
+            {/* İçeriğin alttan devam ettiğini hissettiren yumuşak geçiş */}
+            <LinearGradient
+              pointerEvents="none"
+              colors={[colors.background + '00', colors.background]}
+              style={styles.fade}
+            />
+            {footer}
+          </View>
+        ) : null}
       </SafeAreaView>
     </View>
   );
@@ -75,5 +85,6 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.md, flexGrow: 1 },
   centered: { justifyContent: 'center', alignItems: 'center' },
+  fade: { position: 'absolute', left: 0, right: 0, top: -spacing.xl, height: spacing.xl },
   footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm, gap: spacing.sm },
 });
