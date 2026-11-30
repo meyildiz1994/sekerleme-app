@@ -55,3 +55,18 @@ export function bandChange(plan: SleepPlan, planAgeMonthsAt: (date: Date) => num
   if (before.id !== current.id) return { when: 'recent', from: before, to: current };
   return null;
 }
+
+/** Ebeveynin ayarlayabildiği uyanıklık penceresi farkı (dk) */
+export const WAKE_WINDOW_OFFSETS = [-30, -15, 0, 15, 30] as const;
+/** Fark ne olursa olsun pencere bundan kısa olmaz (dk) */
+const MIN_WINDOW = 20;
+
+/** Tüm uyanıklık pencerelerini (yatış öncesi dahil) aynı dakika kadar uzatır ya da kısaltır */
+export function withWakeWindowOffset(band: PlanBand, offsetMin: number): PlanBand {
+  if (!offsetMin) return band;
+  const shift = (r: { min: number; max: number }) => ({
+    min: Math.max(MIN_WINDOW, r.min + offsetMin),
+    max: Math.max(MIN_WINDOW, r.max + offsetMin),
+  });
+  return { ...band, wakeWindowsMin: band.wakeWindowsMin.map(shift), bedtimeWakeWindowMin: shift(band.bedtimeWakeWindowMin) };
+}

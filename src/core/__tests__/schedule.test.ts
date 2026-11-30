@@ -1,6 +1,6 @@
 import { applyEvent, emptyDay, type DayEvent, type DayLog } from '../day/day';
 import { bundledSleepPlan } from '../plan/default-plan';
-import { selectBand } from '../plan/plan';
+import { selectBand, withWakeWindowOffset } from '../plan/plan';
 import { buildNotifications, computeNow } from '../schedule/schedule';
 import { addMinutes, atLocalTime } from '../time';
 import { at, hhmm } from '../test-utils';
@@ -8,7 +8,7 @@ import { at, hhmm } from '../test-utils';
 const band6m = selectBand(bundledSleepPlan, 6);
 const run = (events: DayEvent[], day: DayLog = emptyDay()) => events.reduce(applyEvent, day);
 
-describe('computeNow: 6 aylık bebek (örnek veri, bant m6-8)', () => {
+describe('computeNow: 6 aylık bebek (örnek veri, bant m6)', () => {
   const morning = run([{ type: 'morningWoke', at: at('07:00') }]);
 
   it('sabah uyanışı yoksa önce onu ister, ama plan ve akşam yatışı yine dolu', () => {
@@ -52,9 +52,9 @@ describe('computeNow: 6 aylık bebek (örnek veri, bant m6-8)', () => {
       { type: 'wokeUp', at: at('10:40') },
     ]);
     const state = computeNow(day, band6m, at('11:00'));
-    // 2. uyanıklık 150–180 dk, orta 165 → 10:40 + 2:45 = 13:25
+    // 2. uyanıklık 135–165 dk, orta 150 → 10:40 + 2:30 = 13:10
     expect(state.next).toMatchObject({ type: 'nextNap', napIndex: 2 });
-    if (state.next.type === 'nextNap') expect(hhmm(state.next.target)).toBe('13:25');
+    if (state.next.type === 'nextNap') expect(hhmm(state.next.target)).toBe('13:10');
   });
 
   it('kalan uyku sığmıyorsa sıradaki adım akşam yatışıdır ve yatış aralık içindedir', () => {
@@ -204,4 +204,38 @@ describe('her yaş bandında "ideal gün" simülasyonu', () => {
       expect(gap).toBeLessThanOrEqual(band.bedtimeWakeWindowMin.max + 15);
     },
   );
+});
+
+describe('uyanıklık pencereleri (test kullanıcısı geri bildirimi)', () => {
+  it('9 aylıkta 11:26 uyanışından sonra 2. uyku 3 sa 15 dk sonra: 14:40', () => {
+    const band = selectBand(bundledSleepPlan, 9);
+    const day = run([
+      { type: 'morningWoke', at: at('06:50') },
+      { type: 'putDown', at: at('09:50'), kind: 'nap', id: 'n1' },
+      { type: 'fellAsleep', at: at('10:00') },
+      { type: 'wokeUp', at: at('11:26') },
+    ]);
+    const state = computeNow(day, band, at('11:30'));
+    expect(state.next).toMatchObject({ type: 'nextNap', napIndex: 2 });
+    if (state.next.type === 'nextNap') expect(hhmm(state.next.target)).toBe('14:40');
+  });
+
+  it('pencereler gün içinde uzar ve yaşla birlikte kısalmaz', () => {
+    for (const band of bundledSleepPlan.bands) {
+      const mids = [...band.wakeWindowsMin, band.bedtimeWakeWindowMin].map((r) => r.min + r.max);
+      for (let i = 1; i < mids.length; i++) expect(mids[i]).toBeGreaterThanOrEqual(mids[i - 1]);
+    }
+    const sorted = [...bundledSleepPlan.bands].sort((a, b) => a.ageMonths.from - b.ageMonths.from);
+    for (let i = 1; i < sorted.length; i++) {
+      expect(sorted[i].wakeWindowsMin[0].min).toBeGreaterThanOrEqual(sorted[i - 1].wakeWindowsMin[0].min);
+    }
+  });
+
+  it('ebeveynin farkı tüm pencerelere eklenir', () => {
+    const band = selectBand(bundledSleepPlan, 9);
+    const longer = withWakeWindowOffset(band, 15);
+    expect(longer.wakeWindowsMin[1]).toEqual({ min: band.wakeWindowsMin[1].min + 15, max: band.wakeWindowsMin[1].max + 15 });
+    expect(longer.bedtimeWakeWindowMin.min).toBe(band.bedtimeWakeWindowMin.min + 15);
+    expect(withWakeWindowOffset(band, 0)).toBe(band);
+  });
 });
