@@ -16,7 +16,10 @@ type Props = {
   inputHint: string;
   invalidInputMessage: string;
   monthNames: readonly string[];
+  minimumDate?: Date;
   maximumDate?: Date;
+  /** Alanın altında gösterilen kısa açıklama */
+  hint?: string;
   error?: string;
   /** iOS'ta tarih çarkı alanın altında hep açık dursun (kurulum ekranı) */
   wheel?: boolean;
@@ -56,7 +59,9 @@ export function DateField({
   inputHint,
   invalidInputMessage,
   monthNames,
+  minimumDate,
   maximumDate,
+  hint,
   error,
   wheel = false,
 }: Props) {
@@ -64,13 +69,14 @@ export function DateField({
   const [iosOpen, setIosOpen] = useState(wheel);
   const [webText, setWebText] = useState(() => (value ? value.split('-').reverse().join('.') : ''));
   const [webInvalid, setWebInvalid] = useState(false);
-  const current = value ? fromKey(value) : (maximumDate ?? new Date());
+  const current = value ? fromKey(value) : (minimumDate ?? maximumDate ?? new Date());
   const message = error ?? (webInvalid ? invalidInputMessage : undefined);
 
   const open = () => {
     if (Platform.OS === 'android') {
       DateTimePickerAndroid.open({
         value: current,
+        minimumDate,
         maximumDate,
         mode: 'date',
         onChange: (event, date) => {
@@ -92,6 +98,11 @@ export function DateField({
       {label ? (
         <AppText variant="caption" tone="secondary" style={styles.label}>
           {label}
+        </AppText>
+      ) : null}
+      {hint ? (
+        <AppText variant="caption" tone="secondary" style={styles.hint}>
+          {hint}
         </AppText>
       ) : null}
       {Platform.OS === 'web' ? (
@@ -127,6 +138,7 @@ export function DateField({
           mode="date"
           display={wheel ? 'spinner' : 'inline'}
           locale="tr-TR"
+          minimumDate={minimumDate}
           maximumDate={maximumDate}
           themeVariant={name}
           accentColor={colors.primary}
@@ -155,4 +167,5 @@ const styles = StyleSheet.create({
   },
   center: { textAlign: 'center' },
   label: { paddingHorizontal: spacing.md },
+  hint: { paddingHorizontal: spacing.md, marginBottom: spacing.xs },
 });

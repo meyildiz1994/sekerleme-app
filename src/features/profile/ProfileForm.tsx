@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, Switch, TextInput, View } from 'react-native';
 
-import { MAX_NAME_LENGTH, splitAge, validateBabyProfile, type BabyProfileInput } from '@/core';
+import { MAX_NAME_LENGTH, MAX_PREMATURITY_DAYS, splitAge, validateBabyProfile, type BabyProfileInput } from '@/core';
 import { tr } from '@/i18n/tr';
 import { AppText, Button, DateField, OptionPill, radius, spacing, touch, typography, useAppTheme } from '@/ui';
 
@@ -13,10 +13,17 @@ type Props = {
   showName?: boolean;
   /** iOS'ta doğum tarihi çarkı hep açık (kurulum) */
   wheel?: boolean;
+  /** Kaydet düğmesini ekranın altına sabitlemek için: form gövdesini ve düğmeyi ayrı yerleştirir */
+  layout?: (body: ReactNode, footer: ReactNode) => ReactNode;
+};
+
+const addDays = (key: string, days: number) => {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d + days);
 };
 
 /** Doğum bilgileri formu: kurulumda ve Ayarlar'dan düzenlemede aynı kurallar kullanılır. */
-export function ProfileForm({ initial, submitLabel, onSubmit, showName = true, wheel = false }: Props) {
+export function ProfileForm({ initial, submitLabel, onSubmit, showName = true, wheel = false, layout }: Props) {
   const { colors } = useAppTheme();
   const [input, setInput] = useState<BabyProfileInput>({
     name: initial?.name ?? '',
@@ -44,7 +51,7 @@ export function ProfileForm({ initial, submitLabel, onSubmit, showName = true, w
   };
   const age = result.ok ? splitAge(result.age.chronologicalDays) : null;
 
-  return (
+  const body = (
     <View style={styles.root}>
       {showName ? (
         <View style={styles.group}>
@@ -103,7 +110,10 @@ export function ProfileForm({ initial, submitLabel, onSubmit, showName = true, w
       {input.isPreterm ? (
         <DateField
           label={tr.profile.dueDate}
+          hint={tr.profile.dueDateHint}
           value={input.dueDate}
+          minimumDate={input.birthDate ? addDays(input.birthDate, 1) : undefined}
+          maximumDate={input.birthDate ? addDays(input.birthDate, MAX_PREMATURITY_DAYS) : undefined}
           onChange={(dueDate) => set({ dueDate })}
           error={dueError ? tr.profile.errors[dueError] : undefined}
           {...dateProps}
@@ -120,7 +130,11 @@ export function ProfileForm({ initial, submitLabel, onSubmit, showName = true, w
           </AppText>
         </View>
       ) : null}
+    </View>
+  );
 
+  const footer = (
+    <View style={styles.footer}>
       <Button
         label={submitLabel}
         onPress={() => {
@@ -133,10 +147,19 @@ export function ProfileForm({ initial, submitLabel, onSubmit, showName = true, w
       </AppText>
     </View>
   );
+
+  if (layout) return <>{layout(body, footer)}</>;
+  return (
+    <View style={styles.root}>
+      {body}
+      {footer}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   root: { gap: spacing.md },
+  footer: { gap: spacing.xs },
   group: { gap: spacing.xs },
   label: { paddingHorizontal: spacing.md },
   input: {

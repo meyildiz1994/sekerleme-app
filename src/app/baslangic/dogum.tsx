@@ -12,19 +12,24 @@ export default function BirthStep() {
   const { baby, saveProfile } = useProfile();
 
   return (
-    <Screen topBar={<StepHeader step={3} total={3} onBack={() => router.back()} backLabel={tr.onboarding.back} />}>
-      <View style={styles.hero}>
-        <SpeechBubble text={tr.onboarding.birthBubble(name)} />
-        <Mascot mood="happy" size={96} />
-      </View>
-      <ProfileForm
-        initial={{ name, birthDate: baby?.birthDate ?? null, dueDate: baby?.dueDate ?? null }}
-        showName={false}
-        wheel
-        submitLabel={tr.onboarding.finish}
-        onSubmit={saveProfile}
-      />
-    </Screen>
+    <ProfileForm
+      initial={{ name, birthDate: baby?.birthDate ?? null, dueDate: baby?.dueDate ?? null }}
+      showName={false}
+      wheel
+      submitLabel={tr.onboarding.finish}
+      onSubmit={saveProfile}
+      layout={(body, footer) => (
+        <Screen
+          topBar={<StepHeader step={3} total={3} onBack={() => router.back()} backLabel={tr.onboarding.back} />}
+          footer={footer}>
+          <View style={styles.hero}>
+            <SpeechBubble text={tr.onboarding.birthBubble(name)} />
+            <Mascot mood="happy" size={88} />
+          </View>
+          {body}
+        </Screen>
+      )}
+    />
   );
 }
 

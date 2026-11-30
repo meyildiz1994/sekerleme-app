@@ -429,6 +429,8 @@ export const tr = {
     preterm: 'Erken doğdu (prematüre)',
     pretermHint: 'Erken doğan bebeklerde plan, 2 yaşına kadar düzeltilmiş yaşa göre hazırlanır.',
     dueDate: 'Beklenen doğum tarihi',
+    dueDateHint:
+      'Hamilelikte doktorun verdiği tahmini doğum tarihi. Bebek erken doğduğu için doğduğu günden sonradır; yalnızca yaşı düzeltmek için kullanılır.',
     save: 'Kaydet',
     saved: 'Kaydedildi',
     ageMonthsDays: (months: number, days: number) =>
@@ -443,8 +445,10 @@ export const tr = {
       birthDateInFuture: 'Doğum tarihi bugünden sonra olamaz.',
       olderThanSupported: 'Şekerleme 0-36 aylık bebekler için hazırlandı.',
       dueDateRequired: 'Beklenen doğum tarihini seç.',
-      dueDateNotAfterBirth: 'Beklenen doğum tarihi, doğum tarihinden sonra olmalı.',
-      dueDateTooFar: 'Bu tarih doğumdan çok uzak görünüyor, kontrol eder misin?',
+      dueDateNotAfterBirth:
+        'Erken doğan bebekte beklenen tarih, doğduğu günden sonra olur. Bebek zamanında ya da geç doğduysa "Erken doğdu" seçeneğini kapat.',
+      dueDateTooFar:
+        'Bu tarih doğumdan 18 haftadan daha sonra. Hamilelikte verilen tahmini doğum tarihini kontrol eder misin?',
       nameTooLong: 'Ad en fazla 40 karakter olabilir.',
       invalidDate: 'Tarihi GG.AA.YYYY biçiminde yaz.',
     },

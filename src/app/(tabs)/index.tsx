@@ -84,7 +84,7 @@ export default function NowScreen() {
               {error}
             </AppText>
           ) : null}
-          <Button size="big" label={tr.now.actions[actions.primary]} onPress={() => run(actions.primary)} />
+          <Button label={tr.now.actions[actions.primary]} onPress={() => run(actions.primary)} />
           {actions.secondary.length > 0 ? (
             <View style={styles.secondary}>
               {actions.secondary.map((action) => (
@@ -97,7 +97,9 @@ export default function NowScreen() {
         </>
       }>
       <View style={styles.status}>
-        <Mascot mood={status.mood} size={150} />
+        <View style={styles.mascot}>
+          <Mascot mood={status.mood} size={150} />
+        </View>
         <AppText variant="label" style={styles.center}>
           {status.label}
         </AppText>
@@ -151,6 +153,7 @@ export default function NowScreen() {
 
 const styles = StyleSheet.create({
   status: { alignItems: 'center', paddingVertical: spacing.sm },
+  mascot: { marginBottom: spacing.md },
   center: { textAlign: 'center' },
   body: { paddingHorizontal: spacing.md, marginTop: spacing.xs },
   secondary: { flexDirection: 'row', gap: spacing.sm },
