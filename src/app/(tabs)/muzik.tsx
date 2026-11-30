@@ -5,10 +5,11 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { formatRemaining } from '@/core';
 import { SLEEP_TIMER_OPTIONS, SOUNDS, type Sound, type SoundCategory } from '@/content/sounds';
+import { useData } from '@/data/DatabaseProvider';
 import { usePlayer } from '@/features/music/PlayerProvider';
 import { RECORDING_PREFIX, useRecordings } from '@/features/music/useRecordings';
 import { tr } from '@/i18n/tr';
-import { AppText, Card, Mascot, radius, Screen, spacing, touch, useAppTheme } from '@/ui';
+import { AppText, Button, Card, Mascot, radius, Screen, spacing, touch, useAppTheme } from '@/ui';
 
 const CATEGORIES: SoundCategory[] = ['noise', 'home', 'nature', 'lullaby'];
 
@@ -17,6 +18,9 @@ export default function MusicScreen() {
   const { current, playing, toggle, pause, resume, timerMinutes, timerEndsAt, setTimer } = usePlayer();
   const { sounds: mine, remove, canAdd } = useRecordings();
   const m = tr.music.mine;
+  const { settings } = useData();
+  const [inviteDismissed, setInviteDismissed] = useState(() => settings.getRecordInviteDismissed());
+  const showInvite = mine.length === 0 && !inviteDismissed;
 
   const confirmRemove = (sound: Sound) => {
     Alert.alert(m.deleteTitle(sound.title), m.deleteBody, [
@@ -58,6 +62,28 @@ export default function MusicScreen() {
 
   return (
     <Screen title={tr.music.title}>
+      {showInvite ? (
+        <Card style={[styles.invite, { backgroundColor: colors.surfaceRaised }]}>
+          <Mascot mood="waving" size={96} />
+          <AppText variant="title" style={styles.center}>
+            {m.inviteTitle}
+          </AppText>
+          <AppText tone="secondary" style={styles.center}>
+            {m.inviteBody}
+          </AppText>
+          <View style={styles.inviteButtons}>
+            <Button label={m.inviteAction} onPress={() => router.push('/ses-kaydet')} />
+            <Button
+              variant="text"
+              label={m.inviteLater}
+              onPress={() => {
+                settings.setRecordInviteDismissed();
+                setInviteDismissed(true);
+              }}
+            />
+          </View>
+        </Card>
+      ) : null}
       <Card style={styles.nowPlaying}>
         <Mascot mood={playing ? 'sleeping' : 'yawning'} size={110} />
         <AppText variant="title" style={styles.center}>
@@ -171,6 +197,8 @@ function TimerText({ endsAt }: { endsAt: number }) {
 
 const styles = StyleSheet.create({
   nowPlaying: { alignItems: 'center', gap: spacing.sm },
+  invite: { alignItems: 'center', gap: spacing.sm },
+  inviteButtons: { alignSelf: 'stretch', gap: spacing.xs },
   center: { textAlign: 'center' },
   bigButton: {
     width: touch.bigAction,

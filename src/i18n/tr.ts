@@ -173,6 +173,10 @@ export const tr = {
       deleteConfirm: 'Sil',
       cancel: 'Vazgeç',
       longPressHint: 'Silmek için basılı tut',
+      inviteTitle: 'Ninniyi sen söyle',
+      inviteBody: 'Senin sesin bebeğine en tanıdık ses. Bir kez kaydet, her uykuda döngüde çalsın; kapanma zamanlayıcısı da çalışır.',
+      inviteAction: 'Ninni kaydet',
+      inviteLater: 'Sonra',
     },
     record: {
       title: 'Sesini kaydet',

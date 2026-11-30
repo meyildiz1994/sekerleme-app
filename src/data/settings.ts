@@ -46,6 +46,8 @@ const KEYS = {
   adsRemoved: 'purchase.adsRemoved',
   /** Ebeveynin kendi ses kayıtları (sadece liste; ses dosyaları belge klasöründe) */
   recordings: 'music.recordings',
+  /** Müzik'teki "ninni kaydet" davetinin kapatıldığı an */
+  recordInviteDismissed: 'state.recordInviteDismissed',
 } as const;
 
 export const ALL_SETTING_KEYS = Object.values(KEYS);
@@ -235,6 +237,12 @@ export function createSettings(store: KeyValueStore) {
     },
     setRecordings(value: VoiceRecording[]) {
       safeWrite(store, KEYS.recordings, JSON.stringify(value.map((r) => recordingSchema.parse(r))));
+    },
+    getRecordInviteDismissed(): boolean {
+      return safeRead(store, KEYS.recordInviteDismissed) !== null;
+    },
+    setRecordInviteDismissed() {
+      safeWrite(store, KEYS.recordInviteDismissed, String(Date.now()));
     },
     clear() {
       for (const key of ALL_SETTING_KEYS) store.removeItemSync(key);
