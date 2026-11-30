@@ -74,6 +74,7 @@ export const tr = {
     planned: (time: string) => `~${time}`,
     ongoing: (start: string) => `${start} – şimdi`,
     retimeTitle: 'Saati değiştir',
+    retimeTapHint: 'Saati seçmek için dokun',
     retimeSave: 'Kaydet',
     cancel: 'Vazgeç',
     errors: {
