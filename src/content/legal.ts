@@ -7,7 +7,7 @@
  */
 
 export const LEGAL_VERSIONS = {
-  privacyNotice: '2026-11-30-taslak-2',
+  privacyNotice: '2026-11-30-taslak-3',
   healthData: '2026-11-30-taslak',
 } as const;
 
@@ -30,7 +30,9 @@ export const privacyNotice: { title: string; sections: LegalSection[] } = {
       heading: 'Hangi verileri işliyoruz?',
       body:
         'Bebeğinizin adı veya takma adı (isteğe bağlı), doğum tarihi, erken doğduysa beklenen doğum tarihi ve ' +
-        'girdiğiniz uyku kayıtları (yatırma, uykuya dalma ve uyanma saatleri). Hesap açmanız gerekmez; ' +
+        'girdiğiniz uyku kayıtları (yatırma, uykuya dalma ve uyanma saatleri, uyuduğu yer ve hastalık gibi notlar), ' +
+        'uyku eğitimi programındaki işaretleriniz ve isterseniz kendi sesinizle yaptığınız ninni kayıtları. ' +
+        'Hesap açmanız gerekmez; ' +
         'ad-soyad, telefon, e-posta veya konum istemiyoruz.',
     },
     {
@@ -43,7 +45,8 @@ export const privacyNotice: { title: string; sections: LegalSection[] } = {
       heading: 'Veriler nerede tutuluyor?',
       body:
         'Tüm kayıtlar yalnızca bu cihazda saklanır. Uygulamanın bu sürümü uyku kayıtlarınızı herhangi bir ' +
-        'sunucuya göndermez ve üçüncü kişilerle paylaşmaz. Uygulama internete yalnızca içerik (ör. rehber ' +
+        'sunucuya göndermez ve üçüncü kişilerle paylaşmaz. Mikrofon yalnızca "Sesimi kaydet" dediğinizde kullanılır; ' +
+        'ses kayıtları bu cihazda kalır ve hiçbir yere yüklenmez. Uygulama internete yalnızca içerik (ör. rehber ' +
         'makaleleri) indirmek, reklam göstermek ve satın almayı doğrulamak için bağlanır.',
     },
     {
@@ -51,10 +54,10 @@ export const privacyNotice: { title: string; sections: LegalSection[] } = {
       body:
         'Uygulama ücretsizdir ve Google AdMob üzerinden tam ekran reklam gösterir. Reklamlar için Google, cihaz ' +
         've reklam tanımlayıcısı gibi bilgileri kendi politikası çerçevesinde işleyebilir; bunun için ayrıca ' +
-        'reklam izni sorulur, iOS\'ta izleme izni de istenir. İzin vermezsen daha az kişiselleştirilmiş reklam ' +
+        "reklam izni sorulur, iOS'ta izleme izni de istenir. İzin vermezsen daha az kişiselleştirilmiş reklam " +
         'görürsün; uygulamanın tamamı yine çalışır. Bebeğinin adı, doğum tarihi ve uyku kayıtları reklam ' +
-        'ortağına hiçbir zaman gönderilmez. Reklamları kaldırmak için tek seferlik ödeme Apple ya da Google ' +
-        'üzerinden alınır; ödeme bilgilerin bize ulaşmaz.',
+        'ortağına hiçbir zaman gönderilmez. Şekerleme Premium (reklamsız kullanım ve ek özellikler) tek seferlik ' +
+        'bir ödemedir, abonelik değildir; ödeme Apple ya da Google üzerinden alınır, ödeme bilgilerin bize ulaşmaz.',
     },
     {
       heading: 'Hukuki sebep',
@@ -66,7 +69,7 @@ export const privacyNotice: { title: string; sections: LegalSection[] } = {
       heading: 'Haklarınız',
       body:
         'KVKK md. 11 uyarınca verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini ve silinmesini isteme ' +
-        'gibi haklara sahipsiniz. Veriler cihazınızda olduğu için Ayarlar > "Tüm verilerimi sil" ile hepsini ' +
+        'gibi haklara sahipsiniz. Veriler cihazınızda olduğu için Profil > Veriler > "Tüm verilerimi sil" ile hepsini ' +
         `anında silebilirsiniz. Diğer talepleriniz için: hello@meyildiz.net. Ayrıntılı gizlilik politikası: ${PRIVACY_POLICY_URL}`,
     },
   ],
