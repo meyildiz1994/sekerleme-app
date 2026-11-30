@@ -1,4 +1,4 @@
-import { getActions, isNightDimTime } from '../day/actions';
+import { getActions, isNightDimTime, showBedtimeRoutine } from '../day/actions';
 import {
   applyEvent,
   DayTransitionError,
@@ -118,5 +118,19 @@ describe('gece otomatik karartma', () => {
     expect(isNightDimTime(awake, at('21:30'))).toBe(true);
     expect(isNightDimTime(emptyDay(), at('06:30'))).toBe(true);
     expect(isNightDimTime(emptyDay(), at('07:30'))).toBe(false);
+  });
+});
+
+describe('akşam rutini kartı', () => {
+  it('yatışa 1 saat kala ve gece için yatırılıp uyumadan görünür', () => {
+    expect(showBedtimeRoutine(emptyDay(), { ...bedtimeNext, minutesUntil: 45 })).toBe(true);
+    expect(showBedtimeRoutine(emptyDay(), { ...bedtimeNext, minutesUntil: 90 })).toBe(false);
+    const down = run([
+      { type: 'morningWoke', at: at('07:00') },
+      { type: 'putDown', at: at('19:20'), kind: 'night', id: 'night-1' },
+    ]);
+    const next = { type: 'nightSleep', since: at('19:20') } as const;
+    expect(showBedtimeRoutine(down, next)).toBe(true);
+    expect(showBedtimeRoutine(asleepNight, next)).toBe(false);
   });
 });

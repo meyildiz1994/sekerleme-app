@@ -297,6 +297,12 @@ export const tr = {
     adPrivacyHint: 'Reklam iznini değiştir',
     adsNote: 'Bebeğin uyurken, ses çalarken ve akşam 19:00 ile sabah 08:00 arasında reklam gösterilmez.',
   },
+  routine: {
+    title: 'Akşam rutini',
+    progress: (done: number, total: number) => `${done}/${total}`,
+    allDone: 'Rutin tamam. İyi uykular!',
+    safeSleep: 'Sırtüstü, düz ve boş bir beşikte yatır.',
+  },
   notifications: {
     channelName: 'Uyku hatırlatmaları',
     channelDescription: 'Yatırma, uyandırma ve gece yatışı hatırlatmaları',

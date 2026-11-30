@@ -130,3 +130,10 @@ export function isNightDimTime(day: DayLog, now: Date): boolean {
   if (h >= 21 || h < 5) return true;
   return phase === 'notStarted' && h < 7;
 }
+
+/** Akşam rutini kartı: yatışa bir saat kala ya da gece için yatırılmış ama henüz uyumamışken */
+export function showBedtimeRoutine(day: DayLog, next: NextAction): boolean {
+  if (next.type === 'bedtime') return next.minutesUntil <= 60;
+  const last = lastSession(day);
+  return getPhase(day) === 'night' && !!last && !last.asleepAt;
+}

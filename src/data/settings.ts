@@ -28,6 +28,8 @@ const KEYS = {
   autoNight: 'settings.autoNight',
   notificationPrefs: 'settings.notificationPrefs',
   shortNapWaitMin: 'settings.shortNapWaitMin',
+  /** Akşam rutini: {"dayKey": "...", "done": ["banyo", ...]} (sadece o günün) */
+  routine: 'state.routine',
   /** "<gün>/<uyku kimliği>": beklemesi bitirilen son kısa uyku */
   shortNapDismissed: 'state.shortNapDismissed',
   /** Sunucudan indirilen son geçerli Rehber paketi (JSON) */
@@ -51,6 +53,8 @@ const adStateSchema = z.object({
   shownDayKey: z.string().nullable(),
   shownCount: z.number().int().min(0),
 });
+
+const routineSchema = z.object({ dayKey: z.string(), done: z.array(z.string()) });
 
 const leadSchema = z.number().int().min(0).max(60);
 const notificationPrefsSchema = z.object({
@@ -126,6 +130,18 @@ export function createSettings(store: KeyValueStore) {
     },
     setShortNapWaitMin(value: number) {
       safeWrite(store, KEYS.shortNapWaitMin, String(value));
+    },
+    /** O günün işaretlenen rutin adımları; başka güne aitse boş */
+    getRoutineDone(dayKey: string): string[] {
+      try {
+        const parsed = routineSchema.safeParse(JSON.parse(safeRead(store, KEYS.routine) ?? 'null'));
+        return parsed.success && parsed.data.dayKey === dayKey ? parsed.data.done : [];
+      } catch {
+        return [];
+      }
+    },
+    setRoutineDone(dayKey: string, done: string[]) {
+      safeWrite(store, KEYS.routine, JSON.stringify({ dayKey, done }));
     },
     getShortNapDismissed(): string | null {
       return safeRead(store, KEYS.shortNapDismissed);
