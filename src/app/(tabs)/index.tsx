@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { DayTransitionError, showBedtimeRoutine, type QuickAction } from '@/core';
 import { useDay } from '@/features/day/DayProvider';
@@ -8,6 +8,7 @@ import { BandChangeCard } from '@/features/day/BandChangeCard';
 import { BedtimeRoutine } from '@/features/day/BedtimeRoutine';
 import { Countdown } from '@/features/day/Countdown';
 import { ParentCheckCard } from '@/features/day/ParentCheckCard';
+import { planShareText } from '@/features/day/sharePlan';
 import { RetimeSheet } from '@/features/day/RetimeSheet';
 import { describeStatus } from '@/features/day/status';
 import { Timeline } from '@/features/day/Timeline';
@@ -127,6 +128,14 @@ export default function NowScreen() {
       {showBedtimeRoutine(day.log, state.next) ? <BedtimeRoutine key={day.dayKey} dayKey={day.dayKey} /> : null}
 
       <Timeline day={day.log} plan={state.plan} isSamplePlan={isSamplePlan} />
+
+      {state.next.type !== 'nightSleep' ? (
+        <Button
+          variant="text"
+          label={tr.sharePlan.button}
+          onPress={() => void Share.share({ message: planShareText(baby?.name ?? '', state.plan) }).catch(() => {})}
+        />
+      ) : null}
 
       {lastAction ? (
         <RetimeSheet

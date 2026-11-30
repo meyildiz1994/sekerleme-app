@@ -323,6 +323,16 @@ export const tr = {
     },
     close: 'Kapat',
   },
+  sharePlan: {
+    button: 'Bugünün planını paylaş',
+    heading: (name: string) => (name ? `${name} için bugünün uyku planı` : 'Bugünün uyku planı'),
+    morning: 'Sabah uyanışı',
+    nap: (n: number) => `${n}. uyku`,
+    catnap: 'Kısa köprü uykusu',
+    sleeping: 'şu an uyuyor',
+    bedtime: 'Gece yatışı',
+    footer: 'Şekerleme ile hazırlandı.',
+  },
   routine: {
     title: 'Akşam rutini',
     progress: (done: number, total: number) => `${done}/${total}`,
