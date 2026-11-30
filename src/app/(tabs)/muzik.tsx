@@ -8,7 +8,7 @@ import { usePlayer } from '@/features/music/PlayerProvider';
 import { tr } from '@/i18n/tr';
 import { AppText, Card, Mascot, radius, Screen, spacing, touch, useAppTheme } from '@/ui';
 
-const CATEGORIES: SoundCategory[] = ['noise', 'nature', 'lullaby'];
+const CATEGORIES: SoundCategory[] = ['noise', 'home', 'nature', 'lullaby'];
 
 export default function MusicScreen() {
   const { colors } = useAppTheme();
