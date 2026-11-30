@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PRIVACY_POLICY_URL } from '@/content/legal';
+import { PREMIUM_PRICE_FALLBACK } from '@/content/monetization';
 import { Hearts } from '@/features/monetization/Hearts';
 import { useMonetization } from '@/features/monetization/MonetizationProvider';
 import { SunRays } from '@/features/monetization/SunRays';
@@ -12,6 +13,10 @@ import { tr } from '@/i18n/tr';
 import { AppText, Button, IconButton, Mascot, radius, spacing, useAppTheme } from '@/ui';
 
 const ICONS: Record<string, SymbolViewProps['name']> = {
+  bell: { ios: 'bell.badge.fill', android: 'notifications_active', web: 'notifications_active' },
+  voice: { ios: 'mic.fill', android: 'mic', web: 'mic' },
+  timer: { ios: 'timer', android: 'timer', web: 'timer' },
+  chart: { ios: 'chart.bar.fill', android: 'bar_chart', web: 'bar_chart' },
   noAds: { ios: 'rectangle.slash', android: 'block', web: 'block' },
   once: { ios: 'checkmark.seal', android: 'verified', web: 'verified' },
   devices: { ios: 'iphone', android: 'devices', web: 'devices' },
@@ -20,8 +25,8 @@ const ICONS: Record<string, SymbolViewProps['name']> = {
 
 const CHECK: SymbolViewProps['name'] = { ios: 'checkmark', android: 'check', web: 'check' };
 
-/** Reklamları kaldır: tek seferlik satın alma ekranı */
-export default function RemoveAdsScreen() {
+/** Şekerleme Premium: tek seferlik satın alma ekranı (reklamları da kaldırır) */
+export default function PremiumScreen() {
   const { colors } = useAppTheme();
   const { adsRemoved, price, status, buy, restore } = useMonetization();
   const busy = status === 'buying' || status === 'restoring';
@@ -93,8 +98,8 @@ export default function RemoveAdsScreen() {
                     <SymbolView name={CHECK} size={14} tintColor={colors.onPrimary} weight="bold" />
                   </View>
                 </View>
-                <AppText variant="display" accessibilityLabel={price ?? tr.premium.priceLoading}>
-                  {price ?? '—'}
+                <AppText variant="display" accessibilityLabel={price ?? PREMIUM_PRICE_FALLBACK}>
+                  {price ?? PREMIUM_PRICE_FALLBACK}
                 </AppText>
               </View>
             </View>
@@ -110,7 +115,7 @@ export default function RemoveAdsScreen() {
           {adsRemoved ? (
             <Button label={tr.premium.close} onPress={() => router.back()} />
           ) : (
-            <Button label={tr.premium.buy(price)} onPress={buy} disabled={busy || status === 'pending'} />
+            <Button label={tr.premium.buy(price ?? PREMIUM_PRICE_FALLBACK)} onPress={buy} disabled={busy || status === 'pending'} />
           )}
           <AppText variant="caption" tone="secondary" style={styles.center}>
             {tr.premium.footer}

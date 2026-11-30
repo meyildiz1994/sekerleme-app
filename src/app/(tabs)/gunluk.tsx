@@ -14,6 +14,8 @@ import { useMonetization } from '@/features/monetization/MonetizationProvider';
 import { useLogData } from '@/features/log/useLogData';
 import { WeekView } from '@/features/log/WeekView';
 import { ConsistencyChart } from '@/features/log/ConsistencyChart';
+import { PremiumLock } from '@/features/monetization/PremiumLock';
+import { usePremium } from '@/features/monetization/PremiumProvider';
 import { tr } from '@/i18n/tr';
 import { AppText, IconButton, Screen, Segmented, spacing } from '@/ui';
 
@@ -26,6 +28,7 @@ const VIEWS: { value: View_; label: string }[] = [
 ];
 
 export default function LogScreen() {
+  const { has } = usePremium();
   const [view, setView] = useState<View_>('day');
   // null: her zaman bugünü (ya da süren günü) göster
   const [pickedKey, setPickedKey] = useState<string | null>(null);
@@ -87,7 +90,13 @@ export default function LogScreen() {
           <WeekView entries={lastSevenDays(summaries, selectedKey)} band={bandFor(selectedKey)} selectedKey={selectedKey} />
         </ShareableWeek>
       ) : null}
-      {view === 'week' ? <ConsistencyChart entries={lastSevenDays(summaries, selectedKey)} /> : null}
+      {view === 'week' ? (
+        has('charts') ? (
+          <ConsistencyChart entries={lastSevenDays(summaries, selectedKey)} />
+        ) : (
+          <PremiumLock feature="charts" />
+        )
+      ) : null}
       {view === 'plan' ? <PlanView /> : null}
 
       {log ? (

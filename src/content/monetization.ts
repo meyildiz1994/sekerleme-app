@@ -14,5 +14,12 @@ export const INTERSTITIAL_UNIT_ID = Platform.select({
   default: '',
 });
 
-/** App Store Connect ve Google Play Console'da açılacak tek seferlik ürün (non-consumable) */
-export const REMOVE_ADS_PRODUCT_ID = 'com.sekerleme.app.removeads';
+/**
+ * App Store Connect ve Google Play Console'daki tek seferlik ürün (non-consumable): Şekerleme Premium.
+ * Reklamları kaldırır ve premium özellikleri açar. Kimlik eski "reklamları kaldır" ürünüyle aynı kalır,
+ * böylece daha önce satın alanlar Premium'a otomatik geçer.
+ */
+export const PREMIUM_PRODUCT_ID = 'com.sekerleme.app.removeads';
+
+/** Mağaza fiyatı yüklenemezse gösterilen fiyat (Emre, 2026-11-30). Asıl fiyat mağazada ayarlanır. */
+export const PREMIUM_PRICE_FALLBACK = '99,99 TL';

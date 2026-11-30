@@ -84,9 +84,13 @@ const notificationPrefsSchema = z.object({
     shortNapRetry: z.boolean(),
     // Sonradan eklendi: eski kayıtlarda yok, varsayılan açık
     forgotLog: z.boolean().default(true),
+    feedBeforeSleep: z.boolean().default(true),
+    activityBeforeSleep: z.boolean().default(true),
   }),
   putDownLeadMin: leadSchema,
   bedtimeLeadMin: leadSchema,
+  feedLeadMin: z.number().int().min(0).max(120).default(60),
+  activityLeadMin: z.number().int().min(0).max(120).default(30),
 });
 
 /** Bir ayar okunamazsa varsayılan kullanılır; ayar yüzünden uygulama açılmaz hale gelmez. */

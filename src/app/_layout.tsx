@@ -9,6 +9,7 @@ import { DayProvider } from '@/features/day/DayProvider';
 import { NightDimmer } from '@/features/day/NightDimmer';
 import { GuideProvider } from '@/features/guide/GuideProvider';
 import { MonetizationProvider } from '@/features/monetization/MonetizationProvider';
+import { PremiumProvider } from '@/features/monetization/PremiumProvider';
 import { PlayerProvider } from '@/features/music/PlayerProvider';
 import { NotificationsProvider } from '@/features/notifications/NotificationsProvider';
 import { ProfileProvider, useProfile } from '@/features/profile/ProfileProvider';
@@ -59,7 +60,13 @@ function RootNavigator() {
           <Stack.Screen name="lisanslar" options={{ presentation: 'modal' }} />
           <Stack.Screen name="ses-kaydet" options={{ presentation: 'modal' }} />
           <Stack.Screen name="yasal" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="reklamsiz" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen
+            name="premium"
+            options={{
+              presentation: 'fullScreenModal',
+              animation: 'slide_from_bottom',
+            }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!isReady}>
           <Stack.Screen name="baslangic" />
@@ -92,15 +99,17 @@ export default function RootLayout() {
           <ProfileProvider>
             <DayProvider>
               <NightDimmer />
-              <NotificationsProvider>
-                <PlayerProvider>
-                  <MonetizationProvider>
-                    <GuideProvider>
-                      <RootNavigator />
-                    </GuideProvider>
-                  </MonetizationProvider>
-                </PlayerProvider>
-              </NotificationsProvider>
+              <PremiumProvider>
+                <NotificationsProvider>
+                  <PlayerProvider>
+                    <MonetizationProvider>
+                      <GuideProvider>
+                        <RootNavigator />
+                      </GuideProvider>
+                    </MonetizationProvider>
+                  </PlayerProvider>
+                </NotificationsProvider>
+              </PremiumProvider>
             </DayProvider>
           </ProfileProvider>
         </AppResetBoundary>

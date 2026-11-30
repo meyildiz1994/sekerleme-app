@@ -1,7 +1,7 @@
 import { applyEvent, emptyDay, type DayEvent, type DayLog } from '../day/day';
 import { bundledSleepPlan } from '../plan/default-plan';
 import { selectBand, withWakeWindowOffset } from '../plan/plan';
-import { buildNotifications, computeNow } from '../schedule/schedule';
+import { buildNotifications, computeNow, DEFAULT_NOTIFICATION_PREFS } from '../schedule/schedule';
 import { addMinutes, atLocalTime } from '../time';
 import { at, hhmm } from '../test-utils';
 
@@ -119,7 +119,7 @@ describe('buildNotifications', () => {
 
   it('aynı durum için kimlikler değişmez', () => {
     const a = buildNotifications(computeNow(morning, band6m, at('08:00')), at('08:00'));
-    const b = buildNotifications(computeNow(morning, band6m, at('08:30')), at('08:30'));
+    const b = buildNotifications(computeNow(morning, band6m, at('08:10')), at('08:10'));
     expect(a.map((n) => n.id)).toEqual(b.map((n) => n.id));
   });
 
@@ -136,9 +136,16 @@ describe('buildNotifications', () => {
   it('kapatılan bildirim türünü kurmaz, geçmiş saate kurmaz', () => {
     const now = at('09:10');
     const list = buildNotifications(computeNow(morning, band6m, now), now, {
-      enabled: { putDownSoon: true, wakeUpDue: true, bedtimeSoon: false, shortNapRetry: true, forgotLog: false },
-      putDownLeadMin: 10,
-      bedtimeLeadMin: 15,
+      ...DEFAULT_NOTIFICATION_PREFS,
+      enabled: {
+        putDownSoon: true,
+        wakeUpDue: true,
+        bedtimeSoon: false,
+        shortNapRetry: true,
+        forgotLog: false,
+        feedBeforeSleep: false,
+        activityBeforeSleep: false,
+      },
     });
     // 09:05 geçti, yatış kapalı
     expect(list).toHaveLength(0);
@@ -244,5 +251,48 @@ describe('uyanıklık pencereleri (test kullanıcısı geri bildirimi)', () => {
     expect(longer.wakeWindowsMin[1]).toEqual({ min: band.wakeWindowsMin[1].min + 15, max: band.wakeWindowsMin[1].max + 15 });
     expect(longer.bedtimeWakeWindowMin.min).toBe(band.bedtimeWakeWindowMin.min + 15);
     expect(withWakeWindowOffset(band, 0)).toBe(band);
+  });
+});
+
+describe('akıllı hatırlatmalar (premium)', () => {
+  const band9 = selectBand(bundledSleepPlan, 9);
+
+  it('uykudan 1 saat önce beslenme, 30 dk önce hareket hatırlatması kurar; gece yatışı için de', () => {
+    const day = run([{ type: 'morningWoke', at: at('07:00') }]);
+    const now = at('07:05');
+    const list = buildNotifications(computeNow(day, band9, now), now);
+    // 9 ay: 07:00 + 3 sa = 10:00 → beslenme 09:00, hareket 09:30
+    const nap = list.filter((n) => n.id.endsWith(':nap1') && n.kind !== 'putDownSoon' && n.kind !== 'forgotLog');
+    expect(nap.map((n) => [n.kind, hhmm(n.fireAt)])).toEqual([
+      ['feedBeforeSleep', '09:00'],
+      ['activityBeforeSleep', '09:30'],
+    ]);
+    expect(nap[0].params).toMatchObject({ napIndex: 1, leadMin: 60 });
+    const bed = list.filter((n) => n.id.endsWith(':bed') && n.kind !== 'bedtimeSoon');
+    expect(bed.map((n) => n.kind)).toEqual(['feedBeforeSleep', 'activityBeforeSleep']);
+    expect(bed[0].params.bedtime).toBe(true);
+  });
+
+  it('uyanış saati değişince saatler yeniden hesaplanır, kimlik aynı kalır', () => {
+    const now = at('07:40');
+    const a = buildNotifications(computeNow(run([{ type: 'morningWoke', at: at('07:00') }]), band9, now), now);
+    const b = buildNotifications(computeNow(run([{ type: 'morningWoke', at: at('07:30') }]), band9, now), now);
+    const feedA = a.find((n) => n.kind === 'feedBeforeSleep' && n.id.endsWith(':nap1'));
+    const feedB = b.find((n) => n.kind === 'feedBeforeSleep' && n.id.endsWith(':nap1'));
+    expect(feedA?.id).toBe(feedB?.id);
+    expect(hhmm(feedA!.fireAt)).toBe('09:00');
+    expect(hhmm(feedB!.fireAt)).toBe('09:30');
+  });
+
+  it('süreler ayarlardan değişir ve tür kapatılabilir', () => {
+    const day = run([{ type: 'morningWoke', at: at('07:00') }]);
+    const now = at('07:05');
+    const list = buildNotifications(computeNow(day, band9, now), now, {
+      ...DEFAULT_NOTIFICATION_PREFS,
+      feedLeadMin: 90,
+      enabled: { ...DEFAULT_NOTIFICATION_PREFS.enabled, activityBeforeSleep: false },
+    });
+    expect(list.some((n) => n.kind === 'activityBeforeSleep')).toBe(false);
+    expect(hhmm(list.find((n) => n.kind === 'feedBeforeSleep')!.fireAt)).toBe('08:30');
   });
 });

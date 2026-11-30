@@ -8,9 +8,12 @@ import {
   type NotificationHealth,
   type NotificationPrefs,
   type PermissionState,
+  PREMIUM_NOTIFICATION_KINDS,
 } from '@/core';
 import { settings } from '@/data/DatabaseProvider';
 import { useDay } from '@/features/day/DayProvider';
+import { usePremium } from '@/features/monetization/PremiumProvider';
+import { useProfile } from '@/features/profile/ProfileProvider';
 import { notificationService } from '@/services/notifications';
 
 type NotificationsContextValue = {
@@ -74,11 +77,33 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
     ? assessNotificationHealth({ permission: device.permission, exactAlarms: device.exactAlarms, prefs })
     : 'ok';
 
+  const { has } = usePremium();
+  const { baby } = useProfile();
+  const smart = has('smartReminders');
+  const babyName = baby?.name ?? '';
+
+  // Premium yoksa akıllı hatırlatmalar kurulmaz (tercih saklı kalır, satın alınca kendiliğinden açılır)
+  const effectivePrefs = useMemo(
+    () =>
+      smart
+        ? prefs
+        : {
+            ...prefs,
+            enabled: { ...prefs.enabled, ...Object.fromEntries(PREMIUM_NOTIFICATION_KINDS.map((k) => [k, false])) },
+          },
+    [prefs, smart],
+  );
+
   // Saat her ilerlediğinde liste yeniden hesaplanır ama içerik değişmedikçe cihaza dokunulmaz
-  const wanted = useMemo(() => buildNotifications(state, now, prefs), [state, now, prefs]);
-  const wantedKey = wanted.map((n) => `${n.id}@${n.fireAt.getTime()}`).join('|');
+  const wanted = useMemo(
+    () =>
+      buildNotifications(state, now, effectivePrefs).map((n) => ({ ...n, params: { ...n.params, babyName } })),
+    [state, now, effectivePrefs, babyName],
+  );
+  // Ad değişince metin değişir: özete katılır ki bildirimler yeni adla yeniden kurulsun
+  const wantedKey = `${babyName}#` + wanted.map((n) => `${n.id}@${n.fireAt.getTime()}`).join('|');
   const canSchedule = device.permission === 'granted';
-  const enabled = anyNotificationEnabled(prefs);
+  const enabled = anyNotificationEnabled(effectivePrefs);
 
   useEffect(() => {
     if (!canSchedule) return;

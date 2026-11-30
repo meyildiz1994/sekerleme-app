@@ -150,7 +150,12 @@ describe('ayarlar', () => {
       bedtimeLeadMin: 30,
     };
     store.setItemSync('settings.notificationPrefs', JSON.stringify(old));
-    expect(createSettings(store).getNotificationPrefs()).toEqual({ ...old, enabled: { ...old.enabled, forgotLog: true } });
+    expect(createSettings(store).getNotificationPrefs()).toEqual({
+      ...old,
+      feedLeadMin: 60,
+      activityLeadMin: 30,
+      enabled: { ...old.enabled, forgotLog: true, feedBeforeSleep: true, activityBeforeSleep: true },
+    });
   });
 });
 

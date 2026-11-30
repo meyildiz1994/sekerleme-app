@@ -1,3 +1,5 @@
+import { possessive } from './turkish';
+
 /**
  * Arayüz metinleri. Tüm görünen metinler burada durur, ekran kodunda Türkçe metin yazılmaz.
  * Böylece metinler koddan bağımsız gözden geçirilebilir.
@@ -336,34 +338,45 @@ export const tr = {
     },
   },
   premium: {
-    tag: 'reklamsız',
-    subtitle: 'Tek seferlik ödeme, ömür boyu reklamsız.',
+    tag: 'premium',
+    subtitle: 'Tek seferlik ödeme, ömür boyu Premium. Abonelik yok.',
     benefits: [
-      { icon: 'noAds', text: 'Tam ekran reklamlar tamamen kalkar' },
-      { icon: 'once', text: 'Abonelik yok, bir kez ödersin' },
+      { icon: 'bell', text: 'Akıllı hatırlatmalar: beslenme, hareket ve uyandırma zamanı, bebeğinin adıyla' },
+      { icon: 'voice', text: 'Ninniyi kendi sesinle kaydet' },
+      { icon: 'timer', text: 'Müzikte kapanma zamanlayıcısı' },
+      { icon: 'chart', text: 'Uyku düzeni grafikleri ve doktor için PDF özet' },
+      { icon: 'noAds', text: 'Reklamlar tamamen kalkar' },
       { icon: 'devices', text: 'Aynı Apple ya da Google hesabıyla tüm cihazlarında' },
-      { icon: 'heart', text: 'Şekerleme\'nin gelişmesine destek olursun' },
     ],
     planTitle: 'Ömür boyu',
     planNote: 'Tek seferlik ödeme',
     priceLoading: 'Fiyat yükleniyor',
-    buy: (price: string | null) => (price ? `Reklamları kaldır · ${price}` : 'Reklamları kaldır'),
+    buy: (price: string | null) => (price ? `Premium'u al · ${price}` : "Premium'u al"),
     footer: 'Tek seferlik ödemedir, abonelik değildir ve yenilenmez. Ödeme Apple ya da Google hesabından alınır.',
     terms: 'Gizlilik ve koşullar',
     restore: 'Geri yükle',
     close: 'Kapat',
-    owned: 'Reklamlar kaldırıldı. Desteğin için teşekkürler!',
-    ownedTitle: 'Şekerleme reklamsız',
+    owned: 'Premium açık, reklamlar kalktı. Desteğin için teşekkürler!',
+    ownedTitle: 'Şekerleme Premium',
     status: {
       buying: 'Ödeme penceresi açılıyor…',
-      pending: 'Ödeme onay bekliyor. Onaylanınca reklamlar kendiliğinden kalkar.',
+      pending: 'Ödeme onay bekliyor. Onaylanınca Premium kendiliğinden açılır.',
       restoring: 'Satın alımların kontrol ediliyor…',
       failed: 'İşlem tamamlanamadı. İnternet bağlantını kontrol edip tekrar dene.',
       notFound: 'Bu hesapta bir satın alma bulunamadı.',
     },
-    settingsRow: 'Reklamları kaldır',
-    settingsRowHint: 'Tek seferlik ödeme',
-    settingsOwned: 'Reklamsız sürüm',
+    settingsRow: "Premium'a geç",
+    settingsRowHint: 'Tek seferlik ödeme, reklamsız',
+    settingsOwned: 'Premium',
+    badge: 'Premium',
+    lockAction: "Premium'u aç",
+    locks: {
+      smartReminders: 'Beslenme, hareket ve uyandırma zamanı hatırlatmaları Premium ile açılır.',
+      sleepTimer: 'Kapanma zamanlayıcısı Premium ile açılır. Sakinleştirme sesleri yine 30 dakikada kendiliğinden kapanır.',
+      ownVoice: 'Ninniyi kendi sesinle kaydetmek Premium ile açılır.',
+      charts: 'Yatış ve uyanış düzeni grafiği Premium ile açılır.',
+      doctorReport: 'Doktor için uyku özeti (PDF) Premium ile açılır.',
+    },
     adPrivacy: 'Reklam tercihleri',
     adPrivacyHint: 'Reklam iznini değiştir',
     adsNote: 'Bebeğin uyurken, ses çalarken ve akşam 19:00 ile sabah 08:00 arasında reklam gösterilmez.',
@@ -418,9 +431,21 @@ export const tr = {
         title: 'Uyku vakti yaklaşıyor',
         body: `${p.napIndex ?? ''}. gündüz uykusu için önerilen saat ${tr.clock(p.target)}. Uyku işaretlerini izle.`,
       }),
-      wakeUpDue: (p: { napIndex?: number; target: Date }) => ({
-        title: 'Uyandırma saati',
-        body: `${p.napIndex ?? ''}. uyku plandaki en uzun süresine ulaştı. Gece uykusunu korumak için nazikçe uyandırabilirsin.`,
+      wakeUpDue: (p: { napIndex?: number; target: Date; babyName?: string }) => ({
+        title: 'Uyandırma zamanı',
+        body: `${possessive(p.babyName ?? '')} ${p.napIndex ?? ''}. uykusu plandaki en uzun süresine ulaştı. Gece uykusunu korumak için nazikçe uyandırabilirsin.`,
+      }),
+      feedBeforeSleep: (p: { napIndex?: number; target: Date; bedtime?: boolean; leadMin?: number; babyName?: string }) => ({
+        title: 'Uyku öncesi beslenme',
+        body: `${possessive(p.babyName ?? '')} uyku öncesi beslenmesi için son ${tr.duration(p.leadMin ?? 60)}. ${
+          p.bedtime ? 'Gece yatışı' : `${p.napIndex ?? ''}. uyku`
+        } ${tr.clock(p.target)} civarında.`,
+      }),
+      activityBeforeSleep: (p: { napIndex?: number; target: Date; bedtime?: boolean; leadMin?: number; babyName?: string }) => ({
+        title: 'Hareket zamanı',
+        body: `${possessive(p.babyName ?? '')} uyku öncesi hareket zamanı. Biraz oynayın, son dakikalarda ışığı ve sesi azaltıp sakinleşin. ${
+          p.bedtime ? 'Gece yatışı' : `${p.napIndex ?? ''}. uyku`
+        } ${tr.clock(p.target)} civarında.`,
       }),
       bedtimeSoon: (p: { target: Date }) => ({
         title: 'Gece yatışı yaklaşıyor',
@@ -445,7 +470,16 @@ export const tr = {
       bedtimeSoon: 'Gece yatışı öncesi',
       shortNapRetry: 'Kısa uykudan sonra bekleme bitti',
       forgotLog: 'Kayıt unutulmuş olabilir',
+      feedBeforeSleep: 'Uyku öncesi beslenme',
+      activityBeforeSleep: 'Uyku öncesi hareket zamanı',
     },
+    kindHints: {
+      feedBeforeSleep: 'Her uykudan ve gece yatışından önce son beslenme hatırlatması',
+      activityBeforeSleep: 'Uykudan önce biraz oyun, sonra sakinleşme',
+      wakeUpDue: 'Uyku, yaşına göre en uzun süresine ulaşınca',
+    } as Partial<Record<string, string>>,
+    smartSection: 'Akıllı hatırlatmalar',
+    smartSectionHint: (name: string) => `Planına göre ${possessive(name)} günü için hatırlatmalar. Saatler plan değiştikçe kendiliğinden güncellenir.`,
     leadTime: (minutes: number) => `${minutes} dk önce`,
     // Kısa uyku bekleme süresi (Ayarlar)
     shortNapSection: 'Kısa uyku',

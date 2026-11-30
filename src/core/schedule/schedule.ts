@@ -253,7 +253,19 @@ export function computeNow(
 // Bildirimler
 // ---------------------------------------------------------------------------
 
-export type NotificationKind = 'putDownSoon' | 'wakeUpDue' | 'bedtimeSoon' | 'shortNapRetry' | 'forgotLog';
+export type NotificationKind =
+  | 'putDownSoon'
+  | 'wakeUpDue'
+  | 'bedtimeSoon'
+  | 'shortNapRetry'
+  | 'forgotLog'
+  /** Premium: uykudan önce son beslenme zamanı */
+  | 'feedBeforeSleep'
+  /** Premium: uykudan önce hareket/oyun zamanı */
+  | 'activityBeforeSleep';
+
+/** Premium ile açılan akıllı hatırlatmalar */
+export const PREMIUM_NOTIFICATION_KINDS: readonly NotificationKind[] = ['feedBeforeSleep', 'activityBeforeSleep', 'wakeUpDue'];
 
 export type PlannedNotification = {
   /** Aynı bildirim için her hesaplamada aynı kalır; planlayıcı değişmeyeni yeniden kurmaz */
@@ -261,7 +273,17 @@ export type PlannedNotification = {
   kind: NotificationKind;
   fireAt: Date;
   /** Metin çekirdekte değil, arayüz katmanında üretilir; burada sadece parametreler var */
-  params: { napIndex?: number; target: Date; reason?: ForgotLogReason };
+  params: {
+    napIndex?: number;
+    target: Date;
+    reason?: ForgotLogReason;
+    /** Gece yatışı için mi (uyku öncesi hatırlatmalarda) */
+    bedtime?: boolean;
+    /** Uyku öncesi hatırlatmalarda uykuya kalan süre (dk) */
+    leadMin?: number;
+    /** Arayüz katmanı ekler: bildirim metninde bebeğin adı */
+    babyName?: string;
+  };
 };
 
 /** "Kaydetmeyi unuttun mu?" hatırlatmasının nedeni */
@@ -276,13 +298,31 @@ export type NotificationPrefs = {
   putDownLeadMin: number;
   /** Akşam yatışından kaç dk önce */
   bedtimeLeadMin: number;
+  /** Uykudan kaç dk önce son beslenme hatırlatması */
+  feedLeadMin: number;
+  /** Uykudan kaç dk önce hareket zamanı hatırlatması */
+  activityLeadMin: number;
 };
 
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
-  enabled: { putDownSoon: true, wakeUpDue: true, bedtimeSoon: true, shortNapRetry: true, forgotLog: true },
+  enabled: {
+    putDownSoon: true,
+    wakeUpDue: true,
+    bedtimeSoon: true,
+    shortNapRetry: true,
+    forgotLog: true,
+    feedBeforeSleep: true,
+    activityBeforeSleep: true,
+  },
   putDownLeadMin: 10,
   bedtimeLeadMin: 15,
+  feedLeadMin: 60,
+  activityLeadMin: 30,
 };
+
+/** Ayarlardan seçilebilen süreler (dk) */
+export const FEED_LEAD_OPTIONS = [45, 60, 90] as const;
+export const ACTIVITY_LEAD_OPTIONS = [20, 30, 45] as const;
 
 /** iOS en fazla 64 bekleyen bildirime izin verir; biz sadece önümüzdeki 24 saati kurarız. */
 export const NOTIFICATION_HORIZON_MIN = 24 * 60;
@@ -339,6 +379,19 @@ export function buildNotifications(
   }
 
   push('bedtimeSoon', 'bed', addMinutes(plan.bedtime.target, -prefs.bedtimeLeadMin), { target: plan.bedtime.target });
+
+  // Uyku öncesi akıllı hatırlatmalar: sıradaki gündüz uykusu ve gece yatışı için.
+  // Saatler plandan gelir; kayıt girildikçe plan kayar, bildirimler de yeniden kurulur.
+  const beforeSleep = (key: string, target: Date, extra: Partial<PlannedNotification['params']>) => {
+    push('feedBeforeSleep', key, addMinutes(target, -prefs.feedLeadMin), { target, leadMin: prefs.feedLeadMin, ...extra });
+    push('activityBeforeSleep', key, addMinutes(target, -prefs.activityLeadMin), {
+      target,
+      leadMin: prefs.activityLeadMin,
+      ...extra,
+    });
+  };
+  if (next.type === 'nextNap') beforeSleep(`nap${next.napIndex}`, next.target, { napIndex: next.napIndex });
+  if (next.type === 'nextNap' || next.type === 'bedtime') beforeSleep('bed', plan.bedtime.target, { bedtime: true });
 
   return out.sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime());
 }
