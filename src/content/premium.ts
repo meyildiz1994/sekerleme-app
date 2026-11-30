@@ -2,7 +2,7 @@
  * Premium (tek seferlik satın alma) ile açılan özellikler.
  * Ücretsiz sürümde uyku planı, kayıt, rehber ve temel hatırlatmalar her zaman açıktır.
  */
-export type PremiumFeature = 'sleepTraining' | 'smartReminders' | 'sleepTimer' | 'ownVoice' | 'charts' | 'doctorReport';
+export type PremiumFeature = 'sleepTraining' | 'smartReminders' | 'sleepTimer' | 'ownVoice' | 'charts' | 'doctorReport' | 'allRecipes';
 
 export const PREMIUM_FEATURES: readonly PremiumFeature[] = [
   'sleepTraining',
@@ -11,6 +11,7 @@ export const PREMIUM_FEATURES: readonly PremiumFeature[] = [
   'ownVoice',
   'charts',
   'doctorReport',
+  'allRecipes',
 ];
 
 /**
