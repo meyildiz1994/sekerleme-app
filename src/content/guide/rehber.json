@@ -375,7 +375,6 @@
         {
           "type": "list",
           "items": [
-            "Ilık bir banyo ya da yüz ve ellerin silinmesi; yatıştan 40–50 dakika önce bitsin",
             "Bez değişimi ve pijama",
             "Son beslenme; yatıştan yarım saat önce bitsin",
             "Son yarım saat hareketli oyun: emekleme, oyun halısı (puset, mama sandalyesi ya da kucak değil)",
@@ -384,7 +383,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Adımların ne olduğundan çok her akşam aynı sırayla ve benzer saatte yapılması önemlidir. Banyodan yatağa kadar yaklaşık 45–50 dakika sürer."
+          "text": "Adımların ne olduğundan çok her akşam aynı sırayla ve benzer saatte yapılması önemlidir. Pijamadan yatağa kadar yaklaşık 45 dakika sürer."
         },
         {
           "type": "heading",
@@ -393,6 +392,7 @@
         {
           "type": "list",
           "items": [
+            "Banyo rutinin parçası değildir: büyük çocuklarda uykuyu açabilir, küçüklerde uyku getirebilir. Banyo yapacaksan yatıştan en geç 40–50 dakika önce bitir.",
             "Rutinin son adımlarını bebeğin uyuyacağı odada yap.",
             "Ekranları rutinden çıkar. İki yaş altı çocuklar için ekran süresi önerilmez.",
             "Bakımı paylaşıyorsanız herkes aynı adımları izlesin.",

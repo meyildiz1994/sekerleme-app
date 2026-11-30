@@ -133,7 +133,7 @@ export const PREP_CHECKLIST: TrainingStep[] = [
   },
   { id: 'oda', text: 'Oda karanlık, serin ve sessiz; istersen beyaz gürültü' },
   { id: 'plan', text: 'Gündüz uykuları ve yatma saati Şekerleme planına göre' },
-  { id: 'rutin', text: 'Her gece aynı sırayla yapılacak akşam rutini seçildi: banyo, pijama, beslenme, hareketli oyun, ninni' },
+  { id: 'rutin', text: 'Her gece aynı sırayla yapılacak akşam rutini seçildi: pijama, son beslenme, hareketli oyun, ninni' },
   {
     id: 'ninni',
     text: 'Yatağa koyarken çalacağın tek bir ninni seçildi',
@@ -160,8 +160,12 @@ export const DAILY_STEPS: TrainingStep[] = [
   },
   {
     id: 'rutin',
-    text: 'Banyo yatıştan 40–50 dakika önce bitsin, sonra pijama ve son beslenme',
-    why: 'Banyodan sonra vücut ısısı düşerken uyku gelir; bunun için 40–50 dakika gerekir.',
+    text: 'Aynı sırayla rutin: pijama, son beslenme, hareketli oyun, ninni, "iyi geceler"',
+  },
+  {
+    id: 'banyo',
+    text: 'Banyo rutinin parçası değil; yapacaksan yatıştan en geç 40–50 dakika önce bitsin',
+    why: 'Banyo büyük çocuklarda uykuyu açabilir, küçüklerde uyku getirebilir. Bu yüzden rutinden ayrı ve yatıştan uzak tutulur.',
   },
   {
     id: 'beslenme',
@@ -185,7 +189,7 @@ export const TRAINING_DAYS: TrainingDay[] = [
     day: 1,
     title: 'Başlıyoruz',
     steps: [
-      { id: 'tam-rutin', text: 'Rutini ilk kez tam haliyle uygula: banyo yatıştan 40–50 dakika önce bitsin' },
+      { id: 'tam-rutin', text: 'Rutini ilk kez tam haliyle uygula, süresini not et' },
       {
         id: 'eski-aliskanlik',
         text: 'Beslenmeyi yatıştan yarım saat önce bitir; yatağa uyanıkken yatır',
@@ -251,7 +255,7 @@ export const TRAINING_DAYS: TrainingDay[] = [
     title: 'Tekrar',
     steps: [
       { id: 'tekrar', text: 'Dünkü adımları tekrar et' },
-      { id: 'sure', text: 'Saatlere bak: banyo 40–50 dakika, beslenme yarım saat önce bitiyor mu?' },
+      { id: 'sure', text: 'Saatlere bak: beslenme yarım saat önce, banyo varsa 40–50 dakika önce bitiyor mu?' },
     ],
   },
   {
