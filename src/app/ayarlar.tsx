@@ -1,5 +1,5 @@
 import { Link, router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { getAge, splitAge } from '@/core';
 import { toBirthInfo } from '@/data';
@@ -19,7 +19,7 @@ const OPTIONS: { value: ThemePreference; label: string }[] = [
 ];
 
 export default function SettingsScreen() {
-  const { colors, preference, setPreference } = useAppTheme();
+  const { colors, preference, setPreference, autoNight, setAutoNight } = useAppTheme();
   const { baby } = useProfile();
   const age = baby ? splitAge(getAge(toBirthInfo(baby), new Date()).chronologicalDays) : null;
 
@@ -67,6 +67,22 @@ export default function SettingsScreen() {
         })}
       </View>
 
+      <View style={[styles.autoNight, { backgroundColor: colors.surface }]}>
+        <View style={styles.flex}>
+          <AppText variant="label">{tr.settings.autoNight}</AppText>
+          <AppText variant="caption" tone="secondary">
+            {tr.settings.autoNightHint}
+          </AppText>
+        </View>
+        <Switch
+          value={autoNight}
+          onValueChange={setAutoNight}
+          accessibilityLabel={tr.settings.autoNight}
+          trackColor={{ true: colors.primary, false: colors.border }}
+          thumbColor={colors.surface}
+        />
+      </View>
+
       <ShortNapSettings />
 
       <NotificationSettings />
@@ -82,6 +98,14 @@ const styles = StyleSheet.create({
   babyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   babyText: { flex: 1, gap: 2 },
   sectionTitle: { paddingHorizontal: spacing.sm, marginTop: spacing.sm },
+  autoNight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+  },
+  flex: { flex: 1, gap: 2 },
   segment: { flexDirection: 'row', borderRadius: radius.pill, padding: spacing.xs, gap: spacing.xs },
   option: {
     flex: 1,

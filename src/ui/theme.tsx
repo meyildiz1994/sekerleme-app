@@ -13,6 +13,11 @@ type ThemeContextValue = {
   colors: ColorTokens;
   preference: ThemePreference;
   setPreference: (preference: ThemePreference) => void;
+  /** Gece otomatik karartma açık mı (Ayarlar) */
+  autoNight: boolean;
+  setAutoNight: (on: boolean) => void;
+  /** Şu an gece mi; uygulamanın gün durumunu bilen katman bildirir */
+  setNightActive: (active: boolean) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -20,7 +25,9 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export function resolveThemeName(
   preference: ThemePreference,
   systemScheme: string | null | undefined,
+  nightDim = false,
 ): ThemeName {
+  if (nightDim) return 'dark';
   if (preference === 'system') {
     return systemScheme === 'dark' ? 'dark' : 'light';
   }
@@ -31,9 +38,17 @@ type Props = PropsWithChildren<{
   initialPreference?: ThemePreference | null;
   /** Seçim değişince çağrılır; tercih burada kalıcı olarak saklanır (ui katmanı depoyu bilmez). */
   onPreferenceChange?: (preference: ThemePreference) => void;
+  initialAutoNight?: boolean;
+  onAutoNightChange?: (on: boolean) => void;
 }>;
 
-export function AppThemeProvider({ children, initialPreference, onPreferenceChange }: Props) {
+export function AppThemeProvider({
+  children,
+  initialPreference,
+  onPreferenceChange,
+  initialAutoNight = true,
+  onAutoNightChange,
+}: Props) {
   const systemScheme = useColorScheme();
   const [preference, setPreferenceState] = useState<ThemePreference>(
     initialPreference ?? DEFAULT_THEME_PREFERENCE,
@@ -47,10 +62,20 @@ export function AppThemeProvider({ children, initialPreference, onPreferenceChan
     [onPreferenceChange],
   );
 
+  const [autoNight, setAutoNightState] = useState(initialAutoNight);
+  const [nightActive, setNightActive] = useState(false);
+  const setAutoNight = useCallback(
+    (on: boolean) => {
+      setAutoNightState(on);
+      onAutoNightChange?.(on);
+    },
+    [onAutoNightChange],
+  );
+
   const value = useMemo<ThemeContextValue>(() => {
-    const name = resolveThemeName(preference, systemScheme);
-    return { name, colors: colors[name], preference, setPreference };
-  }, [preference, systemScheme, setPreference]);
+    const name = resolveThemeName(preference, systemScheme, autoNight && nightActive);
+    return { name, colors: colors[name], preference, setPreference, autoNight, setAutoNight, setNightActive };
+  }, [preference, systemScheme, setPreference, autoNight, nightActive, setAutoNight]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

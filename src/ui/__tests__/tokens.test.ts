@@ -31,6 +31,7 @@ describe('tema seçimi', () => {
     expect(DEFAULT_THEME_PREFERENCE).toBe('light');
     expect(resolveThemeName('dark', 'light')).toBe('dark');
     expect(resolveThemeName('light', 'dark')).toBe('light');
+    expect(resolveThemeName('light', 'light', true)).toBe('dark');
     expect(resolveThemeName('system', 'light')).toBe('light');
     expect(resolveThemeName('system', 'dark')).toBe('dark');
     expect(resolveThemeName('system', null)).toBe('light');
