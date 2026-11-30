@@ -427,28 +427,22 @@ export const tr = {
     birthDate: 'Doğum tarihi',
     pickDate: 'Tarih seç',
     preterm: 'Erken doğdu (prematüre)',
-    pretermHint: 'Erken doğan bebeklerde plan, 2 yaşına kadar düzeltilmiş yaşa göre hazırlanır.',
+    pretermHint: 'Plan, düzeltilmiş yaşa göre hazırlanır.',
     dueDate: 'Beklenen doğum tarihi',
-    dueDateHint:
-      'Hamilelikte doktorun verdiği tahmini doğum tarihi. Bebek erken doğduğu için doğduğu günden sonradır; yalnızca yaşı düzeltmek için kullanılır.',
+    dueDateHint: 'Doktorun hamilelikte verdiği tarih.',
     save: 'Kaydet',
     saved: 'Kaydedildi',
     ageMonthsDays: (months: number, days: number) =>
       months === 0 ? `${days} günlük` : days === 0 ? `${months} aylık` : `${months} ay ${days} günlük`,
-    planAge: (months: number, corrected: boolean) =>
-      corrected
-        ? `Plan, düzeltilmiş yaşa göre ${months} aylık bir bebek için hazırlanacak.`
-        : `Plan, ${months} aylık bir bebek için hazırlanacak.`,
+    planAge: (months: number) => `Düzeltilmiş yaş: ${months} ay`,
     dateInputHint: 'GG.AA.YYYY',
     errors: {
       birthDateRequired: 'Doğum tarihini seç.',
       birthDateInFuture: 'Doğum tarihi bugünden sonra olamaz.',
       olderThanSupported: 'Şekerleme 0-36 aylık bebekler için hazırlandı.',
       dueDateRequired: 'Beklenen doğum tarihini seç.',
-      dueDateNotAfterBirth:
-        'Erken doğan bebekte beklenen tarih, doğduğu günden sonra olur. Bebek zamanında ya da geç doğduysa "Erken doğdu" seçeneğini kapat.',
-      dueDateTooFar:
-        'Bu tarih doğumdan 18 haftadan daha sonra. Hamilelikte verilen tahmini doğum tarihini kontrol eder misin?',
+      dueDateNotAfterBirth: 'Doğum gününden sonraki bir tarih seç.',
+      dueDateTooFar: 'Bu tarih çok ileri, kontrol eder misin?',
       nameTooLong: 'Ad en fazla 40 karakter olabilir.',
       invalidDate: 'Tarihi GG.AA.YYYY biçiminde yaz.',
     },

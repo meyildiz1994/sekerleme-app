@@ -125,9 +125,11 @@ export function ProfileForm({ initial, submitLabel, onSubmit, showName = true, w
           <AppText variant="title" style={styles.center}>
             {tr.profile.ageMonthsDays(age.months, age.days)}
           </AppText>
-          <AppText tone="secondary" style={styles.center}>
-            {tr.profile.planAge(result.age.planAgeMonths, result.age.isCorrected)}
-          </AppText>
+          {result.age.isCorrected ? (
+            <AppText tone="secondary" style={styles.center}>
+              {tr.profile.planAge(result.age.planAgeMonths)}
+            </AppText>
+          ) : null}
         </View>
       ) : null}
     </View>
