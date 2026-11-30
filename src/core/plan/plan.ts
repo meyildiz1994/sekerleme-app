@@ -27,3 +27,31 @@ export function selectBand(plan: SleepPlan, ageMonths: number): PlanBand {
     [...plan.bands].sort((a, b) => b.ageMonths.to - a.ageMonths.to)[0];
   return band;
 }
+
+export type BandChange = {
+  /** Yeni döneme girmek üzere (önümüzdeki günlerde) mi, yeni girdi mi */
+  when: 'upcoming' | 'recent';
+  from: PlanBand;
+  to: PlanBand;
+};
+
+/** Plan, bebeğin yaşına göre bu kadar gün içinde değişecekse ya da değiştiyse kart gösterilir */
+export const BAND_CHANGE_NOTICE_DAYS = 7;
+
+/**
+ * Yaş bandı değişimi: "Uyku düzeni değişebilir" kartı için.
+ * `planAgeMonthsAt` verilen gün için planın seçildiği yaşı (tam ay) döner.
+ */
+export function bandChange(plan: SleepPlan, planAgeMonthsAt: (date: Date) => number, today: Date): BandChange | null {
+  const shift = (days: number) => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + days);
+    return d;
+  };
+  const current = selectBand(plan, planAgeMonthsAt(today));
+  const ahead = selectBand(plan, planAgeMonthsAt(shift(BAND_CHANGE_NOTICE_DAYS)));
+  if (ahead.id !== current.id) return { when: 'upcoming', from: current, to: ahead };
+  const before = selectBand(plan, planAgeMonthsAt(shift(-BAND_CHANGE_NOTICE_DAYS)));
+  if (before.id !== current.id) return { when: 'recent', from: before, to: current };
+  return null;
+}
