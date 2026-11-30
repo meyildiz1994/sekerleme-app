@@ -37,6 +37,11 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{tr.tabs.guide}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} md="menu_book" />
       </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="profilim">
+        <NativeTabs.Trigger.Label>{tr.tabs.profile}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }} md="account_circle" />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

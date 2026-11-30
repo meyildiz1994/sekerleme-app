@@ -34,9 +34,6 @@ export function DataSection() {
 
   return (
     <>
-      <AppText variant="heading" style={styles.sectionTitle} accessibilityRole="header">
-        {tr.settings.data.title}
-      </AppText>
       <AppText tone="secondary" style={styles.sectionTitle}>
         {tr.settings.data.intro}
       </AppText>

@@ -44,17 +44,8 @@ function RootNavigator() {
         {/* Onay ve profil tamamlanmadan uygulamanın geri kalanı açılmaz */}
         <Stack.Protected guard={isReady}>
           <Stack.Screen name="(tabs)" />
-          {/* iOS 26'da cam görünümlü alt sayfa; yarım ve tam boy */}
-          <Stack.Screen
-            name="ayarlar"
-            options={{
-              presentation: 'formSheet',
-              sheetAllowedDetents: [0.6, 1],
-              sheetGrabberVisible: true,
-              sheetCornerRadius: 32,
-            }}
-          />
           <Stack.Screen name="profil" />
+          <Stack.Screen name="ayarlar/[bolum]" />
           <Stack.Screen name="makale/[id]" />
           <Stack.Screen name="veri-sil" options={{ presentation: 'modal' }} />
           <Stack.Screen name="lisanslar" options={{ presentation: 'modal' }} />

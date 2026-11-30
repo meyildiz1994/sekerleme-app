@@ -43,9 +43,6 @@ export function NotificationSettings() {
 
   return (
     <View style={styles.section}>
-      <AppText variant="heading" style={styles.title}>
-        {tr.notifications.section}
-      </AppText>
       <Card style={styles.card}>
         <AppText tone="secondary">{statusText}</AppText>
         {needsFix ? (

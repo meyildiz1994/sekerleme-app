@@ -1,5 +1,6 @@
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { DayTransitionError, getAge, showBedtimeRoutine, type QuickAction } from '@/core';
@@ -17,9 +18,23 @@ import { Timeline } from '@/features/day/Timeline';
 import { HealthBanner } from '@/features/notifications/HealthBanner';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
-import { AppText, Button, Card, IconButton, Mascot, Screen, fonts, spacing } from '@/ui';
+import { AppText, Button, Card, Mascot, radius, Screen, fonts, spacing, useAppTheme } from '@/ui';
 
 const TOAST_MS = 12_000;
+
+/** Kayıt butonlarının ikonları */
+const ACTION_ICONS: Record<QuickAction, SymbolViewProps['name']> = {
+  morningWoke: { ios: 'sunrise.fill', android: 'wb_twilight', web: 'wb_twilight' },
+  putDownNap: { ios: 'bed.double.fill', android: 'bed', web: 'bed' },
+  putDownNight: { ios: 'moon.stars.fill', android: 'bedtime', web: 'bedtime' },
+  fellAsleep: { ios: 'zzz', android: 'snooze', web: 'snooze' },
+  wokeUp: { ios: 'sun.max.fill', android: 'light_mode', web: 'light_mode' },
+  cancelPutDown: { ios: 'arrow.uturn.backward', android: 'undo', web: 'undo' },
+  resumeNap: { ios: 'zzz', android: 'snooze', web: 'snooze' },
+  endShortNapWait: { ios: 'hand.raised.fill', android: 'back_hand', web: 'back_hand' },
+  nightWoke: { ios: 'moon.fill', android: 'dark_mode', web: 'dark_mode' },
+  backAsleep: { ios: 'zzz', android: 'snooze', web: 'snooze' },
+};
 
 /** Bildirim şeridindeki küçük bağlantı; dokunma alanı 44pt kalır. */
 function ToastLink({ label, onPress }: { label: string; onPress: () => void }) {
@@ -42,6 +57,8 @@ export default function NowScreen() {
   const { now, day, state, actions, lastAction, perform, undo, retime, dismissLastAction, isSamplePlan } = useDay();
   const [error, setError] = useState<string | null>(null);
   const [retimeOpen, setRetimeOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const { colors } = useAppTheme();
   const status = describeStatus(state, day.log, now);
   const explanation = baby ? explainTiming(state, getAge(toBirthInfo(baby), now).planAgeMonths) : null;
 
@@ -72,11 +89,6 @@ export default function NowScreen() {
   return (
     <Screen
       title={tr.now.greeting(baby?.name ?? '')}
-      headerRight={
-        <Link href="/ayarlar" asChild>
-          <IconButton icon={{ ios: 'gearshape', android: 'settings', web: 'settings' }} label={tr.now.settings} />
-        </Link>
-      }
       footer={
         <>
           {lastAction ? (
@@ -95,12 +107,21 @@ export default function NowScreen() {
               {error}
             </AppText>
           ) : null}
-          <Button label={tr.now.actions[actions.primary]} onPress={() => run(actions.primary)} />
+          <Button
+            label={tr.now.actions[actions.primary]}
+            icon={ACTION_ICONS[actions.primary]}
+            onPress={() => run(actions.primary)}
+          />
           {actions.secondary.length > 0 ? (
             <View style={styles.secondary}>
               {actions.secondary.map((action) => (
                 <View key={action} style={styles.secondaryItem}>
-                  <Button variant="soft" label={tr.now.actions[action]} onPress={() => run(action)} />
+                  <Button
+                    variant="soft"
+                    label={tr.now.actions[action]}
+                    icon={ACTION_ICONS[action]}
+                    onPress={() => run(action)}
+                  />
                 </View>
               ))}
             </View>
@@ -111,7 +132,7 @@ export default function NowScreen() {
         <View style={styles.mascot}>
           <Mascot mood={status.mood} size={150} />
         </View>
-        <AppText variant="label" style={styles.center}>
+        <AppText variant="label" style={[styles.center, styles.label]}>
           {status.label}
         </AppText>
         {status.countdownTo ? <Countdown to={status.countdownTo} /> : null}
@@ -121,34 +142,49 @@ export default function NowScreen() {
           </AppText>
         ) : null}
         {status.unit ? (
-          <AppText variant="title" style={styles.center}>
+          <AppText variant="title" style={[styles.center, styles.unit]}>
             {status.unit}
           </AppText>
         ) : null}
         {status.body ? (
-          <AppText tone="secondary" style={[styles.center, styles.body]}>
-            {status.body}
-          </AppText>
+          <View style={styles.bodyRow}>
+            <AppText tone="secondary" style={[styles.center, styles.bodyText]}>
+              {status.body}
+            </AppText>
+            {explanation ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={tr.now.explainTitle}
+                accessibilityState={{ expanded: infoOpen }}
+                onPress={() => setInfoOpen((v) => !v)}
+                hitSlop={12}
+                style={({ pressed }) => pressed && styles.pressed}>
+                <SymbolView
+                  name={{ ios: 'info.circle', android: 'info', web: 'info' }}
+                  size={20}
+                  tintColor={colors.textSecondary}
+                />
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
+        {explanation && infoOpen ? (
+          <View style={styles.bubbleWrap} accessibilityLiveRegion="polite">
+            <View style={[styles.bubbleTail, { borderBottomColor: colors.surfaceRaised }]} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint={tr.now.explainMore}
+              onPress={() => router.push({ pathname: '/makale/[id]', params: { id: 'uyaniklik-penceresi' } })}
+              style={[styles.bubble, { backgroundColor: colors.surfaceRaised }]}>
+              <AppText>{explanation}</AppText>
+              <AppText variant="caption" tone="secondary" style={styles.explainLink}>
+                {tr.now.explainMore}
+              </AppText>
+            </Pressable>
+          </View>
         ) : null}
       </View>
 
-      {explanation ? (
-        <Pressable
-          accessibilityRole="link"
-          accessibilityHint={tr.now.explainMore}
-          onPress={() => router.push({ pathname: '/makale/[id]', params: { id: 'uyaniklik-penceresi' } })}
-          style={({ pressed }) => pressed && styles.pressed}>
-          <Card tone="soft" style={styles.explain}>
-            <AppText variant="caption" tone="secondary">
-              {tr.now.explainTitle}
-            </AppText>
-            <AppText>{explanation}</AppText>
-            <AppText variant="label" style={styles.explainLink}>
-              {tr.now.explainMore}
-            </AppText>
-          </Card>
-        </Pressable>
-      ) : null}
 
       <HealthBanner />
 
@@ -181,12 +217,26 @@ export default function NowScreen() {
 }
 
 const styles = StyleSheet.create({
-  explain: { gap: spacing.xs },
+  bodyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, marginTop: spacing.xs },
+  bodyText: { flexShrink: 1 },
+  bubbleWrap: { alignItems: 'center', alignSelf: 'stretch', marginTop: spacing.sm },
+  bubble: { borderRadius: radius.lg, padding: spacing.md, gap: spacing.xs, alignSelf: 'stretch' },
+  bubbleTail: {
+    width: 0,
+    height: 0,
+    borderLeftWidth: 10,
+    borderRightWidth: 10,
+    borderBottomWidth: 10,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+  },
   explainLink: { textDecorationLine: 'underline' },
   status: { alignItems: 'center', paddingVertical: spacing.sm },
-  mascot: { marginBottom: spacing.md },
+  mascot: { marginBottom: spacing.sm },
+  label: { marginBottom: spacing.xs },
+  // Büyük rakamların alt boşluğu geniş: birim yazısını rakama yaklaştır
+  unit: { marginTop: -spacing.md },
   center: { textAlign: 'center' },
-  body: { paddingHorizontal: spacing.md, marginTop: spacing.xs },
   secondary: { flexDirection: 'row', gap: spacing.sm },
   secondaryItem: { flex: 1 },
   toast: {

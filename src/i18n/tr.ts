@@ -15,6 +15,7 @@ export const tr = {
     log: 'Günlük',
     music: 'Müzik',
     guide: 'Rehber',
+    profile: 'Profil',
   },
   now: {
     title: 'Şimdi',
@@ -277,6 +278,13 @@ export const tr = {
   },
   settings: {
     title: 'Ayarlar',
+    sections: {
+      bildirimler: { title: 'Bildirimler', hint: 'Hatırlatmalar ve akıllı hatırlatmalar' },
+      uyku: { title: 'Uyku planı', hint: 'Uyanıklık süresi ve kısa uyku beklemesi' },
+      gorunum: { title: 'Görünüm', hint: 'Açık, koyu tema ve gece karartma' },
+      veriler: { title: 'Verilerim', hint: 'Doktor özeti, dışa aktarma ve silme' },
+      hakkinda: { title: 'Hakkında', hint: 'Gizlilik, lisanslar ve destek' },
+    },
     appearance: 'Görünüm',
     themeDark: 'Koyu',
     themeLight: 'Açık',

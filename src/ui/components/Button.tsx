@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Platform, Pressable, StyleSheet, type PressableProps } from 'react-native';
 
 import { useAppTheme } from '../theme';
@@ -10,9 +11,11 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
   /** primary: koyu dolu hap. soft: pembe hap. text: zeminsiz. */
   variant?: 'primary' | 'soft' | 'text';
   size?: 'normal' | 'big';
+  /** Yazının solunda küçük ikon */
+  icon?: SymbolViewProps['name'];
 };
 
-export function Button({ label, variant = 'primary', size = 'normal', onPress, disabled, ...rest }: Props) {
+export function Button({ label, variant = 'primary', size = 'normal', icon, onPress, disabled, ...rest }: Props) {
   const { colors } = useAppTheme();
   const background = { primary: colors.primary, soft: colors.surfaceRaised, text: 'transparent' }[variant];
   const color = variant === 'primary' ? colors.onPrimary : colors.text;
@@ -37,7 +40,13 @@ export function Button({ label, variant = 'primary', size = 'normal', onPress, d
         disabled && { opacity: 0.35 },
       ]}
       {...rest}>
-      <AppText variant="label" style={[{ color }, size === 'big' && styles.bigLabel]}>
+      {icon ? <SymbolView name={icon} size={size === 'big' ? 22 : 18} tintColor={color} weight="semibold" /> : null}
+      <AppText
+        variant="label"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        style={[styles.label, { color }, size === 'big' && styles.bigLabel]}>
         {label}
       </AppText>
     </Pressable>
@@ -47,11 +56,14 @@ export function Button({ label, variant = 'primary', size = 'normal', onPress, d
 const styles = StyleSheet.create({
   base: {
     borderRadius: radius.pill,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
+    flexDirection: 'row',
+    gap: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'stretch',
   },
+  label: { textAlign: 'center', flexShrink: 1 },
   text: { alignSelf: 'center', minHeight: 44 },
   bigLabel: { fontSize: 20 },
 });
