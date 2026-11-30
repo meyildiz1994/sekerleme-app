@@ -2,8 +2,9 @@ import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { DayTransitionError, type QuickAction } from '@/core';
+import { DayTransitionError, showBedtimeRoutine, type QuickAction } from '@/core';
 import { useDay } from '@/features/day/DayProvider';
+import { BedtimeRoutine } from '@/features/day/BedtimeRoutine';
 import { Countdown } from '@/features/day/Countdown';
 import { RetimeSheet } from '@/features/day/RetimeSheet';
 import { describeStatus } from '@/features/day/status';
@@ -116,6 +117,8 @@ export default function NowScreen() {
       </View>
 
       <HealthBanner />
+
+      {showBedtimeRoutine(day.log, state.next) ? <BedtimeRoutine key={day.dayKey} dayKey={day.dayKey} /> : null}
 
       <Timeline day={day.log} plan={state.plan} isSamplePlan={isSamplePlan} />
 
