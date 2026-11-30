@@ -84,6 +84,7 @@ export function FoodHome() {
       </Card>
 
       <Button label={tr.food.findRecipes} onPress={() => router.push('/ek-gida/malzeme')} />
+      <Button label={tr.food.weeklyMenu} variant="soft" onPress={() => router.push('/ek-gida/menu')} />
       <Button label={tr.food.allRecipes} variant="soft" onPress={() => router.push('/ek-gida/tarifler')} />
 
       <Card style={styles.gap}>

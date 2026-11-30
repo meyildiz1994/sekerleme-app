@@ -15,3 +15,4 @@ export * from './ads/adPolicy';
 export * from './stats/report';
 export * from './training/training';
 export * from './food/food';
+export * from './food/menu';

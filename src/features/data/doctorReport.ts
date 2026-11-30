@@ -93,7 +93,7 @@ export function doctorReportHtml(report: DoctorReport, baby: ReportBaby, created
 <body>
   <header>
     <div><h1>${t.title}</h1><div class="sub">${t.subtitle}</div></div>
-    <div class="brand">Şekerleme · Bebek Uyku Planı<br />${created}</div>
+    <div class="brand">Şekerleme · Uyku, Ek Gıda, Ninni<br />${created}</div>
   </header>
 
   <div class="info">

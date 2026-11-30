@@ -31,7 +31,9 @@ export const privacyNotice: { title: string; sections: LegalSection[] } = {
       body:
         'Bebeğinizin adı veya takma adı (isteğe bağlı), doğum tarihi, erken doğduysa beklenen doğum tarihi ve ' +
         'girdiğiniz uyku kayıtları (yatırma, uykuya dalma ve uyanma saatleri, uyuduğu yer ve hastalık gibi notlar), ' +
-        'uyku eğitimi programındaki işaretleriniz ve isterseniz kendi sesinizle yaptığınız ninni kayıtları. ' +
+        'uyku eğitimi programındaki işaretleriniz, ek gıda tadım günlüğü (denenen besinler, tarihleri ve sevdi, ' +
+        'sevmedi ya da reaksiyon gibi notlarınız), haftalık menü seçimleriniz ve isterseniz kendi sesinizle ' +
+        'yaptığınız ninni kayıtları. ' +
         'Hesap açmanız gerekmez; ' +
         'ad-soyad, telefon, e-posta veya konum istemiyoruz.',
     },
@@ -39,7 +41,8 @@ export const privacyNotice: { title: string; sections: LegalSection[] } = {
       heading: 'Neden işliyoruz?',
       body:
         'Bebeğinizin yaşına uygun uyku planını hesaplamak, sıradaki uyku ve yatış saatini göstermek, ' +
-        'hatırlatma bildirimleri kurmak ve geçmiş kayıtları size özetlemek için.',
+        'hatırlatma bildirimleri kurmak, ayına uygun ek gıda önerileri ve menü hazırlamak, reaksiyon işaretlediğiniz ' +
+        'besinleri önerilerden çıkarmak ve geçmiş kayıtları size özetlemek için.',
     },
     {
       heading: 'Veriler nerede tutuluyor?',
@@ -55,14 +58,14 @@ export const privacyNotice: { title: string; sections: LegalSection[] } = {
         'Uygulama ücretsizdir ve Google AdMob üzerinden tam ekran reklam gösterir. Reklamlar için Google, cihaz ' +
         've reklam tanımlayıcısı gibi bilgileri kendi politikası çerçevesinde işleyebilir; bunun için ayrıca ' +
         "reklam izni sorulur, iOS'ta izleme izni de istenir. İzin vermezsen daha az kişiselleştirilmiş reklam " +
-        'görürsün; uygulamanın tamamı yine çalışır. Bebeğinin adı, doğum tarihi ve uyku kayıtları reklam ' +
+        'görürsün; uygulamanın tamamı yine çalışır. Bebeğinin adı, doğum tarihi, uyku ve tadım kayıtları reklam ' +
         'ortağına hiçbir zaman gönderilmez. Şekerleme Premium (reklamsız kullanım ve ek özellikler) tek seferlik ' +
         'bir ödemedir, abonelik değildir; ödeme Apple ya da Google üzerinden alınır, ödeme bilgilerin bize ulaşmaz.',
     },
     {
       heading: 'Hukuki sebep',
       body:
-        'Bebeğinizin uyku kayıtları sağlıkla ilgili kabul edilebileceği için bu verileri yalnızca açık rızanıza ' +
+        'Bebeğinizin uyku kayıtları ve besin reaksiyonu notları sağlıkla ilgili kabul edilebileceği için bu verileri yalnızca açık rızanıza ' +
         'dayanarak işliyoruz (KVKK md. 6). Rızanızı dilediğiniz zaman geri alabilirsiniz.',
     },
     {
@@ -78,6 +81,7 @@ export const privacyNotice: { title: string; sections: LegalSection[] } = {
 export const healthDataConsent = {
   title: 'Açık rıza',
   body:
-    'Bebeğimin doğum tarihi ve uyku kayıtlarının, uyku planı ve hatırlatmalar oluşturmak amacıyla bu cihazda ' +
+    'Bebeğimin doğum tarihi, uyku kayıtları ve ek gıda tadım günlüğünün; uyku planı, hatırlatmalar ve ek gıda ' +
+    'önerileri oluşturmak amacıyla bu cihazda ' +
     'işlenmesine açık rızam ile onay veriyorum. Bu onayı dilediğim zaman geri alabileceğimi biliyorum.',
 };
