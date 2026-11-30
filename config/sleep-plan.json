@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "planVersion": "2026.11d-egitmen",
+  "planVersion": "2026.11e-egitmen",
   "isSampleData": true,
   "sampleNotice": "ÖRNEK VERİ: 3–36 ay değerleri bir uyku eğitmeni tablosundan, 0–3 ay değerleri Cleveland Clinic, Sleep Foundation ve Huckleberry aralıklarından alınmıştır; uzman tarafından henüz gözden geçirilmemiştir.",
   "reviewedBy": null,
@@ -43,33 +43,33 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 30,
-          "max": 60
+          "min": 45,
+          "max": 75
         },
         {
-          "min": 30,
-          "max": 60
+          "min": 45,
+          "max": 75
         },
         {
-          "min": 30,
-          "max": 60
+          "min": 45,
+          "max": 75
         },
         {
-          "min": 30,
-          "max": 60
+          "min": 45,
+          "max": 75
         },
         {
-          "min": 30,
-          "max": 60
+          "min": 45,
+          "max": 75
         },
         {
-          "min": 30,
-          "max": 60
+          "min": 45,
+          "max": 75
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 30,
-        "max": 60
+        "min": 45,
+        "max": 75
       },
       "typicalNapMin": 120,
       "maxNapMin": 120,
@@ -108,16 +108,8 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 45,
-          "max": 75
-        },
-        {
-          "min": 45,
-          "max": 75
-        },
-        {
-          "min": 45,
-          "max": 75
+          "min": 60,
+          "max": 90
         },
         {
           "min": 60,
@@ -126,11 +118,19 @@
         {
           "min": 60,
           "max": 90
+        },
+        {
+          "min": 75,
+          "max": 105
+        },
+        {
+          "min": 75,
+          "max": 105
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 75,
-        "max": 105
+        "min": 90,
+        "max": 120
       },
       "typicalNapMin": 90,
       "maxNapMin": 90,
@@ -171,25 +171,25 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 45,
-          "max": 75
-        },
-        {
-          "min": 45,
-          "max": 75
-        },
-        {
           "min": 60,
           "max": 90
         },
         {
           "min": 60,
           "max": 90
+        },
+        {
+          "min": 75,
+          "max": 105
+        },
+        {
+          "min": 75,
+          "max": 105
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 75,
-        "max": 105
+        "min": 90,
+        "max": 120
       },
       "typicalNapMin": 120,
       "maxNapMin": 120,
@@ -229,25 +229,25 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 45,
-          "max": 75
-        },
-        {
           "min": 60,
           "max": 90
         },
         {
-          "min": 60,
-          "max": 90
+          "min": 75,
+          "max": 105
         },
         {
-          "min": 60,
-          "max": 90
+          "min": 75,
+          "max": 105
+        },
+        {
+          "min": 75,
+          "max": 105
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 75,
-        "max": 105
+        "min": 90,
+        "max": 120
       },
       "typicalNapMin": 120,
       "maxNapMin": 120,
@@ -287,21 +287,21 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 75,
-          "max": 105
-        },
-        {
-          "min": 75,
-          "max": 105
+          "min": 90,
+          "max": 120
         },
         {
           "min": 90,
           "max": 120
+        },
+        {
+          "min": 105,
+          "max": 135
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 105,
-        "max": 135
+        "min": 120,
+        "max": 150
       },
       "typicalNapMin": 120,
       "maxNapMin": 120,
@@ -340,21 +340,21 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 105,
-          "max": 135
-        },
-        {
-          "min": 105,
-          "max": 135
+          "min": 120,
+          "max": 150
         },
         {
           "min": 120,
           "max": 150
+        },
+        {
+          "min": 135,
+          "max": 165
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 135,
-        "max": 165
+        "min": 150,
+        "max": 180
       },
       "typicalNapMin": 120,
       "maxNapMin": 120,
@@ -393,21 +393,21 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 120,
-          "max": 150
-        },
-        {
-          "min": 120,
-          "max": 150
+          "min": 135,
+          "max": 165
         },
         {
           "min": 135,
           "max": 165
+        },
+        {
+          "min": 150,
+          "max": 180
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 165,
-        "max": 195
+        "min": 180,
+        "max": 210
       },
       "typicalNapMin": 90,
       "maxNapMin": 90,
@@ -446,17 +446,17 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 135,
-          "max": 165
+          "min": 150,
+          "max": 180
         },
         {
-          "min": 165,
-          "max": 195
+          "min": 180,
+          "max": 210
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 195,
-        "max": 225
+        "min": 210,
+        "max": 240
       },
       "typicalNapMin": 120,
       "maxNapMin": 120,
@@ -494,17 +494,17 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 150,
-          "max": 180
+          "min": 165,
+          "max": 195
         },
         {
-          "min": 180,
-          "max": 210
+          "min": 195,
+          "max": 225
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 210,
-        "max": 240
+        "min": 225,
+        "max": 255
       },
       "typicalNapMin": 90,
       "maxNapMin": 90,
@@ -542,17 +542,17 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 165,
-          "max": 195
+          "min": 180,
+          "max": 210
         },
         {
-          "min": 195,
-          "max": 225
+          "min": 210,
+          "max": 240
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 225,
-        "max": 255
+        "min": 240,
+        "max": 270
       },
       "typicalNapMin": 90,
       "maxNapMin": 90,
@@ -590,17 +590,17 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 165,
-          "max": 195
+          "min": 180,
+          "max": 210
         },
         {
-          "min": 210,
-          "max": 240
+          "min": 225,
+          "max": 255
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 240,
-        "max": 270
+        "min": 255,
+        "max": 285
       },
       "typicalNapMin": 90,
       "maxNapMin": 90,
@@ -638,17 +638,17 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 195,
-          "max": 225
+          "min": 210,
+          "max": 240
         },
         {
-          "min": 225,
-          "max": 255
+          "min": 240,
+          "max": 270
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 240,
-        "max": 270
+        "min": 255,
+        "max": 285
       },
       "typicalNapMin": 60,
       "maxNapMin": 60,
@@ -686,17 +686,17 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 195,
-          "max": 225
+          "min": 210,
+          "max": 240
         },
         {
-          "min": 225,
-          "max": 255
+          "min": 240,
+          "max": 270
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 255,
-        "max": 285
+        "min": 270,
+        "max": 300
       },
       "typicalNapMin": 60,
       "maxNapMin": 60,
@@ -734,17 +734,17 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 225,
-          "max": 255
-        },
-        {
           "min": 240,
           "max": 270
+        },
+        {
+          "min": 255,
+          "max": 285
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 255,
-        "max": 285
+        "min": 270,
+        "max": 300
       },
       "typicalNapMin": 60,
       "maxNapMin": 60,
@@ -782,13 +782,13 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 285,
-          "max": 315
+          "min": 300,
+          "max": 330
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 315,
-        "max": 345
+        "min": 330,
+        "max": 360
       },
       "typicalNapMin": 120,
       "maxNapMin": 120,
@@ -825,13 +825,13 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 315,
-          "max": 345
+          "min": 330,
+          "max": 360
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 345,
-        "max": 375
+        "min": 360,
+        "max": 390
       },
       "typicalNapMin": 105,
       "maxNapMin": 105,
@@ -868,13 +868,13 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 345,
-          "max": 375
+          "min": 360,
+          "max": 390
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 375,
-        "max": 405
+        "min": 390,
+        "max": 420
       },
       "typicalNapMin": 60,
       "maxNapMin": 60,
@@ -911,13 +911,13 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 345,
-          "max": 375
+          "min": 360,
+          "max": 390
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 405,
-        "max": 435
+        "min": 420,
+        "max": 450
       },
       "typicalNapMin": 60,
       "maxNapMin": 60,
@@ -954,13 +954,13 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 375,
-          "max": 405
+          "min": 390,
+          "max": 420
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 405,
-        "max": 435
+        "min": 420,
+        "max": 450
       },
       "typicalNapMin": 30,
       "maxNapMin": 30,

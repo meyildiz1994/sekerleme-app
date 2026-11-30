@@ -7,7 +7,7 @@
 
 import { completedNaps, getPhase, lastSession, sessionSleepMinutes, type DayLog, type SleepSession } from '../day/day';
 import type { PlanBand } from '../plan/schema';
-import { addMinutes, atLocalTime, clampDate, localDateKey, midpoint, minutesBetween, roundToMinutes } from '../time';
+import { addMinutes, atLocalTime, clampDate, localDateKey, minutesBetween, roundToMinutes } from '../time';
 
 export type TimeWindow = {
   /** Önerilen saat (5 dakikaya yuvarlanmış) */
@@ -33,6 +33,8 @@ export type PlannedDay = {
   dayStart: Date;
   /** Sabah uyanışı henüz girilmediyse tüm saatler plana göre tahmindir */
   isEstimate: boolean;
+  /** Planlanan sabah uyanma saati: bebek bundan geç uyumamalı (o günün takviminde) */
+  morningWakeBy: Date;
   naps: PlannedNap[];
   /** Akşam yatışı her zaman doludur */
   bedtime: TimeWindow;
@@ -70,9 +72,13 @@ export const DEFAULT_SCHEDULE_OPTIONS: ScheduleOptions = { shortNapWaitMin: 10, 
 /** Ayarlardan seçilebilen bekleme süreleri (dk) */
 export const SHORT_NAP_WAIT_OPTIONS = [5, 10, 15, 20] as const;
 
+/**
+ * Uyanıklık penceresi: önerilen saat aralığın başıdır. Uyanıklık bundan kısa olmamalı,
+ * gerekirse aralığın sonuna kadar (en fazla 30 dk) uzayabilir.
+ */
 function windowFrom(from: Date, range: { min: number; max: number }): TimeWindow {
   return {
-    target: roundToMinutes(addMinutes(from, midpoint(range))),
+    target: roundToMinutes(addMinutes(from, range.min)),
     windowStart: addMinutes(from, range.min),
     windowEnd: addMinutes(from, range.max),
   };
@@ -181,7 +187,8 @@ export function planDay(day: DayLog, band: PlanBand, now: Date): PlannedDay {
     ? { target: night.putDownAt, windowStart: night.putDownAt, windowEnd: night.putDownAt }
     : bedtimeWindow(band, cursor, dayStart);
 
-  return { dayStart, isEstimate, naps, bedtime };
+  const morningWakeBy = atLocalTime(dayStart, band.morningWake.latest);
+  return { dayStart, isEstimate, morningWakeBy, naps, bedtime };
 }
 
 function findShortNapWait(day: DayLog, band: PlanBand, now: Date, options: ScheduleOptions): ShortNapWait | null {
@@ -286,6 +293,8 @@ export type PlannedNotification = {
     reason?: ForgotLogReason;
     /** Gece yatışı için mi (uyku öncesi hatırlatmalarda) */
     bedtime?: boolean;
+    /** Sabah uyandırma hatırlatması mı */
+    morning?: boolean;
     /** Uyku öncesi hatırlatmalarda uykuya kalan süre (dk) */
     leadMin?: number;
     /** Arayüz katmanı ekler: bildirim metninde bebeğin adı */
@@ -350,6 +359,16 @@ export function buildNotifications(
   };
 
   if (next.type === 'logMorningWake' || next.type === 'nightSleep') {
+    // Sabah planlanan uyanma saati en geç saattir: hâlâ uyuyorsa uyandırma hatırlatması.
+    const wakeBy = next.type === 'nightSleep' ? addMinutes(plan.morningWakeBy, 24 * 60) : plan.morningWakeBy;
+    if (prefs.enabled.wakeUpDue && wakeBy > now && minutesBetween(now, wakeBy) <= NOTIFICATION_HORIZON_MIN) {
+      out.push({
+        id: `wakeUpDue:${localDateKey(wakeBy)}:morning`,
+        kind: 'wakeUpDue',
+        fireAt: wakeBy,
+        params: { target: wakeBy, morning: true },
+      });
+    }
     // Sabah uyanışı girilmeden günün planı kurulamaz: tahmini uyanıştan bir saat sonra hatırlat.
     // Gece sürerken bu, ertesi sabahın hatırlatmasıdır.
     const wake = next.type === 'nightSleep' ? addMinutes(plan.dayStart, 24 * 60) : plan.dayStart;
@@ -362,7 +381,7 @@ export function buildNotifications(
         params: { target: at, reason: 'noMorningLog' },
       });
     }
-    return out;
+    return out.sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime());
   }
 
   if (shortNapWait) {

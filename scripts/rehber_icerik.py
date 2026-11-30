@@ -178,10 +178,10 @@ articles = [
             p('Rutin, bebeğe uykunun yaklaştığını haber veren tanıdık bir sıradır. Birkaç haftalık olduğunda başlayabilirsin; bebek büyüdükçe daha da işe yarar.'),
             h('Örnek bir akşam'),
             ul(
-                'Ilık bir banyo ya da yüz ve ellerin silinmesi',
+                'Ilık bir banyo ya da yüz ve ellerin silinmesi; yatıştan 40–50 dakika önce bitsin',
                 'Bez değişimi ve pijama',
                 'Beslenme',
-                'Kısa bir kitap, şarkı ya da ninni',
+                'Kısa bir kitap; yatağa koyarken her gece aynı ninni, kısık sesle',
                 'Işıklar kısık, sakin bir iyi geceler ve yatağa',
             ),
             p('Adımların ne olduğundan çok her akşam aynı sırayla ve benzer saatte yapılması önemlidir. Toplamda 20 ile 30 dakika genelde yeterlidir.'),

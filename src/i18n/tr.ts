@@ -184,7 +184,7 @@ export const tr = {
     planTitle: 'Bugünün planı',
     planIntro: 'Bebeğinin yaşına göre tahmini saatler. Kayıt girdikçe plan kendini günceller.',
     planWake: 'Sabah uyanışı',
-    planWakeRange: (a: string, b: string) => `${a}–${b} arası`,
+    planWakeRange: (_a: string, b: string) => `en geç ${b}`,
     planNap: (n: number) => `${n}. uyku`,
     planCatnap: 'Kısa köprü uykusu',
     planWindow: (a: string, b: string) => `${a}–${b}`,
@@ -445,7 +445,7 @@ export const tr = {
       ownVoice: 'Ninniyi kendi sesinle kaydetmek Premium ile açılır.',
       charts: 'Yatış ve uyanış düzeni grafiği Premium ile açılır.',
       doctorReport: 'Doktor için uyku özeti (PDF) Premium ile açılır.',
-      sleepTraining: 'Gün gün uyku eğitimi programı Premium ile açılır. 1. günü ve hazırlığı ücretsiz görebilirsin.',
+      sleepTraining: 'Uyku eğitiminin tüm adımları Premium ile açılır. Hazırlığı ve gün başlıklarını ücretsiz görebilirsin.',
     },
     adPrivacy: 'Reklam tercihleri',
     adPrivacyHint: 'Reklam iznini değiştir',
@@ -502,10 +502,16 @@ export const tr = {
         title: 'Uyku vakti yaklaşıyor',
         body: `${p.napIndex ?? ''}. gündüz uykusu için önerilen saat ${tr.clock(p.target)}. Uyku işaretlerini izle.`,
       }),
-      wakeUpDue: (p: { napIndex?: number; target: Date; babyName?: string }) => ({
-        title: 'Uyandırma zamanı',
-        body: `${possessive(p.babyName ?? '')} ${p.napIndex ?? ''}. uykusu plandaki en uzun süresine ulaştı. Gece uykusunu korumak için nazikçe uyandırabilirsin.`,
-      }),
+      wakeUpDue: (p: { napIndex?: number; target: Date; babyName?: string; morning?: boolean }) =>
+        p.morning
+          ? {
+              title: 'Sabah uyanma saati',
+              body: `${possessive(p.babyName ?? '')} planlanan uyanma saati ${tr.clock(p.target)}. Hâlâ uyuyorsa nazikçe uyandır, günün planı kaymasın.`,
+            }
+          : {
+              title: 'Uyandırma zamanı',
+              body: `${possessive(p.babyName ?? '')} ${p.napIndex ?? ''}. uykusu plandaki en uzun süresine ulaştı. Gece uykusunu korumak için nazikçe uyandırabilirsin.`,
+            },
       feedBeforeSleep: (p: {
         napIndex?: number;
         target: Date;
@@ -574,7 +580,7 @@ export const tr = {
       forgotLog: 'Sabah uyanışı ya da bir uyku kaydedilmediyse hatırlatır',
       feedBeforeSleep: 'Her uykudan ve gece yatışından önce son beslenme hatırlatması',
       activityBeforeSleep: 'Uykudan önce biraz oyun, sonra sakinleşme',
-      wakeUpDue: 'Uyku, yaşına göre en uzun süresine ulaşınca',
+      wakeUpDue: 'Gündüz uykusu en uzun süresine ulaşınca ve sabah planlanan uyanma saatinde',
     } as Partial<Record<string, string>>,
     smartSection: 'Akıllı hatırlatmalar',
     smartSectionHint: (name: string) =>
@@ -586,7 +592,7 @@ export const tr = {
     shortNapWaitOption: (minutes: number) => `${minutes} dk`,
     wakeWindowSection: 'Uyanıklık süresi',
     wakeWindowLabel:
-      'Plan, bebeğin yaşına göre uyanık kalabileceği süreyi kullanır. Yatırdığında uyumuyorsa uzat, erken yoruluyorsa kısalt.',
+      'Plan, bebeğin yaşına göre uyanık kalması gereken süreyi kullanır. Bu süre kısaltılmaz; yatırdığında uyumuyorsa 15 ya da 30 dakika uzatabilirsin.',
     wakeWindowOption: (minutes: number) =>
       minutes === 0 ? 'Önerilen' : `${minutes > 0 ? '+' : '−'}${Math.abs(minutes)} dk`,
     wakeWindowNow: (first: string, next: string) => `Şu anki pencereler: ilk uyku öncesi ${first}, sonra ${next}`,

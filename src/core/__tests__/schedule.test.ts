@@ -1,6 +1,6 @@
 import { applyEvent, emptyDay, type DayEvent, type DayLog } from '../day/day';
 import { bundledSleepPlan } from '../plan/default-plan';
-import { selectBand, withWakeWindowOffset } from '../plan/plan';
+import { selectBand, WAKE_WINDOW_OFFSETS, withWakeWindowOffset } from '../plan/plan';
 import { buildNotifications, computeNow, DEFAULT_NOTIFICATION_PREFS } from '../schedule/schedule';
 import { addMinutes, atLocalTime } from '../time';
 import { at, hhmm } from '../test-utils';
@@ -21,12 +21,12 @@ describe('computeNow: 6 aylık bebek (örnek veri, bant m6)', () => {
 
   it('sabah 07:00 uyanınca 1. uyku için yatırma zamanını verir', () => {
     const state = computeNow(morning, band6m, at('08:52'));
-    // Uyanıklık 120–150 dk, orta nokta 135 dk → 09:15
+    // Uyanıklık 135 dk (kısalmaz), en fazla +30 dk → 09:15, aralık 09:15–09:45
     expect(state.next).toMatchObject({ type: 'nextNap', napIndex: 1, minutesUntil: 23 });
     if (state.next.type === 'nextNap') {
       expect(hhmm(state.next.target)).toBe('09:15');
-      expect(hhmm(state.next.windowStart)).toBe('09:00');
-      expect(hhmm(state.next.windowEnd)).toBe('09:30');
+      expect(hhmm(state.next.windowStart)).toBe('09:15');
+      expect(hhmm(state.next.windowEnd)).toBe('09:45');
     }
   });
 
@@ -197,14 +197,16 @@ describe('buildNotifications', () => {
     expect(n && wake && n.fireAt.getTime() - wake.fireAt.getTime()).toBe(60 * 60_000);
   });
 
-  it('gün başlamadıysa yalnızca sabah uyanışını kaydet hatırlatması kurar', () => {
+  it('gün başlamadıysa sabah uyandırma ve uyanışı kaydet hatırlatmalarını kurar', () => {
     const now = at('06:00');
     const state = computeNow(emptyDay(), band6m, now);
     const list = buildNotifications(state, now);
-    expect(list).toHaveLength(1);
-    expect(list[0].kind).toBe('forgotLog');
-    expect(list[0].params.reason).toBe('noMorningLog');
-    expect(list[0].fireAt.getTime() - state.plan.dayStart.getTime()).toBe(60 * 60_000);
+    expect(list.map((n) => n.kind)).toEqual(['wakeUpDue', 'forgotLog']);
+    // Planlanan sabah saati en geç saattir (m6: 07:00)
+    expect(hhmm(list[0].fireAt)).toBe('07:00');
+    expect(list[0].params.morning).toBe(true);
+    expect(list[1].params.reason).toBe('noMorningLog');
+    expect(list[1].fireAt.getTime() - state.plan.dayStart.getTime()).toBe(60 * 60_000);
   });
 
   it('gece uykusundayken ertesi sabah için tek hatırlatma kurar', () => {
@@ -214,9 +216,12 @@ describe('buildNotifications', () => {
     ]);
     const now = at('19:05');
     const list = buildNotifications(computeNow(day, band6m, now), now);
-    expect(list).toHaveLength(1);
-    expect(list[0].params.reason).toBe('noMorningLog');
-    expect(list[0].fireAt.getTime() - at('07:00').getTime()).toBe(25 * 60 * 60_000);
+    expect(list.map((n) => n.kind)).toEqual(['wakeUpDue', 'forgotLog']);
+    // Ertesi sabah en geç 07:00'de uyandırma hatırlatması
+    expect(list[0].fireAt.getTime() - at('07:00').getTime()).toBe(24 * 60 * 60_000);
+    expect(list[0].id).toBe('wakeUpDue:2026-12-01:morning');
+    expect(list[1].params.reason).toBe('noMorningLog');
+    expect(list[1].fireAt.getTime() - at('07:00').getTime()).toBe(25 * 60 * 60_000);
   });
 
   it('kayıt unutma hatırlatması kapalıysa sabah hatırlatması da kurulmaz', () => {
@@ -225,7 +230,9 @@ describe('buildNotifications', () => {
       ...DEFAULT_NOTIFICATION_PREFS,
       enabled: { ...DEFAULT_NOTIFICATION_PREFS.enabled, forgotLog: false },
     };
-    expect(buildNotifications(computeNow(emptyDay(), band6m, now), now, prefs)).toHaveLength(0);
+    expect(buildNotifications(computeNow(emptyDay(), band6m, now), now, prefs).map((n) => n.kind)).toEqual([
+      'wakeUpDue',
+    ]);
   });
 });
 
@@ -346,5 +353,23 @@ describe('akıllı hatırlatmalar (premium)', () => {
     });
     expect(list.some((n) => n.kind === 'activityBeforeSleep')).toBe(false);
     expect(hhmm(list.find((n) => n.kind === 'feedBeforeSleep')!.fireAt)).toBe('08:30');
+  });
+});
+
+describe('Emre\'nin kuralları (2026-11-30)', () => {
+  it.each(bundledSleepPlan.bands.map((b) => [b.id, b] as const))(
+    '%s: uyanıklık önerilen süreden kısa olmaz, en fazla 30 dk uzar',
+    (_id, band) => {
+      for (const r of [...band.wakeWindowsMin, band.bedtimeWakeWindowMin]) expect(r.max - r.min).toBe(30);
+      const state = computeNow(run([{ type: 'morningWoke', at: at(band.morningWake.latest) }]), band, at(band.morningWake.latest));
+      if (state.next.type === 'nextNap') {
+        const minutes = (state.next.target.getTime() - at(band.morningWake.latest).getTime()) / 60_000;
+        expect(minutes).toBeGreaterThanOrEqual(band.wakeWindowsMin[0].min);
+      }
+    },
+  );
+
+  it('ebeveyn ayarı uyanıklığı kısaltamaz', () => {
+    expect(Math.min(...WAKE_WINDOW_OFFSETS)).toBe(0);
   });
 });

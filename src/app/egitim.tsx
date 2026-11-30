@@ -43,7 +43,6 @@ import {
   AppText,
   Button,
   Card,
-  Chip,
   IconButton,
   Mascot,
   OptionPill,
@@ -255,7 +254,7 @@ function Program({
   const maintenance = today > TRAINING_CORE_DAYS;
   const day = trainingDay(viewing);
   const editable = viewing <= today && !state.pausedSince;
-  const locked = !unlocked && viewing > 1;
+  const locked = !unlocked;
   const isToday = viewing === today;
 
   return (
@@ -287,7 +286,6 @@ function Program({
             <AppText variant="heading" style={styles.flex}>
               {T.dayLabel(day.day)} · {day.title}
             </AppText>
-            {!unlocked && day.day === 1 ? <Chip label={T.previewBadge} /> : null}
           </View>
           {locked ? (
             <PremiumLock feature="sleepTraining" />
@@ -370,7 +368,7 @@ function Program({
   );
 }
 
-/** Gün gün uyku eğitimi programı (Premium'un ana özelliği; 1. gün ve hazırlık herkese açık) */
+/** Gün gün uyku eğitimi programı (tamamı Premium; hazırlık ve gün başlıkları herkese açık) */
 export default function TrainingScreen() {
   const { baby } = useProfile();
   const { day } = useDay();
