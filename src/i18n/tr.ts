@@ -451,6 +451,10 @@ export const tr = {
     shortNapSection: 'Kısa uyku',
     shortNapWaitLabel: 'Kısa uykudan sonra kaldırmadan önce bekle',
     shortNapWaitOption: (minutes: number) => `${minutes} dk`,
+    wakeWindowSection: 'Uyanıklık süresi',
+    wakeWindowLabel: 'Plan, bebeğin yaşına göre uyanık kalabileceği süreyi kullanır. Yatırdığında uyumuyorsa uzat, erken yoruluyorsa kısalt.',
+    wakeWindowOption: (minutes: number) => (minutes === 0 ? 'Önerilen' : `${minutes > 0 ? '+' : '−'}${Math.abs(minutes)} dk`),
+    wakeWindowNow: (first: string, next: string) => `Şu anki pencereler: ilk uyku öncesi ${first}, sonra ${next}`,
     // Bildirim sağlığı
     health: {
       needsPermission: {

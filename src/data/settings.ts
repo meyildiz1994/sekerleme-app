@@ -11,6 +11,7 @@ import {
   DEFAULT_SCHEDULE_OPTIONS,
   parseGuidePack,
   SHORT_NAP_WAIT_OPTIONS,
+  WAKE_WINDOW_OFFSETS,
   type AdState,
   type GuidePack,
   type NotificationPrefs,
@@ -28,6 +29,8 @@ const KEYS = {
   autoNight: 'settings.autoNight',
   notificationPrefs: 'settings.notificationPrefs',
   shortNapWaitMin: 'settings.shortNapWaitMin',
+  /** Uyanıklık pencerelerine eklenen dakika (WAKE_WINDOW_OFFSETS) */
+  wakeWindowOffsetMin: 'settings.wakeWindowOffsetMin',
   /** Kapatılan "uyku düzeni değişebilir" kartının yeni bant kimliği */
   bandNoticeDismissed: 'state.bandNoticeDismissed',
   /** "Sen nasılsın?" kartının en son cevaplandığı gün */
@@ -146,6 +149,13 @@ export function createSettings(store: KeyValueStore) {
     },
     setShortNapWaitMin(value: number) {
       safeWrite(store, KEYS.shortNapWaitMin, String(value));
+    },
+    getWakeWindowOffsetMin(): number {
+      const value = Number(safeRead(store, KEYS.wakeWindowOffsetMin) ?? 0);
+      return (WAKE_WINDOW_OFFSETS as readonly number[]).includes(value) ? value : 0;
+    },
+    setWakeWindowOffsetMin(value: number) {
+      safeWrite(store, KEYS.wakeWindowOffsetMin, String(value));
     },
     getParentCheckDay(): string | null {
       return safeRead(store, KEYS.parentCheckDay);

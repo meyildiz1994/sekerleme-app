@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "planVersion": "2026.11-ornek",
+  "planVersion": "2026.11b-ornek",
   "isSampleData": true,
   "sampleNotice": "ÖRNEK VERİ: Bu değerler genel kabul görmüş aralıklardan derlenmiştir ve uzman tarafından henüz gözden geçirilmemiştir.",
   "reviewedBy": null,
@@ -12,6 +12,14 @@
     {
       "title": "National Sleep Foundation: How Much Sleep Do You Really Need?",
       "url": "https://www.thensf.org/how-many-hours-of-sleep-do-you-really-need/"
+    },
+    {
+      "title": "Cleveland Clinic: Wake Windows by Age",
+      "url": "https://health.clevelandclinic.org/wake-windows-by-age"
+    },
+    {
+      "title": "Huckleberry: Age guides (6, 8, 9 months)",
+      "url": "https://huckleberrycare.com/age-guides/8-months"
     }
   ],
   "bands": [
@@ -185,10 +193,10 @@
       }
     },
     {
-      "id": "m6-8",
+      "id": "m6",
       "ageMonths": {
         "from": 6,
-        "to": 9
+        "to": 7
       },
       "morningWake": {
         "earliest": "06:00",
@@ -204,8 +212,8 @@
           "max": 150
         },
         {
-          "min": 150,
-          "max": 180
+          "min": 135,
+          "max": 165
         },
         {
           "min": 150,
@@ -213,8 +221,8 @@
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 150,
-        "max": 180
+        "min": 165,
+        "max": 195
       },
       "typicalNapMin": 60,
       "maxNapMin": 120,
@@ -233,9 +241,101 @@
       }
     },
     {
-      "id": "m9-12",
+      "id": "m7-8",
+      "ageMonths": {
+        "from": 7,
+        "to": 9
+      },
+      "morningWake": {
+        "earliest": "06:00",
+        "latest": "07:30"
+      },
+      "napCount": {
+        "min": 2,
+        "max": 3
+      },
+      "wakeWindowsMin": [
+        {
+          "min": 135,
+          "max": 180
+        },
+        {
+          "min": 165,
+          "max": 210
+        },
+        {
+          "min": 180,
+          "max": 210
+        }
+      ],
+      "bedtimeWakeWindowMin": {
+        "min": 180,
+        "max": 225
+      },
+      "typicalNapMin": 75,
+      "maxNapMin": 120,
+      "shortNapThresholdMin": 40,
+      "bedtime": {
+        "earliest": "18:30",
+        "latest": "20:00"
+      },
+      "totalSleepHours": {
+        "min": 12,
+        "max": 16
+      },
+      "daytimeSleepHours": {
+        "min": 2.5,
+        "max": 3.5
+      }
+    },
+    {
+      "id": "m9-10",
       "ageMonths": {
         "from": 9,
+        "to": 11
+      },
+      "morningWake": {
+        "earliest": "06:00",
+        "latest": "07:30"
+      },
+      "napCount": {
+        "min": 2,
+        "max": 2
+      },
+      "wakeWindowsMin": [
+        {
+          "min": 165,
+          "max": 195
+        },
+        {
+          "min": 180,
+          "max": 210
+        }
+      ],
+      "bedtimeWakeWindowMin": {
+        "min": 210,
+        "max": 240
+      },
+      "typicalNapMin": 75,
+      "maxNapMin": 120,
+      "shortNapThresholdMin": 40,
+      "bedtime": {
+        "earliest": "18:30",
+        "latest": "20:00"
+      },
+      "totalSleepHours": {
+        "min": 12,
+        "max": 16
+      },
+      "daytimeSleepHours": {
+        "min": 2,
+        "max": 3
+      }
+    },
+    {
+      "id": "m11-12",
+      "ageMonths": {
+        "from": 11,
         "to": 13
       },
       "morningWake": {
@@ -248,16 +348,16 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 150,
-          "max": 180
-        },
-        {
           "min": 180,
           "max": 210
+        },
+        {
+          "min": 195,
+          "max": 225
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 180,
+        "min": 210,
         "max": 240
       },
       "typicalNapMin": 75,
@@ -292,17 +392,17 @@
       },
       "wakeWindowsMin": [
         {
-          "min": 165,
-          "max": 195
+          "min": 180,
+          "max": 210
         },
         {
-          "min": 195,
-          "max": 225
+          "min": 210,
+          "max": 240
         }
       ],
       "bedtimeWakeWindowMin": {
-        "min": 210,
-        "max": 240
+        "min": 225,
+        "max": 255
       },
       "typicalNapMin": 70,
       "maxNapMin": 120,
