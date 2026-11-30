@@ -44,7 +44,47 @@ def call(method, path, **kw):
     return r.json() if r.content else {}
 
 
+IAP_ID = os.environ.get("ASC_IAP_ID", "6840787472")
+IAP_FILE = os.path.join(os.path.dirname(__file__), "..", "docs", "magaza", "iap", "premium-inceleme.png")
+
+
+def upload(path, ops):
+    data = open(path, "rb").read()
+    for op in ops:
+        headers = {h["name"]: h["value"] for h in op.get("requestHeaders", [])}
+        chunk = data[op["offset"]: op["offset"] + op["length"]]
+        r = requests.request(op["method"], op["url"], headers=headers, data=chunk, timeout=120)
+        r.raise_for_status()
+    return hashlib.md5(data).hexdigest()
+
+
+def iap_review_screenshot():
+    """Uygulama içi satın almanın inceleme görselini (Premium ekranı) yükler."""
+    old = call("GET", f"https://api.appstoreconnect.apple.com/v2/inAppPurchases/{IAP_ID}/appStoreReviewScreenshot").get("data")
+    if old:
+        call("DELETE", f"/inAppPurchaseAppStoreReviewScreenshots/{old['id']}")
+    size = os.path.getsize(IAP_FILE)
+    shot = call("POST", "/inAppPurchaseAppStoreReviewScreenshots", json={"data": {
+        "type": "inAppPurchaseAppStoreReviewScreenshots",
+        "attributes": {"fileName": "sekerleme-premium.png", "fileSize": size},
+        "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": IAP_ID}}},
+    }})["data"]
+    checksum = upload(IAP_FILE, shot["attributes"]["uploadOperations"])
+    call("PATCH", f"/inAppPurchaseAppStoreReviewScreenshots/{shot['id']}", json={"data": {
+        "type": "inAppPurchaseAppStoreReviewScreenshots", "id": shot["id"],
+        "attributes": {"uploaded": True, "sourceFileChecksum": checksum},
+    }})
+    time.sleep(15)
+    state = call("GET", f"/inAppPurchaseAppStoreReviewScreenshots/{shot['id']}")["data"]["attributes"].get("assetDeliveryState") or {}
+    print("IAP inceleme görseli:", state.get("state"), state.get("errors") or "")
+    if state.get("state") == "FAILED":
+        sys.exit("IAP görseli işlenemedi")
+
+
 def main():
+    if "iap" in sys.argv[1:]:
+        iap_review_screenshot()
+        return
     if not FILES:
         sys.exit("Ekran görüntüsü bulunamadı")
     versions = call("GET", f"/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS")["data"]
