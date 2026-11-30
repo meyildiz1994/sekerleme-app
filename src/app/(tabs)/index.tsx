@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DayTransitionError, showBedtimeRoutine, type QuickAction } from '@/core';
 import { useDay } from '@/features/day/DayProvider';
+import { BandChangeCard } from '@/features/day/BandChangeCard';
 import { BedtimeRoutine } from '@/features/day/BedtimeRoutine';
 import { Countdown } from '@/features/day/Countdown';
 import { RetimeSheet } from '@/features/day/RetimeSheet';
@@ -117,6 +118,8 @@ export default function NowScreen() {
       </View>
 
       <HealthBanner />
+
+      <BandChangeCard dayKey={day.dayKey} />
 
       {showBedtimeRoutine(day.log, state.next) ? <BedtimeRoutine key={day.dayKey} dayKey={day.dayKey} /> : null}
 

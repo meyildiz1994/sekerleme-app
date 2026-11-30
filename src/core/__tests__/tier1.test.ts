@@ -10,7 +10,8 @@ import {
 } from '../day/day';
 import { addedNapId, insertNap, removeWaking, updateWakingTime } from '../day/edit';
 import { bundledSleepPlan } from '../plan/default-plan';
-import { selectBand } from '../plan/plan';
+import { bandChange, selectBand } from '../plan/plan';
+import { getAge } from '../age/age';
 import { summarizeDay } from '../stats/stats';
 import { at } from '../test-utils';
 
@@ -132,5 +133,18 @@ describe('akşam rutini kartı', () => {
     const next = { type: 'nightSleep', since: at('19:20') } as const;
     expect(showBedtimeRoutine(down, next)).toBe(true);
     expect(showBedtimeRoutine(asleepNight, next)).toBe(false);
+  });
+});
+
+describe('yaş bandı değişimi kartı', () => {
+  const ageAt = (birthDate: string) => (d: Date) => getAge({ birthDate }, d).planAgeMonths;
+
+  it('yeni banda bir hafta kala "upcoming", girdikten sonraki hafta "recent" döner', () => {
+    // 30 Kasım 2026'da 6 ay dolmasına 4 gün var → m4-5 → m6-8
+    const soon = bandChange(bundledSleepPlan, ageAt('2026-06-03'), at('12:00'));
+    expect(soon).toMatchObject({ when: 'upcoming', from: { id: 'm4-5' }, to: { id: 'm6-8' } });
+    const recent = bandChange(bundledSleepPlan, ageAt('2026-05-27'), at('12:00'));
+    expect(recent).toMatchObject({ when: 'recent', from: { id: 'm4-5' }, to: { id: 'm6-8' } });
+    expect(bandChange(bundledSleepPlan, ageAt('2026-04-15'), at('12:00'))).toBeNull();
   });
 });

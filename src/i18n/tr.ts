@@ -297,6 +297,19 @@ export const tr = {
     adPrivacyHint: 'Reklam iznini değiştir',
     adsNote: 'Bebeğin uyurken, ses çalarken ve akşam 19:00 ile sabah 08:00 arasında reklam gösterilmez.',
   },
+  bandChange: {
+    upcomingTitle: 'Uyku düzeni değişebilir',
+    recentTitle: 'Plan yeni döneme geçti',
+    upcomingBody: (name: string, from: number, to: number) =>
+      `${name || 'Bebeğin'} bu hafta yeni bir döneme giriyor; plan ${from}–${to} aylık bebeklere göre güncellenecek.`,
+    recentBody: (name: string, from: number, to: number) =>
+      `${name || 'Bebeğin'} için plan artık ${from}–${to} aylık bebeklere göre.`,
+    naps: (from: number, to: number) => `Gündüz uykusu sayısı: ${from} → ${to}`,
+    wakeWindow: (min: number, max: number) => `İlk uyanıklık aralığı: ${min}–${max} dk`,
+    bedtime: (from: string, to: string) => `Önerilen yatış aralığı: ${from}–${to}`,
+    advice: 'Geçiş birkaç gün ya da birkaç hafta sürebilir. Bebeğin hazır değilse eski düzene yakın kalmak sorun değil.',
+    dismiss: 'Anladım',
+  },
   routine: {
     title: 'Akşam rutini',
     progress: (done: number, total: number) => `${done}/${total}`,

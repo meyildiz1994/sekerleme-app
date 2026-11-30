@@ -28,6 +28,8 @@ const KEYS = {
   autoNight: 'settings.autoNight',
   notificationPrefs: 'settings.notificationPrefs',
   shortNapWaitMin: 'settings.shortNapWaitMin',
+  /** Kapatılan "uyku düzeni değişebilir" kartının yeni bant kimliği */
+  bandNoticeDismissed: 'state.bandNoticeDismissed',
   /** Akşam rutini: {"dayKey": "...", "done": ["banyo", ...]} (sadece o günün) */
   routine: 'state.routine',
   /** "<gün>/<uyku kimliği>": beklemesi bitirilen son kısa uyku */
@@ -130,6 +132,12 @@ export function createSettings(store: KeyValueStore) {
     },
     setShortNapWaitMin(value: number) {
       safeWrite(store, KEYS.shortNapWaitMin, String(value));
+    },
+    getBandNoticeDismissed(): string | null {
+      return safeRead(store, KEYS.bandNoticeDismissed);
+    },
+    setBandNoticeDismissed(bandId: string) {
+      safeWrite(store, KEYS.bandNoticeDismissed, bandId);
     },
     /** O günün işaretlenen rutin adımları; başka güne aitse boş */
     getRoutineDone(dayKey: string): string[] {
