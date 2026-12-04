@@ -1,0 +1,50 @@
+# Reddedilen sürümü yeniden App Review'a gönderir (scripts/asc_gonder.py).
+# Elle çalışır: GitHub > Actions > "App Review gönder" > Run workflow.
+# islem=durum sadece durumu yazar; islem=gonder build'i bağlar, notları yazar ve gönderir.
+name: App Review gönder
+
+on:
+  workflow_dispatch:
+    inputs:
+      islem:
+        description: "durum (sadece oku) ya da gonder"
+        type: choice
+        options: [durum, gonder]
+        default: durum
+      build:
+        description: "Build numarası (ör. 10)"
+        type: string
+        default: ""
+      video:
+        description: "Ekran kaydı linki (herkese açık)"
+        type: string
+        default: ""
+
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY_PATH: ${{ github.workspace }}/asc_api_key.p8
+      ASC_KEY_ID: 22677JN8XJ
+      ASC_ISSUER_ID: 6decd3bc-7ecf-4b09-a566-29c944aea395
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyjwt cryptography requests
+      - name: Anahtarı yaz
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: printf '%s' "$ASC_API_KEY_P8" > "$ASC_KEY_PATH"
+      - name: Çalıştır
+        env:
+          ISLEM: ${{ inputs.islem }}
+          BUILD: ${{ inputs.build }}
+          VIDEO: ${{ inputs.video }}
+        run: |
+          if [ "$ISLEM" = gonder ]; then python scripts/asc_gonder.py gonder "$BUILD" "$VIDEO"; else python scripts/asc_gonder.py durum; fi
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f "$ASC_KEY_PATH"
