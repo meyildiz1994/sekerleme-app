@@ -65,6 +65,17 @@ def show():
     print("Notlar:", (detail["attributes"].get("notes") or "")[:200])
     for s in submissions()["data"]:
         print("İnceleme gönderimi:", s["id"], s["attributes"]["state"], s["attributes"].get("submittedDate"))
+    for loc in call("GET", f"/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]:
+        a = loc["attributes"]
+        print("Dil:", a["locale"], "açıklama", bool(a.get("description")), "anahtar", bool(a.get("keywords")),
+              "destek", a.get("supportUrl"), "yenilikler", a.get("whatsNew"))
+        for st in call("GET", f"/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]:
+            for shot in call("GET", f"/appScreenshotSets/{st['id']}/appScreenshots")["data"]:
+                ds = shot["attributes"].get("assetDeliveryState") or {}
+                print("  ", st["attributes"]["screenshotDisplayType"], shot["attributes"]["fileName"], ds.get("state"), ds.get("errors") or "")
+    for att in call("GET", f"/appStoreReviewDetails/{detail['id']}/appStoreReviewAttachments")["data"]:
+        print("Ek:", att["attributes"]["fileName"], (att["attributes"].get("assetDeliveryState") or {}).get("state"))
+    print("Sürüm özellikleri:", {k: v["attributes"].get(k) for k in ("releaseType", "copyright", "usesIdfa", "downloadable")})
     for b in call("GET", f"/builds?filter[app]={APP_ID}&sort=-uploadedDate&limit=3")["data"]:
         print("Build", b["attributes"]["version"], b["attributes"]["processingState"])
 
@@ -72,6 +83,10 @@ def show():
 def attach(detail_id, path):
     """Ekran kaydını App Review bilgilerine ek olarak yükler (eski ekleri kaldırır)."""
     for old in call("GET", f"/appStoreReviewDetails/{detail_id}/appStoreReviewAttachments")["data"]:
+        same = old["attributes"]["fileName"] == os.path.basename(path)
+        if same and (old["attributes"].get("assetDeliveryState") or {}).get("state") == "COMPLETE":
+            print("Video eki zaten yüklü")
+            return
         call("DELETE", f"/appStoreReviewAttachments/{old['id']}")
     data = open(path, "rb").read()
     att = call("POST", "/appStoreReviewAttachments", json={"data": {
@@ -92,6 +107,7 @@ def attach(detail_id, path):
         state = (call("GET", f"/appStoreReviewAttachments/{att['id']}")["data"]["attributes"].get("assetDeliveryState") or {})
         print("Ek durumu:", state.get("state"), state.get("errors") or "")
         if state.get("state") == "COMPLETE":
+            print("Video eki yüklendi")
             return
         if state.get("state") == "FAILED":
             sys.exit("Video eki işlenemedi")
@@ -116,18 +132,27 @@ def send(build_number, video):
     detail = call("GET", f"/appStoreVersions/{v['id']}/appStoreReviewDetail")["data"]
     if os.path.isfile(video):
         attach(detail["id"], video)
-        print("Video eki yüklendi")
         video = "attached to App Review Information (attachment)."
+    # Mevcut notlar (giriş talimatları) korunur, cevap metni altına eklenir
+    old = (detail["attributes"].get("notes") or "").split("\n\n---\n\n")[0].strip()
+    notes = (old + "\n\n---\n\n" if old else "") + NOTES.format(video=video)
     call("PATCH", f"/appStoreReviewDetails/{detail['id']}", json={"data": {
-        "type": "appStoreReviewDetails", "id": detail["id"], "attributes": {"notes": NOTES.format(video=video)}}})
+        "type": "appStoreReviewDetails", "id": detail["id"], "attributes": {"notes": notes[:4000]}}})
     print("İnceleme notları yazıldı")
 
     subs = submissions()["data"]
     open_sub = next((s for s in subs if s["attributes"]["state"] in {"UNRESOLVED_ISSUES", "READY_FOR_REVIEW"}), None)
     if open_sub is None:
         sys.exit("Açık inceleme gönderimi yok: " + str([s["attributes"]["state"] for s in subs]))
-    items = call("GET", f"/reviewSubmissions/{open_sub['id']}/items")["data"]
-    print("Gönderimdeki öğeler:", [(i["attributes"].get("state"), list((i.get("relationships") or {}).keys())) for i in items])
+    items = call("GET", f"/reviewSubmissions/{open_sub['id']}/items?include=appStoreVersion")["data"]
+    print("Gönderimdeki öğeler:", [(i["id"], i["attributes"].get("state"),
+                                   ((i.get("relationships") or {}).get("appStoreVersion") or {}).get("data")) for i in items])
+    # Reddedilen öğeler "çözüldü" olarak işaretlenir (App Store Connect'teki "Yeniden gönder" ile aynı)
+    for i in items:
+        if i["attributes"].get("state") == "REJECTED":
+            call("PATCH", f"/reviewSubmissionItems/{i['id']}", json={"data": {
+                "type": "reviewSubmissionItems", "id": i["id"], "attributes": {"resolved": True}}})
+            print("Reddedilen öğe çözüldü olarak işaretlendi")
     call("PATCH", f"/reviewSubmissions/{open_sub['id']}", json={"data": {
         "type": "reviewSubmissions", "id": open_sub["id"], "attributes": {"submitted": True}}})
     print("Yeniden incelemeye gönderildi")
