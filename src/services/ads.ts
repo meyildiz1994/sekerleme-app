@@ -1,5 +1,5 @@
-import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
-import { Platform } from 'react-native';
+import { getTrackingPermissionsAsync, requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
+import { AppState, Platform } from 'react-native';
 import mobileAds, {
   AdEventType,
   AdsConsent,
@@ -15,14 +15,42 @@ import type { AdService, InterstitialController } from './ads.types';
 
 const unitId = __DEV__ || !INTERSTITIAL_UNIT_ID ? TestIds.INTERSTITIAL : INTERSTITIAL_UNIT_ID;
 
+/** iOS, uygulama tam ön planda değilken ATT penceresini sessizce atlar: önce aktif olmasını bekle */
+function waitUntilActive(): Promise<void> {
+  if (AppState.currentState === 'active') return Promise.resolve();
+  return new Promise((resolve) => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      sub.remove();
+      resolve();
+    });
+  });
+}
+
+let trackingRequest: Promise<void> | null = null;
+
+async function askTracking() {
+  await waitUntilActive();
+  // Ekran geçişi bitsin, pencere görünür olsun
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  const current = await getTrackingPermissionsAsync();
+  if (current.status !== 'undetermined' || !current.canAskAgain) return;
+  await requestTrackingPermissionsAsync();
+}
+
 export const adService: AdService = {
+  requestTracking() {
+    if (Platform.OS !== 'ios') return Promise.resolve();
+    trackingRequest ??= askTracking().catch(() => undefined);
+    return trackingRequest;
+  },
+
   async prepare() {
+    // Reklam verisi toplanmadan önce izleme izni kesin sorulmuş olsun.
+    // Kullanıcı reddetse de reklam (kişiselleştirilmemiş) gösterilebilir.
+    await adService.requestTracking();
     const info = await AdsConsent.gatherConsent();
     if (!info.canRequestAds) return false;
-    if (Platform.OS === 'ios') {
-      // Kullanıcı reddetse de reklam (kişiselleştirilmemiş) gösterilebilir
-      await requestTrackingPermissionsAsync().catch(() => undefined);
-    }
     await mobileAds().setRequestConfiguration({
       // Ebeveynlere yönelik uygulama: sadece genel izleyiciye uygun reklamlar
       maxAdContentRating: MaxAdContentRating.G,
