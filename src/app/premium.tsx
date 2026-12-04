@@ -30,7 +30,7 @@ const CHECK: SymbolViewProps['name'] = { ios: 'checkmark', android: 'check', web
 
 /** Şekerleme Premium: tek seferlik satın alma ekranı (reklamları da kaldırır) */
 export default function PremiumScreen() {
-  const { colors } = useAppTheme();
+  const { colors, name } = useAppTheme();
   const { adsRemoved, price, status, buy, restore } = useMonetization();
   const busy = status === 'buying' || status === 'restoring';
   const statusText = status === 'idle' ? null : tr.premium.status[status];
@@ -67,7 +67,8 @@ export default function PremiumScreen() {
               {tr.appName}
             </AppText>
             <View style={[styles.tag, { backgroundColor: colors.accent }]}>
-              <AppText variant="title" style={{ color: colors.primary }}>
+              {/* Koyu temada accent ile primary aynı pembe: yazı koyu zemin rengiyle okunur */}
+              <AppText variant="title" style={{ color: name === 'dark' ? colors.onPrimary : colors.primary }}>
                 {tr.premium.tag}
               </AppText>
             </View>
