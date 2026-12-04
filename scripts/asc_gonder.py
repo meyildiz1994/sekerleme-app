@@ -4,8 +4,10 @@ GitHub Actions'taki "App Review gönder" iş akışı çalıştırır. Anahtar A
 
   python scripts/asc_gonder.py durum               # sadece durumu yazar, hiçbir şey değiştirmez
   python scripts/asc_gonder.py gonder BUILD VIDEO  # build'i sürüme bağlar, notları yazar, gönderir
+VIDEO bir link ya da depodaki bir dosya yolu olabilir; dosyaysa App Review eki olarak yüklenir.
 """
 
+import hashlib
 import os
 import sys
 import time
@@ -25,8 +27,7 @@ Guideline 2.3.10: All iPhone screenshots were replaced. The placeholder status b
 
 Guideline 2.1 (App Tracking Transparency): In build 8 the ATT request was shown only 24 hours after first launch, together with ad loading, so it did not appear during review. In this build the ATT request is shown right after the first setup screens are completed (and on launch for existing users), while the app is active and before the ad SDK is initialized or any data that could be used for tracking is collected. Users who decline can use the whole app; ads are then non-personalized.
 
-Screen recording on a physical iPhone (fresh install, ATT request, flow after the request):
-{video}
+Screen recording on a physical iPhone (fresh install, ATT request, flow after the request): {video}
 
 Steps: install the app > "Başlayalım" > accept the two privacy checkboxes > "Devam" > enter a name > "Devam" > enter a birth date > "Kaydet ve başla". The ATT request appears right after."""
 
@@ -68,6 +69,35 @@ def show():
         print("Build", b["attributes"]["version"], b["attributes"]["processingState"])
 
 
+def attach(detail_id, path):
+    """Ekran kaydını App Review bilgilerine ek olarak yükler (eski ekleri kaldırır)."""
+    for old in call("GET", f"/appStoreReviewDetails/{detail_id}/appStoreReviewAttachments")["data"]:
+        call("DELETE", f"/appStoreReviewAttachments/{old['id']}")
+    data = open(path, "rb").read()
+    att = call("POST", "/appStoreReviewAttachments", json={"data": {
+        "type": "appStoreReviewAttachments",
+        "attributes": {"fileName": os.path.basename(path), "fileSize": len(data)},
+        "relationships": {"appStoreReviewDetail": {"data": {"type": "appStoreReviewDetails", "id": detail_id}}},
+    }})["data"]
+    for op in att["attributes"]["uploadOperations"]:
+        headers = {h["name"]: h["value"] for h in op.get("requestHeaders", [])}
+        r = requests.request(op["method"], op["url"], headers=headers,
+                             data=data[op["offset"]: op["offset"] + op["length"]], timeout=300)
+        r.raise_for_status()
+    call("PATCH", f"/appStoreReviewAttachments/{att['id']}", json={"data": {
+        "type": "appStoreReviewAttachments", "id": att["id"],
+        "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+    for _ in range(30):
+        time.sleep(10)
+        state = (call("GET", f"/appStoreReviewAttachments/{att['id']}")["data"]["attributes"].get("assetDeliveryState") or {})
+        print("Ek durumu:", state.get("state"), state.get("errors") or "")
+        if state.get("state") == "COMPLETE":
+            return
+        if state.get("state") == "FAILED":
+            sys.exit("Video eki işlenemedi")
+    sys.exit("Video eki zamanında işlenmedi")
+
+
 def send(build_number, video):
     v, _ = version()
     state = v["attributes"]["appStoreState"]
@@ -84,6 +114,10 @@ def send(build_number, video):
     print("Build bağlandı:", build_number)
 
     detail = call("GET", f"/appStoreVersions/{v['id']}/appStoreReviewDetail")["data"]
+    if os.path.isfile(video):
+        attach(detail["id"], video)
+        print("Video eki yüklendi")
+        video = "attached to App Review Information (attachment)."
     call("PATCH", f"/appStoreReviewDetails/{detail['id']}", json={"data": {
         "type": "appStoreReviewDetails", "id": detail["id"], "attributes": {"notes": NOTES.format(video=video)}}})
     print("İnceleme notları yazıldı")

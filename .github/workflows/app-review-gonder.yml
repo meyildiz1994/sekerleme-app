@@ -16,14 +16,14 @@ on:
         type: string
         default: ""
       video:
-        description: "Ekran kaydı linki (herkese açık)"
+        description: "Ekran kaydı: herkese açık link ya da depodaki dosya yolu"
         type: string
         default: ""
 
 jobs:
   gonder:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       ASC_KEY_PATH: ${{ github.workspace }}/asc_api_key.p8
       ASC_KEY_ID: 22677JN8XJ
