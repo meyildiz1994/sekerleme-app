@@ -27,21 +27,49 @@ function waitUntilActive(): Promise<void> {
   });
 }
 
+/** Uygulama diyalog arkasına geçip tekrar öne gelene kadar bekler (en fazla birkaç saniye) */
+function waitForNextActive(maxMs: number): Promise<void> {
+  return new Promise((resolve) => {
+    let left = false;
+    const done = () => {
+      clearTimeout(timer);
+      sub.remove();
+      resolve();
+    };
+    const timer = setTimeout(done, maxMs);
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') left = true;
+      else if (left) done();
+    });
+  });
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 let trackingRequest: Promise<void> | null = null;
 
 async function askTracking() {
-  await waitUntilActive();
-  // Ekran geçişi bitsin, pencere görünür olsun
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  const current = await getTrackingPermissionsAsync();
-  if (current.status !== 'undetermined' || !current.canAskAgain) return;
-  await requestTrackingPermissionsAsync();
+  // Başka bir sistem penceresi (ör. bildirim izni) açıkken iOS isteği pencere göstermeden
+  // "belirlenmedi" diye döndürür. Bu yüzden cevap gelene kadar, uygulama her öne geldiğinde tekrar dene.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await waitUntilActive();
+    await sleep(1000);
+    const current = await getTrackingPermissionsAsync();
+    if (current.status !== 'undetermined' || !current.canAskAgain) return;
+    const result = await requestTrackingPermissionsAsync();
+    if (result.status !== 'undetermined') return;
+    await waitForNextActive(3000);
+  }
 }
 
 export const adService: AdService = {
   requestTracking() {
     if (Platform.OS !== 'ios') return Promise.resolve();
-    trackingRequest ??= askTracking().catch(() => undefined);
+    trackingRequest ??= askTracking()
+      .catch(() => undefined)
+      .finally(() => {
+        trackingRequest = null;
+      });
     return trackingRequest;
   },
 

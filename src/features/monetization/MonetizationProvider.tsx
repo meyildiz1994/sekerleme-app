@@ -85,10 +85,11 @@ export function MonetizationProvider({ children }: PropsWithChildren) {
 
   // iOS izleme izni (ATT): profil kurulur kurulmaz, reklam SDK'sı başlamadan önce sorulur.
   // (Önceden ilk 24 saat beklendiği için App Review pencereyi göremedi.)
+  // Premium'da da sorulur: cevap verilmeden kalmasın, inceleme her cihazda görebilsin.
   useEffect(() => {
-    if (adsRemoved || !isReady) return;
+    if (!isReady) return;
     adService.requestTracking();
-  }, [adsRemoved, isReady]);
+  }, [isReady]);
 
   // Reklamlar: profil tamamlandıktan ve ilk gün geçtikten sonra izin sorulur ve yüklenir
   useEffect(() => {
