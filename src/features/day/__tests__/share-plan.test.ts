@@ -16,6 +16,6 @@ describe('bugünün planını paylaşma metni', () => {
     expect(text).toContain('✓ 09:10–10:20  1. uyku');
     expect(text).toMatch(/~\d\d:\d\d {2}2\. uyku \(\d\d:\d\d–\d\d:\d\d\)/);
     expect(text).toContain('Gece yatışı');
-    expect(text).toContain('tıbbi tavsiye');
+    expect(text).not.toContain('tıbbi tavsiye');
   });
 });

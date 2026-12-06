@@ -17,7 +17,9 @@ export function planShareText(name: string, plan: PlannedDay): string {
       lines.push(`~${tr.clock(nap.target)}  ${label} (${tr.clock(nap.windowStart)}–${tr.clock(nap.windowEnd)})`);
     }
   }
-  lines.push(`~${tr.clock(plan.bedtime.target)}  ${t.bedtime} (${tr.clock(plan.bedtime.windowStart)}–${tr.clock(plan.bedtime.windowEnd)})`);
-  lines.push('', t.footer, tr.medicalDisclaimer);
+  lines.push(
+    `~${tr.clock(plan.bedtime.target)}  ${t.bedtime} (${tr.clock(plan.bedtime.windowStart)}–${tr.clock(plan.bedtime.windowEnd)})`,
+  );
+  lines.push('', t.footer);
   return lines.join('\n');
 }

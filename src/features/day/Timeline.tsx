@@ -21,9 +21,10 @@ function rows(day: DayLog, plan: PlannedDay): Row[] {
       result.push({
         key: s.id,
         label: tr.now.napRow(napNo),
-        value: s.wokeAt && minutes !== null
-          ? `${tr.clock(start)}–${tr.clock(s.wokeAt)} · ${tr.duration(minutes)}`
-          : tr.now.ongoing(tr.clock(start)),
+        value:
+          s.wokeAt && minutes !== null
+            ? `${tr.clock(start)}–${tr.clock(s.wokeAt)} · ${tr.duration(minutes)}`
+            : tr.now.ongoing(tr.clock(start)),
         done: true,
       });
     } else {
@@ -41,7 +42,12 @@ function rows(day: DayLog, plan: PlannedDay): Row[] {
         done: false,
       });
     }
-    result.push({ key: 'bedtime', label: tr.now.bedtimeRow, value: tr.now.planned(tr.clock(plan.bedtime.target)), done: false });
+    result.push({
+      key: 'bedtime',
+      label: tr.now.bedtimeRow,
+      value: tr.now.planned(tr.clock(plan.bedtime.target)),
+      done: false,
+    });
   }
   return result;
 }
@@ -69,9 +75,6 @@ export function Timeline({ day, plan, isSamplePlan }: { day: DayLog; plan: Plann
           </AppText>
         </View>
       ))}
-      <AppText variant="caption" tone="secondary" style={styles.disclaimer}>
-        {tr.medicalDisclaimer}
-      </AppText>
     </Card>
   );
 }
@@ -81,5 +84,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 32 },
   dot: { width: 10, height: 10, borderRadius: 5 },
   label: { flex: 1 },
-  disclaimer: { marginTop: spacing.sm },
 });

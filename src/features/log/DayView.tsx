@@ -44,7 +44,11 @@ export function DayView({ log, summary, onEdit, onAddNap }: Props) {
           </AppText>
         )}
         <View style={styles.stats}>
-          <Stat label={tr.log.daySleep} value={durationOrNone(summary.daySleepMin)} sub={tr.log.naps(summary.napCount)} />
+          <Stat
+            label={tr.log.daySleep}
+            value={durationOrNone(summary.daySleepMin)}
+            sub={tr.log.naps(summary.napCount)}
+          />
           <Stat label={tr.log.nightSleep} value={durationOrNone(summary.nightSleepMin)} />
           <Stat label={tr.log.longestNap} value={durationOrNone(summary.longestNapMin)} />
         </View>
@@ -55,7 +59,11 @@ export function DayView({ log, summary, onEdit, onAddNap }: Props) {
         <AppText variant="caption" tone="secondary" style={styles.hint}>
           {tr.log.editHint}
         </AppText>
-        <Row label={tr.log.fields.morning} value={tr.clock(log.morningWakeAt)} onPress={() => onEdit({ kind: 'morning' })} />
+        <Row
+          label={tr.log.fields.morning}
+          value={tr.clock(log.morningWakeAt)}
+          onPress={() => onEdit({ kind: 'morning' })}
+        />
         {log.sessions.map((s) => {
           const label = s.kind === 'nap' ? tr.now.napRow(++napNo) : tr.now.nightRow;
           return (
@@ -84,9 +92,6 @@ export function DayView({ log, summary, onEdit, onAddNap }: Props) {
         <View style={styles.add}>
           <Button variant="soft" label={tr.log.addNap} onPress={onAddNap} />
         </View>
-        <AppText variant="caption" tone="secondary" style={styles.disclaimer}>
-          {tr.medicalDisclaimer}
-        </AppText>
       </Card>
     </View>
   );
@@ -152,7 +157,9 @@ function Row({
       onPress={onPress}
       style={({ pressed }) => [styles.rowWrap, { borderTopColor: colors.border }, pressed && styles.pressed]}>
       <View style={[styles.row, nested && styles.nested]}>
-        <View style={[styles.dot, nested && styles.smallDot, { backgroundColor: nested ? colors.caution : colors.accent }]} />
+        <View
+          style={[styles.dot, nested && styles.smallDot, { backgroundColor: nested ? colors.caution : colors.accent }]}
+        />
         <View style={styles.flex}>
           <AppText tone={nested ? 'secondary' : undefined}>{label}</AppText>
         </View>
@@ -183,6 +190,5 @@ const styles = StyleSheet.create({
   smallDot: { width: 6, height: 6, borderRadius: 3 },
   flex: { flex: 1 },
   pressed: { opacity: 0.6 },
-  disclaimer: { marginTop: spacing.sm },
   add: { marginTop: spacing.md },
 });

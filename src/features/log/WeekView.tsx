@@ -16,7 +16,15 @@ const LABEL_HEIGHT = 22;
 const heightFor = (minutes: number) => Math.min(CHART_HEIGHT, (minutes / (MAX_HOURS * 60)) * CHART_HEIGHT);
 
 /** Son 7 günün toplam uykusu: gece + gündüz yığılı çubuk, arkada önerilen aralık bandı. */
-export function WeekView({ entries, band, selectedKey }: { entries: WeekEntry[]; band: PlanBand; selectedKey: string }) {
+export function WeekView({
+  entries,
+  band,
+  selectedKey,
+}: {
+  entries: WeekEntry[];
+  band: PlanBand;
+  selectedKey: string;
+}) {
   const { colors } = useAppTheme();
   const { min, max } = band.totalSleepHours;
   const average = averageTotal(entries);
@@ -37,7 +45,11 @@ export function WeekView({ entries, band, selectedKey }: { entries: WeekEntry[];
         <View
           style={[
             styles.range,
-            { backgroundColor: colors.primarySoft, bottom: LABEL_HEIGHT + heightFor(min * 60), height: heightFor(max * 60) - heightFor(min * 60) },
+            {
+              backgroundColor: colors.primarySoft,
+              bottom: LABEL_HEIGHT + heightFor(min * 60),
+              height: heightFor(max * 60) - heightFor(min * 60),
+            },
           ]}
         />
         {entries.map(({ dayKey, summary }) => {
@@ -51,7 +63,9 @@ export function WeekView({ entries, band, selectedKey }: { entries: WeekEntry[];
               </AppText>
               <View style={styles.barArea}>
                 <View style={[styles.bar, { height: heightFor(day), backgroundColor: colors.accent }]} />
-                <View style={[styles.bar, styles.barBottom, { height: heightFor(night), backgroundColor: colors.primary }]} />
+                <View
+                  style={[styles.bar, styles.barBottom, { height: heightFor(night), backgroundColor: colors.primary }]}
+                />
               </View>
               <AppText variant="caption" tone={selected ? 'default' : 'secondary'}>
                 {weekdayShort(dayKey)}
@@ -66,9 +80,6 @@ export function WeekView({ entries, band, selectedKey }: { entries: WeekEntry[];
         <Legend color={colors.accent} label={tr.log.legendDay} />
         <Legend color={colors.primarySoft} label={tr.log.legendRange} />
       </View>
-      <AppText variant="caption" tone="secondary" style={styles.center}>
-        {tr.medicalDisclaimer}
-      </AppText>
     </Card>
   );
 }

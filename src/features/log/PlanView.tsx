@@ -21,7 +21,11 @@ export function PlanView() {
 
       <PlanRow
         label={tr.log.planWake}
-        value={day.log.morningWakeAt ? tr.clock(day.log.morningWakeAt) : tr.log.planWakeRange(band.morningWake.earliest, band.morningWake.latest)}
+        value={
+          day.log.morningWakeAt
+            ? tr.clock(day.log.morningWakeAt)
+            : tr.log.planWakeRange(band.morningWake.earliest, band.morningWake.latest)
+        }
         done={Boolean(day.log.morningWakeAt)}
       />
       {plan.naps.map((nap) => (
@@ -56,9 +60,6 @@ export function PlanView() {
 
       <AppText tone="secondary" style={styles.total}>
         {tr.log.planTotal(band.totalSleepHours.min, band.totalSleepHours.max)}
-      </AppText>
-      <AppText variant="caption" tone="secondary">
-        {tr.medicalDisclaimer}
       </AppText>
     </Card>
   );
