@@ -27,7 +27,8 @@ describe('Şimdi butonları', () => {
     });
     expect(getActions(nightDown, bedtimeNext).primary).toBe('fellAsleep');
     const nightAsleep = applyEvent(nightDown, { type: 'fellAsleep', at: at('19:15') });
-    expect(getActions(nightAsleep, bedtimeNext)).toEqual({ primary: 'nightWoke', secondary: ['morningWoke'] });
+    // Gece uyanışları kaydedilmiyor: gece uykusunda tek buton sabah uyanışı
+    expect(getActions(nightAsleep, bedtimeNext)).toEqual({ primary: 'morningWoke', secondary: [] });
     expect(startsNewDay('morningWoke', nightAsleep)).toBe(true);
     expect(startsNewDay('morningWoke', emptyDay())).toBe(false);
   });

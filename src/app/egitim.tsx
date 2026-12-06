@@ -6,6 +6,7 @@ import {
   changeMethod,
   checkInIntervalsFor,
   currentTrainingDay,
+  DAYS_PER_MONTH,
   getAge,
   isStepDone,
   methodsForAge,
@@ -20,7 +21,7 @@ import {
   type TrainingState,
 } from '@/core';
 import {
-  DAILY_STEPS,
+  dailyStepsFor,
   METHOD_INFO,
   PREP_CHECKLIST,
   PREP_QUESTIONS,
@@ -240,11 +241,14 @@ function Program({
   state,
   todayKey,
   ageMonths,
+  exactMonths,
   onChange,
 }: {
   state: TrainingState;
   todayKey: string;
   ageMonths: number;
+  /** Küsuratlı yaş (ay): yaşa bağlı her gün adımları için */
+  exactMonths: number;
   onChange: (s: TrainingState) => void;
 }) {
   const { colors } = useAppTheme();
@@ -317,7 +321,7 @@ function Program({
         <Card>
           <AppText variant="heading">{T.dailyTitle}</AppText>
           <StepList
-            steps={DAILY_STEPS}
+            steps={dailyStepsFor(exactMonths)}
             isDone={(id) => isStepDone(state, viewing, DAILY_PREFIX + id)}
             onToggle={editable ? (id) => onChange(toggleStep(state, viewing, DAILY_PREFIX + id)) : undefined}
           />
@@ -375,7 +379,9 @@ export default function TrainingScreen() {
   const { baby } = useProfile();
   const { day } = useDay();
   const [state, setState] = useTraining();
-  const ageMonths = baby ? getAge(toBirthInfo(baby), new Date(`${day.dayKey}T12:00:00`)).planAgeMonths : 0;
+  const age = baby ? getAge(toBirthInfo(baby), new Date(`${day.dayKey}T12:00:00`)) : null;
+  const ageMonths = age?.planAgeMonths ?? 0;
+  const exactMonths = age ? age.correctedDays / DAYS_PER_MONTH : 0;
   const gate = trainingAgeGate(ageMonths);
 
   return (
@@ -394,7 +400,7 @@ export default function TrainingScreen() {
           <Disclaimer />
         </>
       ) : state ? (
-        <Program state={state} todayKey={day.dayKey} ageMonths={ageMonths} onChange={setState} />
+        <Program state={state} todayKey={day.dayKey} ageMonths={ageMonths} exactMonths={exactMonths} onChange={setState} />
       ) : (
         <Setup ageMonths={ageMonths} onStart={(m) => setState(startTraining(m, day.dayKey))} />
       )}

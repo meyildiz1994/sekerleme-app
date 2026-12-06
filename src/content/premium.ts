@@ -1,8 +1,8 @@
 /**
  * Premium (tek seferlik satın alma) ile açılan özellikler.
- * Ücretsiz sürümde uyku planı, kayıt, rehber ve temel hatırlatmalar her zaman açıktır.
+ * Ücretsiz sürümde uyku planı, kayıt, makale başlıkları ve temel hatırlatmalar her zaman açıktır.
  */
-export type PremiumFeature = 'sleepTraining' | 'smartReminders' | 'sleepTimer' | 'ownVoice' | 'charts' | 'doctorReport' | 'allRecipes' | 'weeklyMenu' | 'foodGuides';
+export type PremiumFeature = 'sleepTraining' | 'smartReminders' | 'sleepTimer' | 'ownVoice' | 'charts' | 'doctorReport' | 'allRecipes' | 'weeklyMenu' | 'articles' | 'foodGuides';
 
 export const PREMIUM_FEATURES: readonly PremiumFeature[] = [
   'sleepTraining',
@@ -13,6 +13,7 @@ export const PREMIUM_FEATURES: readonly PremiumFeature[] = [
   'doctorReport',
   'allRecipes',
   'weeklyMenu',
+  'articles',
   'foodGuides',
 ];
 
