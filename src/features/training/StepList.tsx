@@ -10,15 +10,33 @@ const INFO = { ios: 'info.circle', android: 'info', web: 'info' } as const;
 
 type Props = {
   steps: TrainingStep[];
-  isDone: (id: string) => boolean;
-  /** Yoksa adımlar salt okunur (gelecek gün, önizleme) */
+  /** Verilirse adımlar işaretlenebilir (yalnızca hazırlık listesi); yoksa bilgi listesi */
+  isDone?: (id: string) => boolean;
   onToggle?: (id: string) => void;
+  /** Yalnızca başlıklar (Şimdi ekranındaki özet kart) */
+  compact?: boolean;
 };
 
-/** İşaretlenebilir adımlar; "neden?" açıklaması (i) simgesine dokununca baloncukta açılır. */
-export function StepList({ steps, isDone, onToggle }: Props) {
+/** Uyku eğitimi kuralları: kalın başlık, altında açıklaması. İşaretleme yok. */
+function InfoList({ steps, compact }: { steps: TrainingStep[]; compact?: boolean }) {
+  const { colors } = useAppTheme();
+  return (
+    <View>
+      {steps.map((step, i) => (
+        <View key={step.id} style={[styles.info, i > 0 && styles.divider, i > 0 && { borderTopColor: colors.border }]}>
+          <AppText variant="label">{step.text}</AppText>
+          {step.why && !compact ? <AppText tone="secondary">{step.why}</AppText> : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Hazırlık listesi işaretlenebilir; günlük kurallar yalnızca bilgi olarak gösterilir. */
+export function StepList({ steps, isDone, onToggle, compact }: Props) {
   const { colors } = useAppTheme();
   const [openWhy, setOpenWhy] = useState<string | null>(null);
+  if (!isDone) return <InfoList steps={steps} compact={compact} />;
 
   return (
     <View>
@@ -54,7 +72,7 @@ export function StepList({ steps, isDone, onToggle }: Props) {
                   accessibilityState={{ expanded: openWhy === step.id }}
                   hitSlop={10}
                   onPress={() => setOpenWhy((v) => (v === step.id ? null : step.id))}
-                  style={({ pressed }) => [styles.info, pressed && styles.pressed]}>
+                  style={({ pressed }) => [styles.infoButton, pressed && styles.pressed]}>
                   <SymbolView name={INFO} size={18} tintColor={colors.textSecondary} />
                 </Pressable>
               ) : null}
@@ -93,7 +111,8 @@ const styles = StyleSheet.create({
   },
   muted: { opacity: 0.5 },
   tick: { fontSize: 14, lineHeight: 18 },
-  info: { padding: spacing.xs },
+  infoButton: { padding: spacing.xs },
+  info: { gap: spacing.xs, paddingVertical: spacing.md },
   bubble: { borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.sm, marginLeft: 24 + spacing.md },
   pressed: { opacity: 0.6 },
 });

@@ -8,13 +8,10 @@ import {
   currentTrainingDay,
   DAYS_PER_MONTH,
   getAge,
-  isStepDone,
   methodsForAge,
   pauseTraining,
   resumeTraining,
-  slowDown,
   startTraining,
-  toggleStep,
   trainingAgeGate,
   TRAINING_CORE_DAYS,
   type TrainingMethod,
@@ -40,20 +37,7 @@ import { MorningCheck, ReviewCard } from '@/features/training/parts';
 import { StepList } from '@/features/training/StepList';
 import { useTraining } from '@/features/training/useTraining';
 import { tr } from '@/i18n/tr';
-import {
-  AppText,
-  Button,
-  Card,
-  IconButton,
-  Mascot,
-  OptionPill,
-  radius,
-  Screen,
-  spacing,
-  useAppTheme,
-} from '@/ui';
-
-const DAILY_PREFIX = 'her-gun.';
+import { AppText, Button, Card, IconButton, Mascot, OptionPill, radius, Screen, spacing, useAppTheme } from '@/ui';
 
 function TopBar() {
   return (
@@ -64,14 +48,6 @@ function TopBar() {
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/profilim'))}
       />
     </View>
-  );
-}
-
-function Disclaimer() {
-  return (
-    <AppText variant="caption" tone="secondary" style={styles.center}>
-      {T.disclaimer}
-    </AppText>
   );
 }
 
@@ -124,7 +100,9 @@ function Setup({ ageMonths, onStart }: { ageMonths: number; onStart: (m: Trainin
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
   const [prep, setPrep] = useState<string[]>(() => settings.getTrainingPrep());
   const [doctorOk, setDoctorOk] = useState(() => settings.getTrainingDoctorOk());
-  const [method, setMethod] = useState<TrainingMethod | null>(methods.length === 1 ? methods[0] : null);
+  const [method, setMethod] = useState<TrainingMethod | null>(
+    methods.length === 1 ? methods[0] : methods.includes('chair') ? 'chair' : null,
+  );
 
   const blocked = PREP_QUESTIONS.some((q) => answers[q.id] === true);
   const allAnswered = PREP_QUESTIONS.every((q) => answers[q.id] !== undefined);
@@ -198,7 +176,6 @@ function Setup({ ageMonths, onStart }: { ageMonths: number; onStart: (m: Trainin
 
       <Button label={T.start} disabled={!canStart} onPress={() => method && onStart(method)} />
       <StopSigns />
-      <Disclaimer />
     </>
   );
 }
@@ -259,7 +236,6 @@ function Program({
   const [pickMethod, setPickMethod] = useState(false);
   const maintenance = today > TRAINING_CORE_DAYS;
   const day = trainingDay(viewing);
-  const editable = viewing <= today && !state.pausedSince;
   const locked = !unlocked;
   const isToday = viewing === today;
 
@@ -307,11 +283,7 @@ function Program({
               {state.method === 'checkIn' ? (
                 <AppText tone="secondary">{T.checkInTable(...checkInIntervalsFor(day.day))}</AppText>
               ) : null}
-              <StepList
-                steps={stepsFor(day, state.method)}
-                isDone={(id) => isStepDone(state, day.day, id)}
-                onToggle={editable ? (id) => onChange(toggleStep(state, day.day, id)) : undefined}
-              />
+              <StepList steps={stepsFor(day, state.method)} />
             </>
           )}
         </Card>
@@ -320,11 +292,7 @@ function Program({
       {!locked ? (
         <Card>
           <AppText variant="heading">{T.dailyTitle}</AppText>
-          <StepList
-            steps={dailyStepsFor(exactMonths)}
-            isDone={(id) => isStepDone(state, viewing, DAILY_PREFIX + id)}
-            onToggle={editable ? (id) => onChange(toggleStep(state, viewing, DAILY_PREFIX + id)) : undefined}
-          />
+          <StepList steps={dailyStepsFor(exactMonths)} />
         </Card>
       ) : null}
 
@@ -336,9 +304,6 @@ function Program({
 
       {unlocked ? (
         <Card style={styles.actions}>
-          {!maintenance && !state.pausedSince ? (
-            <OptionPill label={T.slowDown} description={T.slowDownHint} onPress={() => onChange(slowDown(state))} />
-          ) : null}
           {!state.pausedSince ? (
             <OptionPill
               label={T.pause}
@@ -369,7 +334,6 @@ function Program({
       ) : null}
 
       <StopSigns />
-      <Disclaimer />
     </>
   );
 }
@@ -397,10 +361,15 @@ export default function TrainingScreen() {
             label={T.tooYoungLink}
             onPress={() => router.push({ pathname: '/makale/[id]', params: { id: 'uyaniklik-penceresi' } })}
           />
-          <Disclaimer />
         </>
       ) : state ? (
-        <Program state={state} todayKey={day.dayKey} ageMonths={ageMonths} exactMonths={exactMonths} onChange={setState} />
+        <Program
+          state={state}
+          todayKey={day.dayKey}
+          ageMonths={ageMonths}
+          exactMonths={exactMonths}
+          onChange={setState}
+        />
       ) : (
         <Setup ageMonths={ageMonths} onStart={(m) => setState(startTraining(m, day.dayKey))} />
       )}

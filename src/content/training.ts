@@ -32,7 +32,7 @@ export type TrainingDay = {
 
 export const METHOD_INFO: Record<TrainingMethod, { title: string; summary: string; fit: string; duration: string }> = {
   chair: {
-    title: 'Sandalye',
+    title: 'Sandalye (önerilen)',
     summary:
       'Yatağın hemen yanında oturursun. İlk günler dokunarak destek olursun, dokunuş her gün azalır; bir hafta sonra sandalye yavaş yavaş kapıya kayar.',
     fit: 'Yanında olmak isteyen, ağlarken bebeğini yalnız bırakmak istemeyen aileler için',
@@ -55,13 +55,12 @@ export const METHOD_INFO: Record<TrainingMethod, { title: string; summary: strin
 export const TRAINING_TEXT = {
   title: 'Uyku eğitimi',
   intro:
-    'Hedefimiz: bebeğin kendi yatağında, sallanmadan uykuya dalsın, gece uyanışları bitsin. Her gün birkaç kısa adım, yaptıkça işaretle.',
+    'Hedefimiz: bebeğin kendi yatağında, sallanmadan uykuya dalsın, gece uyanışları bitsin. Her günün kurallarını o gün oku ve uygula.',
   startCardTitle: 'Gece uyanışlarına veda',
   startCardBody: 'Kendi yatağında, kendi başına uykuya dalmayı gün gün birlikte öğretelim. Her uykuda yanındasın.',
   startCardButton: 'Uyku eğitimine bak',
   startCardDismiss: 'Şimdi değil',
   averageNote: 'Süreler ortalamadır, her bebek farklıdır.',
-  disclaimer: 'Tıbbi tavsiyenin yerine geçmez. Başlamadan önce çocuk doktoruna danış; sonuç garanti edilmez.',
   tooYoung:
     'Uyku eğitimi 4 aydan önce önerilmez. Bu dönemde düzenli uyanıklık pencereleri ve sakin bir akşam rutini en büyük yardımdır.',
   tooYoungLink: 'Uyanıklık penceresi nedir?',
@@ -78,11 +77,8 @@ export const TRAINING_TEXT = {
   maintenanceBody:
     'İki haftayı tamamladın. Artık yalnızca her gün tekrar eden adımlar kalıyor. Hastalık, diş ya da seyahatten sonra kısa bir gerileme olursa aynı adımlara dönmek yeter.',
   dailyTitle: 'Her gün',
-  tonightTitle: 'Bu geceki adımlar',
-  tonightProgress: (done: number, total: number) => `${done}/${total} adım`,
+  tonightTitle: 'Bugünün kuralları',
   openProgram: 'Programı aç',
-  slowDown: 'Yavaşlat',
-  slowDownHint: 'Bu günde 2 gün daha kal',
   pause: 'Ara ver',
   pauseHint: 'Hastalık ya da seyahat: plan durur, kaldığı yerden devam eder',
   resume: 'Devam et',
@@ -91,7 +87,6 @@ export const TRAINING_TEXT = {
   changeMethodHint: 'Plan yeni yöntemle 1. günden başlar',
   morningTitle: 'Bu gece nasıl geçti?',
   morningFallAsleep: 'Uykuya dalması ne kadar sürdü?',
-  morningWakings: 'Kaç kez uyandı?',
   morningSaved: 'Kaydedildi',
   fallAsleepOptions: [
     { value: 5, label: '5 dk' },
@@ -99,17 +94,10 @@ export const TRAINING_TEXT = {
     { value: 20, label: '20 dk' },
     { value: 30, label: '30+ dk' },
   ],
-  wakingOptions: [
-    { value: 0, label: 'Hiç' },
-    { value: 1, label: '1' },
-    { value: 2, label: '2' },
-    { value: 3, label: '3+' },
-  ],
   reviewTitle: 'Kıyas',
   reviewFirst: 'İlk 3 gece',
   reviewRecent: 'Son 3 gece',
   reviewFallAsleep: (min: number) => `Uykuya dalma ~${min} dk`,
-  reviewWakings: (n: number) => `${n} uyanış`,
   reviewEmpty: 'Sabah kayıtlarını doldurdukça burada kıyas görünecek.',
   checkInTable: (a: number, b: number, c: number) => `Bu geceki kontrol aralıkları: ${a} dk, ${b} dk, sonra ${c} dk`,
   stopTitle: 'Ne zaman durmalı?',
@@ -251,10 +239,10 @@ const Y: TrainingMethod[] = ['stayClose'];
 const KY: TrainingMethod[] = ['checkIn', 'stayClose'];
 
 /**
- * Sandalye yöntemi, Emre'nin uyku danışmanının yaklaşımını kendi sözlerimizle izler:
- * ilk 6 gün dokunma her gün azalır, 6. günden sonra dokunmadan yanında kalınır;
- * sandalye ilk 7 gün yerinde durur, sonra 3–4 günde bir kapıya doğru biraz kayar.
- * Kısa gündüz uykuları için "20/5", gece uyanışları için o günün dokunma ölçüsü geçerlidir.
+ * Sandalye yöntemi, Emre'nin uyku danışmanının gün gün programını kendi sözlerimizle izler:
+ * dokunma 1. günden 6. güne her gün azalır, sonra dokunmadan yanında kalınır; sandalye ilk hafta
+ * yerinde durur, sonra 3–4 günde bir kapıya doğru kayar. Kısa gündüz uykularında "20/5" uygulanır.
+ * Her madde bilgi olarak gösterilir: işaretlenmez, okunup uygulanır.
  */
 export const TRAINING_DAYS: TrainingDay[] = [
   {
@@ -262,59 +250,60 @@ export const TRAINING_DAYS: TrainingDay[] = [
     title: 'İlk akşam',
     steps: [
       {
-        id: 'tam-rutin',
-        text: 'Rutini ilk kez tam haliyle uygula, süresini not et',
-      },
-      {
-        id: 'eski-aliskanlik',
-        text: 'Beslenmeyi yatıştan yarım saat önce bitir; yatağa uyanıkken yatır',
-        why: 'Emerek ya da sallanarak uyuyan bebek gece uyanınca aynı şeyi bekler.',
-      },
-      {
         id: 'aksamla-basla',
-        text: 'Program bu akşamki yatışla başlar. Bugünkü gündüz uykuları alıştığın gibi olabilir, yeter ki saatleri plana uysun',
-        why: 'Uyanıklık süresi dolmadan yatırma, gündüz uykusu verilen süreyi geçerse uyandır. Akşam yatışından önceki uyanıklık süresi de tam dolsun.',
+        text: 'Program bu akşamki yatışla başlıyor',
+        why: 'Bugünkü gündüz uykularını alıştığın gibi uyutabilirsin, yeter ki saatler plana uysun: uyanıklık süresi dolmadan yatırma, gündüz uykusu verilen süreyi geçerse uyandır. Akşam yatışından önceki uyanıklık süresi tam dolsun; yorulmamış bebek zor dalar.',
         methods: C,
       },
       {
-        id: 'sandalye-yan',
-        text: 'Sandalyeni yatağın hemen bitişiğine koy, bebeğin seni görebilsin. Oturduğun yerden uzan, ayağa kalkıp üstüne eğilme',
-        why: 'Ayağa kalkıp eğildiğinde bebek kucağa alınacağını sanır; alınmayınca ağlaması artar. Ayağa kalkabilen bebekte, seni çekiştiremeyeceği ama ayaktayken sarılabileceğin kadar yakın otur.',
+        id: 'ne-kadar',
+        text: 'İlk geçiş uzun sürebilir: çoğu bebekte 50 dakika civarı, en fazla 2 saat',
+        why: 'Bu akşamı boş tut. Uzun sürmesi yanlış bir şey yaptığın anlamına gelmez; ilk 24 saat en zorudur. Kurallara tam uyarsan yarından sonra hızla kısalır.',
         methods: C,
       },
       {
-        id: 'dokun-serbest',
-        text: 'Bu gece dokunmak serbest: göz göze ol, sev, okşa, el ele tutuş, göğsüne ya da sırtına pışpış yap, öp',
-        why: 'İlk gece bebek yalnız olmadığını bilsin. Emziğini düşürdüyse geri ver. Bebeği hiç çevirme; nasıl yatıyorsa öyle dokun. Pışpış yalnızca bu gece var, yarından sonra sadece okşama.',
+        id: 'yatmadan-once',
+        text: 'Yatmadan önceki yarım saat',
+        why: 'Son beslenme yatıştan 30 dakika önce bitsin; uyuyacağı odada değil, başka bir odada ve aydınlıkta, gözünü kapatmasına izin vermeden. Son yarım saat el ve ayaklarını çalıştıracağı hareketli oyun olsun: küçükler oyun halısında, çoğunlukla yüzüstü; emekleyen ve tutunup kalkanlar güvenli, serbest bir alanda. Kucak, puset ya da mama sandalyesinde geçmesin. Banyo yaptıracaksan yatıştan 1 saat önce bitsin.',
         methods: C,
       },
       {
-        id: 'uc-yasak',
-        text: 'Üç şey yok: yataktan çıkarmak, kucağa almak, konuşup ikna etmeye çalışmak',
-        why: 'Konuşmak bebeği uyarır ve sohbet bekletir. Kucağa almak da "ağlarsam çıkarım" demek olur.',
+        id: 'rutin',
+        text: 'Kısa ve her seferinde aynı rutin',
+        why: 'Odaya girer girmez ninniyi aç. Altını değiştir, pijamasını giydir. Pencereden aya, ağaçlara "iyi geceler" de; uyku arkadaşına ve oyuncaklarına da. Sarıl, öp, yatağına bırak. Büyük çocukta tek bir kitap eklenebilir. Sıra hiç değişmesin: bebek uykunun geldiğini bu sıradan anlar.',
         methods: C,
       },
       {
-        id: 'ayakta',
-        text: 'Yatakta emekler ya da ayağa kalkarsa karışma; yatırmaya, oturtmaya uğraşma, nasıl duruyorsa öyle sev',
+        id: 'sandalye',
+        text: 'Sandalye yatağın hemen bitişiğinde',
+        why: 'Bebek seni rahatça görebilsin. Oturduğun yerden uzanıp dokun; ayağa kalkıp üstüne eğilme, yoksa kucağa alınacağını sanır ve alınmayınca ağlaması artar. Tutunup ayağa kalkabilen bebekte, seni çekiştiremeyeceği ama ayaktayken sarılabileceğin kadar yakın otur. Sandalye ilk hafta bu yerden hiç kıpırdamayacak.',
         methods: C,
       },
       {
-        id: 'iki-saat',
-        text: 'İlk akşam uykuya geçiş uzun sürebilir: çoğu bebekte 50 dakika civarı, en fazla 2 saat',
-        why: 'Uzun sürmesi yanlış bir şey yaptığın anlamına gelmez. Yarından sonra hızla kısalır.',
+        id: 'dokunma',
+        text: 'Bu gece dokunmak neredeyse tamamen serbest',
+        why: 'Göz göze ol, iki elinle sev, okşa, el ele tutuş, öp. Sırtüstüyse göğsüne, yüzüstüyse sırtına pışpış yapabilirsin; pışpış yalnızca bu gece var. Emziğini bulamıyorsa ver, uyku arkadaşını yanına yaklaştır. Bebek bu gece yalnız olmadığını bilsin.',
         methods: C,
       },
       {
-        id: 'gece-ayni',
-        text: 'Gece uyanınca hemen yanına git; aynı kurallar geçerli, istersen ninniyi çok kısık aç',
+        id: 'yasak',
+        text: 'Yapılmayacaklar',
+        why: 'Yataktan çıkarmak, kucağa almak ve konuşarak ikna etmeye çalışmak yok. Bebeği çevirme; nasıl yatıyorsa öyle dokun. Yatakta emeklerse ya da ayağa kalkarsa karışma, yatırmaya veya oturtmaya uğraşma; ayaktaysa ayakta sev, kendisi yatsın.',
         methods: C,
       },
       {
-        id: 'kontrol',
-        text: '"İyi geceler" deyip çık. Ağlarsa tablodaki aralıklarla kısa kontrol yap.',
-        methods: K,
+        id: 'gece',
+        text: 'Gece uyanınca',
+        why: 'Hemen yanına git ve bu gecenin dokunma kurallarıyla yanında kal; yalnız bırakma. İstersen ninniyi çok kısık açabilirsin. Beslenme saati ve kaka dışında yataktan alma. Oda loş olsun, zifiri karanlık değil: birbirinizi usulca görebilmeniz onu rahatlatır. Gece beslenme saatleri aşağıda, "Her gün" bölümünde.',
+        methods: C,
       },
+      {
+        id: 'tam-rutin',
+        text: 'Rutini ilk kez tam haliyle uygula',
+        why: 'Beslenmeyi yatıştan yarım saat önce bitir; yatağa uyanıkken yatır. Emerek ya da sallanarak uyuyan bebek gece uyanınca aynı şeyi bekler.',
+        methods: KY,
+      },
+      { id: 'kontrol', text: '"İyi geceler" deyip çık. Ağlarsa tablodaki aralıklarla kısa kontrol yap.', methods: K },
       {
         id: 'yaninda',
         text: 'Odada kal, el koy ve şşş de. Çok ağlarsa kucağa al, sakinleşince uyanıkken geri yatır.',
@@ -325,45 +314,55 @@ export const TRAINING_DAYS: TrainingDay[] = [
   },
   {
     day: 2,
-    title: 'Bütün uykular yeni düzende',
+    title: 'Artık her uykuda',
     steps: [
       {
         id: 'hepsi',
-        text: 'Bugünden sonra gündüz uykuları da dahil her uykuda aynı adımlar; eski yönteme dönüş yok',
+        text: 'Eski yönteme dönüş yok',
+        why: 'Bugünden sonra gündüz uykuları dahil her uyku bu düzende. İlk 24 saati kurallara tam uyarak geçirirsen ağlamalar hızla kısalır; çoğu bebek üçüncü gün desteksiz dalmaya başlar. Her uykudan önce kontrol et: son yarım saat hareketli geçti mi, uyanıklık süresi doldu mu, beslenme 30 dakika önce başka odada bitti mi?',
         methods: C,
       },
       {
-        id: 'dokun-dakika',
-        text: 'Ağladığında dakikada bir 15–20 saniye okşa, sonra elini çek. Sarılma ve öpmeyi azalt, pışpışı bırak',
-        why: 'Dokunma her gün biraz azalır ve 6. günden sonra biter. Destek ne olursa olsun, onunla uyuyan bebek kısa uykulardan ve gece uyanışlarından kendi başına çıkamaz.',
+        id: 'dokunma',
+        text: 'Dokunma: ağladığında dakikada bir, 15–20 saniye',
+        why: 'Okşa ve elini çek. Dünkü kadar sürekli değil; sarılmayı ve öpmeyi azalt, pışpış artık yok. Emziğini vermek ve uyku arkadaşını yanına yaklaştırmak serbest.',
+        methods: C,
+      },
+      {
+        id: 'neden',
+        text: 'Dokunmayı neden her gün azaltıyoruz?',
+        why: 'Bir bebek ya destekle uyur ya desteksiz. Destek okşamak da olsa, onunla uyuyan bebek kısa uykulardan ve gece uyanışlarından kendi başına çıkamaz. Dokunma 6. güne kadar her gün belirgin azalır, sonra biter.',
+        methods: C,
+      },
+      {
+        id: 'ninni',
+        text: 'Ninni hep aynı, kısık sesle',
+        why: 'Beyaz gürültü, fön ya da aspiratör sesi gibi uğultular değil; yavaş, doğal bir insan sesiyle ninni. Bebek bu sesi duyunca uyku için odaya girildiğini anlar. Uyuduktan 20–25 dakika sonra kapat; evde tadilat ya da kalabalık varsa uyku boyunca kısık açık kalabilir.',
         methods: C,
       },
       {
         id: 'yirmi-bes',
-        text: '1 saatten kısa gündüz uykusunda "20/5": hemen yanına git, 20 dakika bugünün kurallarıyla bekle',
-        why: 'Uyuyacak gibiyse 30 dakikaya kadar bekleyebilirsin. Uyumadıysa odadan çık, 1–2 dakika dışarıda bekle, sonra gir ve "günaydın" deyip al. Yalnızca gündüz uykuları için, gece değil.',
+        text: '1 saatten kısa gündüz uykusu: "20/5"',
+        why: 'Uyanınca hemen odaya gir ve 20 dakika bugünün kurallarıyla bekle: ağlıyorsa 3–4 dakikada bir 10 saniye okşa. Yeniden uyuyacak gibiyse 30 dakikaya kadar bekleyebilirsin. Uyumadıysa odadan çık, 1–2 dakika dışarıda bekle, sonra girip "günaydın" de ve yataktan al. Yalnızca gündüz uykuları için; gece uygulanmaz.',
         methods: C,
       },
       {
         id: 'aldiktan-sonra',
-        text: 'Yataktan aldıktan sonra odada besleme, kendi yatağına da alma; odadan çıkıp güne dön',
-        why: 'Yataktan aldığın saat uyanma saati sayılır. Bir sonraki uyku saatini ona göre hesapla.',
+        text: 'Yataktan aldıktan sonra',
+        why: 'Odada besleme ve kendi yatağına alma; odadan çıkıp güne dön. Yataktan aldığın saat uyanma saati sayılır, bir sonraki uykuyu ona göre hesapla.',
         methods: C,
-      },
-      {
-        id: 'gece-sessiz',
-        text: 'Beslenme dışındaki gece uyanışlarında ışık ve ninni açma; ağlarsa 3–4 dakikada bir 10 saniye okşa',
-        methods: C,
-      },
-      {
-        id: 'tekrar',
-        text: 'Dünkü adımları aynen tekrar et, değişiklik yapma',
-        methods: KY,
       },
       {
         id: 'gece',
+        text: 'Gece uyanışı: ışık ve ninni yok, 3–4 dakikada bir 10 saniye',
+        why: 'Beslenme saati dışındaki uyanışlarda ışığı ve ninniyi açma. Yanında kal, ağlarsa 3–4 dakikada bir 10 saniye okşa.',
+        methods: C,
+      },
+      { id: 'tekrar', text: 'Dünkü adımları aynen tekrar et, değişiklik yapma', methods: KY },
+      {
+        id: 'gece-ky',
         text: 'Gece uyanışlarında da aynı yöntemi uygula',
-        why: 'Doktorun gece beslenmesini sürdürmeni istiyorsa besle, sonra uyanıkken yatır.',
+        why: 'Gece beslenme saati geldiyse besle, sonra uyanıkken yatır.',
         methods: KY,
       },
     ],
@@ -374,50 +373,51 @@ export const TRAINING_DAYS: TrainingDay[] = [
     title: 'Dokunma seyreliyor',
     steps: [
       {
-        id: 'dokun-bes',
-        text: 'Ağladığında 5–6 dakikada bir 10–15 saniye okşa, sonra elini çek',
-        why: 'Okşamayı azaltmazsan bir süre sonra okşamak da yetmez, daha fazlası gerekir. Az azaltmak, uzun sürmesinden iyidir.',
+        id: 'dokunma',
+        text: 'Dokunma: ağladığında 5–6 dakikada bir, 10–15 saniye',
+        why: 'Okşa ve elini çek. "Okşayarak uyutmak sorun değil" diye devam edersen bir süre sonra okşamak yetmez, daha fazlası gerekir. Az azaltmak, uzun sürmesinden iyidir.',
         methods: C,
       },
       {
         id: 'yirmi-bes',
-        text: '"20/5"te ve gece uyanışlarında 6–7 dakikada bir 10 saniye okşa',
-        why: 'Gündüz uykusunda 20 dakikada uyumadıysa çık, bu kez 5 dakika dışarıda bekle, sonra gir ve al.',
+        text: '"20/5": 6–7 dakikada bir 10 saniye, uyumadıysa 5 dakika dışarıda',
+        why: '20 dakika bekle, ağlıyorsa 6–7 dakikada bir 10 saniye okşa; uyuyacak gibiyse 30 dakikaya kadar. Uyumadıysa çık, bu kez 5 dakika dışarıda bekle, sonra gir ve al.',
         methods: C,
       },
       {
-        id: 'bekle',
-        text: 'Gece uyanınca 2–3 dakika bekle, kendi kendine dönebiliyor mu bak',
-        methods: KY,
+        id: 'gece',
+        text: 'Gece uyanışı: ışık ve ninni yok, 6–7 dakikada bir 10 saniye',
+        methods: C,
       },
-      { id: 'tekrar', text: 'Rutin ve yatış dünkü gibi' },
+      {
+        id: 'sandalye',
+        text: 'Sandalye yerinde, rutin aynı',
+        why: 'Bebek değişmeyen düzene güvenir. Sandalyenin yeri, rutinin sırası ve ninni aynı kaldıkça daha çabuk alışır.',
+        methods: C,
+      },
+      { id: 'bekle', text: 'Gece uyanınca 2–3 dakika bekle, kendi kendine dönebiliyor mu bak', methods: KY },
+      { id: 'tekrar', text: 'Rutin ve yatış dünkü gibi', methods: KY },
     ],
   },
   {
     day: 4,
-    title: 'Biraz geri çekil',
+    title: 'Yalnızca gözyaşında',
     steps: [
       {
-        id: 'dokun-sekiz',
-        text: 'Yalnızca gözyaşlı ağlamada, 8–9 dakikada bir 10 saniye okşa. Sızlanıyorsa dokunma',
+        id: 'dokunma',
+        text: 'Dokunma: yalnızca gözyaşlı ağlamada, 8–9 dakikada bir 10 saniye',
+        why: 'Sızlanıyor ya da kendi kendine konuşuyorsa dokunma; o ses uykuya geçişin parçası. Gerçekten ağlıyorsa 10 saniye okşa ve elini çek.',
         methods: C,
       },
       {
-        id: 'gece-sekiz',
-        text: '"20/5"te ve gece uyanışlarında da 8–9 dakikada bir 10 saniye',
+        id: 'yirmi-bes',
+        text: '"20/5" ve gece uyanışı: 8–9 dakikada bir 10 saniye',
+        why: 'Gündüz uykusunda 20 dakikada uyumadıysa çık, 5 dakika dışarıda bekle, gir ve al. Gece ışık ve ninni yok.',
         methods: C,
       },
-      {
-        id: 'el',
-        text: 'El koyma süresini kısalt, sakinleşince elini çek',
-        methods: Y,
-      },
-      {
-        id: 'kontrol',
-        text: 'Kontrollere yeni aralıklarla devam et',
-        methods: K,
-      },
-      { id: 'tutarli', text: 'Ağlama artsa da aynı adımlarda kal' },
+      { id: 'el', text: 'El koyma süresini kısalt, sakinleşince elini çek', methods: Y },
+      { id: 'kontrol', text: 'Kontrollere yeni aralıklarla devam et', methods: K },
+      { id: 'tutarli', text: 'Ağlama artsa da aynı adımlarda kal', methods: KY },
     ],
     warning: '3–5. günlerde ağlama geçici olarak artabilir. Bu sık görülür; tutarlı kalmak işe yarar.',
   },
@@ -426,25 +426,19 @@ export const TRAINING_DAYS: TrainingDay[] = [
     title: 'Son dokunuşlar',
     steps: [
       {
-        id: 'dokun-on',
-        text: 'Gözyaşlı ağlamada 10 dakikada bir 10 saniye okşa; ağlamıyorsa dokunma',
+        id: 'dokunma',
+        text: 'Dokunma: gözyaşlı ağlamada 10 dakikada bir 10 saniye',
+        why: 'Ağlamıyorsa dokunma. Yarından itibaren okşama bitiyor; bugün bebeğin elsiz dalmaya hazırlandığı gün.',
         methods: C,
       },
       {
-        id: 'gece-on',
-        text: '"20/5"te ve gece uyanışlarında 10 dakikada bir, yalnızca 1–2 saniye dokunup elini çek',
+        id: 'gece',
+        text: '"20/5" ve gece uyanışı: 10 dakikada bir, yalnızca 1–2 saniye',
+        why: 'Kısacık dokun ve elini çek. Gündüz uykusunda 20 dakikada uyumadıysa çık, 5 dakika dışarıda bekle, gir ve al.',
         methods: C,
       },
-      {
-        id: 'gunduz',
-        text: 'Aynı yöntemi bugün gündüz uykularında da dene',
-        methods: KY,
-      },
-      {
-        id: 'otuz',
-        text: '30 dakikada uyumazsa kaldır, bir sonraki pencerede yeniden dene',
-        methods: KY,
-      },
+      { id: 'gunduz', text: 'Aynı yöntemi bugün gündüz uykularında da dene', methods: KY },
+      { id: 'otuz', text: '30 dakikada uyumazsa kaldır, bir sonraki pencerede yeniden dene', methods: KY },
     ],
   },
   {
@@ -453,66 +447,63 @@ export const TRAINING_DAYS: TrainingDay[] = [
     steps: [
       {
         id: 'dokunma-yok',
-        text: 'Bugünden itibaren okşama yok. Sandalyende otur, yanında ol, yalnız bırakma',
-        why: 'Elin uykunun parçası olmasın. Yanında olman yeter; bebek artık kendi başına dalmayı deniyor.',
+        text: 'Bugünden itibaren okşama yok',
+        why: 'Sandalyende otur, yanında ol, hiç yalnız bırakma; ama elin uykunun parçası olmasın. Bebek artık kendi başına dalmayı deniyor.',
         methods: C,
       },
       {
-        id: 'gece-yok',
-        text: '"20/5"te ve gece uyanışlarında da dokunmadan bekle',
+        id: 'gece',
+        text: '"20/5" ve gece uyanışlarında da dokunmadan bekle',
+        why: 'Gündüz uykusunda 20 dakika bekle, uyuyacak gibiyse 30 dakikaya kadar. Uyumadıysa çık, 5 dakika dışarıda bekle, gir ve al. Gece ışık ve ninni yok.',
         methods: C,
+      },
+      {
+        id: 'saatler',
+        text: 'Saatlere bir bak',
+        why: 'Beslenme yatıştan yarım saat önce, banyo varsa 1 saat önce bitiyor mu? Son yarım saat hareketli mi geçiyor? Uyanıklık süreleri tam doluyor mu? Zorlanan günlerin çoğunda sebep bunlardan biridir.',
       },
       { id: 'tekrar', text: 'Dünkü adımları tekrar et', methods: KY },
-      {
-        id: 'sure',
-        text: 'Saatlere bak: beslenme yarım saat önce, banyo varsa 1 saat önce bitiyor mu?',
-      },
     ],
   },
   {
     day: 7,
-    title: 'Hafta değerlendirmesi',
+    title: 'Bir hafta',
     steps: [
       { id: 'kiyas', text: 'Aşağıdaki kıyasa bak: ilk geceler ve son geceler' },
       {
         id: 'bes-dk',
-        text: 'Uyanınca artık hemen girme: 5 dakika bekle, sakinleşmezse gir ve konuşmadan, dokunmadan yanında bekle',
-        why: 'Gece uyanışlarında ve "20/5"te aynı. Bu bekleme her hafta 5 dakika uzar, en fazla 20 dakikaya kadar; böylece sen gitmeden de uykuya dönmeyi öğrenir.',
+        text: 'Uyanınca artık hemen girme: önce 5 dakika bekle',
+        why: 'Gece uyanışlarında ve "20/5"te aynı. 5 dakikada sakinleşmezse gir, konuşmadan ve dokunmadan yanında bekle. Bu bekleme her hafta 5 dakika uzar, en fazla 20 dakikaya kadar; böylece sen gitmeden de uykuya dönmeyi öğrenir.',
         methods: C,
       },
       {
         id: 'sandalye-sabit',
-        text: 'Sandalye bugün de aynı yerde; yarından sonra kıpırdamaya başlayacak',
+        text: 'Sandalye bugün de aynı yerde',
+        why: 'Yarından sonra 3–4 günde bir, azar azar kapıya doğru kayacak.',
         methods: C,
-      },
-      {
-        id: 'tekrar',
-        text: 'Zor geldiyse "Yavaşlat" ile bu günde 2 gün daha kal',
       },
     ],
     review: true,
-    note: 'Bir haftayı bitirdin. Küçük ilerlemeler de ilerlemedir.',
+    note: 'İlk hafta zor geçer; bu beklenen bir şey. Sonraki haftalarda bebek alışır.',
   },
   {
     day: 8,
-    title: 'Sandalye biraz kayıyor',
+    title: 'Sandalye kayıyor',
     steps: [
       {
         id: 'sandalye',
-        text: 'Sandalyeyi kapıya doğru biraz kaydır; bebeğe hiç sırtını dönme',
-        why: 'Acele yok. Az az ama düzenli uzaklaşmak, birden çıkmaktan daha kolay oturur.',
+        text: 'Sandalyeyi kapıya doğru biraz kaydır',
+        why: 'Bebeğe hiç sırtını dönme. Acele yok; az az ama düzenli uzaklaşmak, birden çıkmaktan daha kolay oturur.',
         methods: C,
       },
       {
-        id: 'rutin',
-        text: 'Rutin ve yatış aynı, senin varlığın biraz daha azalır',
-        methods: KY,
+        id: 'iletisimsiz',
+        text: 'Yanındayken sakin, sessiz ve sıkıcı ol',
+        why: 'Göz göze sohbet etmek ya da oyun oynamak uykuyu açar. Orada olman yeter.',
+        methods: C,
       },
-      {
-        id: 'dolas',
-        text: 'Yatağın yanından kalk, odayı toplar gibi dolaş',
-        methods: Y,
-      },
+      { id: 'rutin', text: 'Rutin ve yatış aynı, senin varlığın biraz daha azalır', methods: KY },
+      { id: 'dolas', text: 'Yatağın yanından kalk, odayı toplar gibi dolaş', methods: Y },
     ],
   },
   {
@@ -520,14 +511,15 @@ export const TRAINING_DAYS: TrainingDay[] = [
     title: 'Bekleme süresi',
     steps: [
       {
-        id: 'iletisimsiz',
-        text: 'Yanındayken göz göze sohbet yok; sakin, sessiz ve sıkıcı ol',
+        id: 'bekleme',
+        text: 'Uyanışlarda 5 dakika bekleme sürüyor',
+        why: 'Sakinleşmezse gir, konuşmadan ve dokunmadan bekle. Beslenme saati, kaka ya da hastalık bunun dışında; o zaman hemen git.',
         methods: C,
       },
       {
         id: 'bes',
         text: 'Gece uyanışlarında 5 dakika bekle',
-        why: 'Hastalık, bez değişimi ve açlık bunun dışında; o zaman hemen git.',
+        why: 'Hastalık, bez değişimi ve beslenme saati bunun dışında; o zaman hemen git.',
         methods: KY,
       },
     ],
@@ -536,29 +528,28 @@ export const TRAINING_DAYS: TrainingDay[] = [
     day: 10,
     title: 'Kapıya yakın',
     steps: [
-      { id: 'tekrar', text: 'Dünkü adımları tekrar et', methods: C },
-      { id: 'kontrol', text: 'Kontrollere gerek kalmadıysa bırak', methods: K },
       {
-        id: 'yaninda',
-        text: 'Yatırınca birkaç dakika yanında kal, sonra kapıya yakın otur',
-        methods: Y,
+        id: 'tutarli',
+        text: 'Kurallar esnemesin',
+        why: 'Bir gece kucağa almak ya da yatağına götürmek, bebeğe ağlamanın yine işe yaradığını öğretir ve süreci geri sarar.',
+        methods: C,
       },
+      { id: 'sandalye', text: 'Sandalyeyi kapının yanına taşı', methods: K },
+      { id: 'kontrol', text: 'Kontrollere gerek kalmadıysa bırak', methods: K },
+      { id: 'yaninda', text: 'Yatırınca birkaç dakika yanında kal, sonra kapıya yakın otur', methods: Y },
     ],
   },
   {
     day: 11,
     title: 'Erken uyanışlar',
     steps: [
-      {
-        id: 'sandalye',
-        text: 'Sandalyeyi kapıya doğru bir adım daha kaydır',
-        methods: C,
-      },
-      { id: 'tekrar', text: 'Dünkü adımları tekrar et', methods: KY },
+      { id: 'sandalye', text: 'Sandalyeyi kapıya doğru bir adım daha kaydır', methods: C },
       {
         id: 'erken',
-        text: 'Sabah 06:00 öncesi uyanırsa sabah saatine kadar aynı yöntemi uygula',
+        text: 'Sabah saatinden önce uyanırsa gece gibi davran',
+        why: 'Planlanan sabah saatine kadar aynı kurallarla bekle. Erken yataktan alırsan erken uyanış alışkanlığa döner.',
       },
+      { id: 'tekrar', text: 'Dünkü adımları tekrar et', methods: KY },
     ],
   },
   {
@@ -567,15 +558,11 @@ export const TRAINING_DAYS: TrainingDay[] = [
     steps: [
       {
         id: 'hazir',
-        text: 'Odadan çıkmak zorunda değilsin. Ne zaman hazır hissedersen o zaman bir adım daha',
-        why: 'Kimi ebeveyn erkenden çıkmak ister, kimi uzun süre odada kalmak. İkisi de olur; önemli olan kuralların esnememesi.',
+        text: 'Odadan çıkmak zorunda değilsin',
+        why: 'Kimi ebeveyn erkenden çıkmak ister, kimi uzun süre odada kalmak. İkisi de olur; önemli olan kuralların esnememesi. Hazır hissettikçe bir adım daha.',
         methods: C,
       },
-      {
-        id: 'cik',
-        text: 'Yatırıp birkaç dakika kal, "birazdan geliyorum" deyip kısa süre çık',
-        methods: Y,
-      },
+      { id: 'cik', text: 'Yatırıp birkaç dakika kal, "birazdan geliyorum" deyip kısa süre çık', methods: Y },
       { id: 'tekrar', text: 'Rutin ve yatış aynı', methods: K },
     ],
   },
@@ -584,10 +571,12 @@ export const TRAINING_DAYS: TrainingDay[] = [
     title: 'Kendi başına',
     steps: [
       {
-        id: 'tekrar',
-        text: 'Dünkü adımları tekrar et',
-        methods: [...C, ...K, ...Y],
+        id: 'kendi',
+        text: 'Bebek artık çoğu uykuya kendi başına dalıyor',
+        why: 'Gerileme olursa (hastalık, diş, seyahat) aynı kurallara geri dön; yeni bir alışkanlık başlatma.',
+        methods: C,
       },
+      { id: 'tekrar', text: 'Dünkü adımları tekrar et', methods: KY },
     ],
   },
   {
@@ -597,18 +586,17 @@ export const TRAINING_DAYS: TrainingDay[] = [
       { id: 'kiyas', text: 'Aşağıdaki kıyasa bak' },
       {
         id: 'on-dk',
-        text: 'Uyanınca bekleme süren bu haftadan sonra 10 dakika; her hafta 5 dakika daha, en fazla 20',
+        text: 'Uyanışlarda bekleme artık 10 dakika',
+        why: 'Her hafta 5 dakika daha, en fazla 20 dakika. 20 dakikada sakinleşmezse gir, konuşmadan yanında bekle.',
         methods: C,
       },
       {
         id: 'sandalye',
-        text: 'Sandalyeyi bir adım daha kapıya kaydır; sonrası 3–4 günde bir, hazır hissettikçe',
+        text: 'Sandalyeyi bir adım daha kapıya kaydır',
+        why: 'Sonrası 3–4 günde bir, hazır hissettikçe.',
         methods: C,
       },
-      {
-        id: 'surdurme',
-        text: 'Yarından itibaren yalnızca her gün tekrar eden adımlar kalıyor',
-      },
+      { id: 'surdurme', text: 'Yarından itibaren yalnızca her gün geçerli kurallar kalıyor' },
     ],
     review: true,
     note: 'Buraya kadar geldin. Gerileme olursa aynı adımlara dönmek yeter.',

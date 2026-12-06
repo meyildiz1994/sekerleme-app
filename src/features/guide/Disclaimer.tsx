@@ -4,19 +4,15 @@ import { StyleSheet, View } from 'react-native';
 import { tr } from '@/i18n/tr';
 import { AppText, radius, spacing, useAppTheme } from '@/ui';
 
-/** Sağlık içeriğinin üstündeki tıbbi uyarı bandı; örnek içerikse onu da söyler */
+/** Rehber içeriği örnek paketse bunu söyleyen bant; uyku sayfalarında tıbbi uyarı gösterilmez */
 export function Disclaimer({ sample }: { sample: boolean }) {
   const { colors } = useAppTheme();
+  if (!sample) return null;
   return (
     <View style={[styles.band, { backgroundColor: colors.primarySoft }]} accessibilityRole="summary">
-      <SymbolView name={{ ios: 'stethoscope', android: 'medical_services', web: 'medical_services' }} size={18} tintColor={colors.text} />
+      <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' }} size={18} tintColor={colors.text} />
       <View style={styles.text}>
-        <AppText variant="caption">{tr.medicalDisclaimer}</AppText>
-        {sample ? (
-          <AppText variant="caption" tone="secondary">
-            {tr.guide.sampleNotice}
-          </AppText>
-        ) : null}
+        <AppText variant="caption">{tr.guide.sampleNotice}</AppText>
       </View>
     </View>
   );

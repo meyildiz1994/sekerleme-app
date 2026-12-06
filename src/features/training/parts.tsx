@@ -87,13 +87,6 @@ export function MorningCheck({
         value={log?.fallAsleepMin ?? null}
         onChange={(v) => update({ fallAsleepMin: v })}
       />
-      <AppText tone="secondary">{T.morningWakings}</AppText>
-      <Choices
-        label={T.morningWakings}
-        options={T.wakingOptions}
-        value={log?.wakings ?? null}
-        onChange={(v) => update({ wakings: v })}
-      />
     </Card>
   );
 }
@@ -106,7 +99,6 @@ function SummaryColumn({ title, summary }: { title: string; summary: MorningSumm
       {summary ? (
         <>
           <AppText>{T.reviewFallAsleep(Math.round(summary.avgFallAsleepMin))}</AppText>
-          <AppText>{T.reviewWakings(summary.avgWakings)}</AppText>
         </>
       ) : (
         <AppText tone="secondary">–</AppText>

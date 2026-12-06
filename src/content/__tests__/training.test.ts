@@ -1,6 +1,14 @@
 import { TRAINING_CORE_DAYS, TRAINING_METHODS } from '@/core';
 
-import { DAILY_STEPS, dailyStepsFor, METHOD_INFO, PREP_CHECKLIST, stepsFor, TRAINING_DAYS, TRAINING_TEXT } from '../training';
+import {
+  DAILY_STEPS,
+  dailyStepsFor,
+  METHOD_INFO,
+  PREP_CHECKLIST,
+  stepsFor,
+  TRAINING_DAYS,
+  TRAINING_TEXT,
+} from '../training';
 
 describe('uyku eğitimi içeriği', () => {
   it('14 gün sırayla tanımlı', () => {
@@ -21,10 +29,10 @@ describe('uyku eğitimi içeriği', () => {
     }
   });
 
-  it('garanti vaadi yok, tıbbi uyarı var', () => {
+  it('garanti vaadi ve uyku sayfasında tıbbi uyarı yok', () => {
     const all = JSON.stringify({ TRAINING_DAYS, TRAINING_TEXT, METHOD_INFO }).toLocaleLowerCase('tr');
     expect(all).not.toMatch(/garanti ed(er|iyoruz)|kesin sonuç|günde garanti/);
-    expect(TRAINING_TEXT.disclaimer).toMatch(/tıbbi tavsiyenin yerine geçmez/i);
+    expect(all).not.toMatch(/tavsiye(sinin|nin)? yerine geçmez|doktor tavsiyesi değildir|yavaşlat/);
   });
 
   it('gece beslenme saatleri yaşa göre', () => {

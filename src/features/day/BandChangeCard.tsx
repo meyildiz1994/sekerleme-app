@@ -49,7 +49,7 @@ export function BandChangeCard({ dayKey }: { dayKey: string }) {
         ))}
       </View>
       <AppText variant="caption" tone="secondary">
-        {t.advice} {tr.medicalDisclaimer}
+        {t.advice}
       </AppText>
       <Button
         variant="text"
