@@ -88,7 +88,9 @@ def main():
     if not FILES:
         sys.exit("Ekran görüntüsü bulunamadı")
     versions = call("GET", f"/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS")["data"]
-    editable = [v for v in versions if v["attributes"]["appStoreState"] == "PREPARE_FOR_SUBMISSION"]
+    # Reddedilen sürümün görselleri de değiştirilebilir (yeniden gönderim için)
+    editable_states = {"PREPARE_FOR_SUBMISSION", "REJECTED", "METADATA_REJECTED", "DEVELOPER_REJECTED"}
+    editable = [v for v in versions if v["attributes"]["appStoreState"] in editable_states]
     if not editable:
         sys.exit("Düzenlenebilir sürüm yok: " + str([v["attributes"]["appStoreState"] for v in versions]))
     version = editable[0]
@@ -98,6 +100,10 @@ def main():
     for loc in locs:
         locale = loc["attributes"]["locale"]
         sets = call("GET", f"/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]
+        for other in sets:
+            if other["attributes"]["screenshotDisplayType"] != DISPLAY:
+                n = len(call("GET", f"/appScreenshotSets/{other['id']}/appScreenshots")["data"])
+                print(locale, "diğer set:", other["attributes"]["screenshotDisplayType"], n, "görsel")
         target = next((s for s in sets if s["attributes"]["screenshotDisplayType"] == DISPLAY), None)
         if target is None:
             target = call("POST", "/appScreenshotSets", json={"data": {

@@ -54,6 +54,7 @@ function RootNavigator() {
           <Stack.Screen name="ek-gida/tarif/[id]" />
           <Stack.Screen name="ek-gida/besin/[id]" />
           <Stack.Screen name="ek-gida/menu" />
+          <Stack.Screen name="ek-gida/gorsel/[id]" />
           <Stack.Screen name="veri-sil" options={{ presentation: 'modal' }} />
           <Stack.Screen name="lisanslar" options={{ presentation: 'modal' }} />
           <Stack.Screen name="ses-kaydet" options={{ presentation: 'modal' }} />

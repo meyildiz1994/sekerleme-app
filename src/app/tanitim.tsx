@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useData } from '@/data/DatabaseProvider';
+import { adService } from '@/services/ads';
 import { PremiumBadge } from '@/features/monetization/PremiumLock';
 import { useNotifications } from '@/features/notifications/NotificationsProvider';
 import { tr } from '@/i18n/tr';
@@ -23,8 +24,9 @@ export default function TourScreen() {
     settings.setTourSeen();
     if (router.canGoBack()) router.back();
     else router.replace('/');
-    // Tanıtım bitince bildirim izni sorulur (bir kez); reddedilirse Şimdi ekranı ve Ayarlar uyarır
-    void askIfNeeded();
+    // Tanıtım bitince önce izleme izni (ATT), o cevaplanınca bildirim izni sorulur; iki sistem
+    // penceresi aynı anda istenirse iOS birini göstermez. Bildirim reddedilirse Şimdi ekranı ve Ayarlar uyarır.
+    void adService.requestTracking().then(() => askIfNeeded());
   };
 
   return (

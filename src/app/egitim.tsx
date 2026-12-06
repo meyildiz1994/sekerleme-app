@@ -205,7 +205,7 @@ function Setup({ ageMonths, onStart }: { ageMonths: number; onStart: (m: Trainin
 
 /** Üstteki 1–14 gün şeridi */
 function DayStrip({ today, viewing, onSelect }: { today: number; viewing: number; onSelect: (d: number) => void }) {
-  const { colors } = useAppTheme();
+  const { colors, name } = useAppTheme();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
       {Array.from({ length: TRAINING_CORE_DAYS }, (_, i) => i + 1).map((d) => {
@@ -225,7 +225,9 @@ function DayStrip({ today, viewing, onSelect }: { today: number; viewing: number
                 borderColor: d === today ? colors.primary : colors.border,
               },
             ]}>
-            <AppText variant="label" style={{ color: selected ? colors.onPrimary : colors.text }}>
+            <AppText
+              variant="label"
+              style={{ color: selected || (past && name === 'dark') ? colors.onPrimary : colors.text }}>
               {d}
             </AppText>
           </Pressable>

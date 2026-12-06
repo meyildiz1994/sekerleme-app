@@ -326,6 +326,15 @@ export const tr = {
     findRecipes: 'Elimde ne var? Tarif bul',
     allRecipes: 'Tüm tarifler',
     weeklyMenu: 'Haftalık menü',
+    guides: {
+      title: 'Görsel rehberler',
+      hint: 'Dokun, tam ekran aç. Paylaş ya da Fotoğraflar\'a kaydet.',
+      open: (title: string) => `${title}, tam ekran aç`,
+      share: 'Paylaş ya da kaydet',
+      shareUnavailable: 'Bu cihazda paylaşım açılamadı.',
+      zoomHint: 'İki parmakla yakınlaştırabilirsin.',
+      notFound: 'Görsel bulunamadı',
+    },
     menu: {
       title: 'Haftalık menü',
       intro: (m: string) => `${m} için bu haftanın önerisi. Beğenmediğin öğünü değiştir, alışveriş listesi kendiliğinden güncellenir.`,
@@ -541,7 +550,7 @@ export const tr = {
     benefits: [
       { icon: 'training', text: 'Gün gün uyku eğitimi programı' },
       { icon: 'bell', text: 'Akıllı hatırlatmalar' },
-      { icon: 'food', text: 'Ek gıda: tüm tarifler, haftalık menü ve alışveriş listesi' },
+      { icon: 'food', text: 'Ek gıda: tüm tarifler, haftalık menü, alışveriş listesi ve görsel rehberler' },
       { icon: 'book', text: 'Rehber: yaşa göre uyku yazılarının tamamı' },
       { icon: 'voice', text: 'Ninniyi kendi sesinle kaydet' },
       { icon: 'timer', text: 'Müzik kapanma zamanlayıcısı' },
@@ -582,6 +591,7 @@ export const tr = {
       allRecipes: 'Tüm ek gıda tarifleri Premium ile açılır. 15 temel tarif herkese açık.',
       weeklyMenu: 'Haftalık menü ve alışveriş listesi Premium ile açılır. Bugünün menüsünü ücretsiz görebilirsin.',
       articles: 'Rehber yazılarının tamamı Premium ile açılır. Başlıkları ve özetleri ücretsiz görebilirsin.',
+      foodGuides: 'Aylara göre 30 günlük ek gıda menüleri ve görsel rehberler Premium ile açılır.',
     },
     adPrivacy: 'Reklam tercihleri',
     adPrivacyHint: 'Reklam iznini değiştir',

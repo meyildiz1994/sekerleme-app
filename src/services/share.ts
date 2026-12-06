@@ -1,3 +1,4 @@
+import { Asset } from 'expo-asset';
 import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -29,5 +30,20 @@ export async function sharePdf(fileName: string, html: string): Promise<ShareRes
   if (target.exists) target.delete();
   new File(uri).move(target);
   await Sharing.shareAsync(target.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: fileName });
+  return 'shared';
+}
+
+/**
+ * Uygulamayla gelen bir görseli anlaşılır bir dosya adıyla paylaşır.
+ * Sistem paylaşım penceresinde "Görüntüyü Kaydet" de vardır; ek izin gerekmez.
+ */
+export async function shareBundledImage(module: number, fileName: string, title: string): Promise<ShareResult> {
+  if (!(await Sharing.isAvailableAsync())) return 'unavailable';
+  const [asset] = await Asset.loadAsync(module);
+  if (!asset?.localUri) return 'unavailable';
+  const target = new File(Paths.cache, fileName);
+  if (target.exists) target.delete();
+  await new File(asset.localUri).copy(target);
+  await Sharing.shareAsync(target.uri, { mimeType: 'image/jpeg', UTI: 'public.jpeg', dialogTitle: title });
   return 'shared';
 }
