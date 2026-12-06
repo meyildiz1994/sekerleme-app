@@ -68,6 +68,31 @@ describe('doktor özeti', () => {
     expect(html).toContain('tıbbi tavsiye yerine geçmez');
   });
 
+  it('HTML: tadım bölümü, reaksiyonlu satır ve başlık', () => {
+    const baby = { name: 'Ada', birthDate: '2026-05-10', dueDate: null };
+    const age = getAge(baby, at('12:00'));
+    const foods = [
+      { id: 'havuc', name: 'Havuç', group: 'vegetable', fromMonth: 6, serve: '' },
+      { id: 'yumurta', name: 'Yumurta', group: 'protein', fromMonth: 7, allergen: 'egg', serve: '' },
+    ] as const;
+    const tastings = {
+      yumurta: { firstAt: at('09:00').getTime(), reaction: 'reaction' as const, note: '<kızarıklık>' },
+      havuc: { firstAt: at('09:00', -3).getTime(), reaction: 'liked' as const },
+      bilinmeyen: { firstAt: 0, reaction: null },
+    };
+    const html = doctorReportHtml(report, { ...baby, age }, at('12:00'), { tastings, foods });
+    expect(html).toContain('Uyku ve ek gıda özeti');
+    expect(html).toContain('Ek gıda tadımları');
+    expect(html).toContain('2 besin denendi · 1 besinde reaksiyon işaretlendi');
+    expect(html.indexOf('Havuç')).toBeLessThan(html.indexOf('Yumurta'));
+    expect(html).toContain('&lt;kızarıklık&gt;');
+    expect(html).toContain('class="strong warn"');
+
+    const empty = doctorReportHtml(report, { ...baby, age }, at('12:00'), { tastings: {}, foods });
+    expect(empty).not.toContain('Ek gıda tadımları');
+    expect(empty).toContain('<h1>Uyku özeti</h1>');
+  });
+
   it('yardımcılar', () => {
     expect(escapeHtml(`a&"'`)).toBe('a&amp;&quot;&#39;');
     expect(longDate('2026-02-01')).toBe('1 Şubat 2026');

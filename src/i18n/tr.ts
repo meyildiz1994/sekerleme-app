@@ -323,6 +323,17 @@ export const tr = {
       peanut: 'yer fıstığı',
       gluten: 'gluten',
     } as Record<string, string>,
+    allergenTips: {
+      title: 'Alerjen hatırlatmaları',
+      reaction: (name: string) => `${name} için reaksiyon işaretledin. Tekrar vermeden önce doktoruna danış.`,
+      waiting: (name: string, daysLeft: number) =>
+        `${name} yeni denendi. ${daysLeft} gün daha başka yeni besin ekleme; aynı besini vermeye devam et ve döküntü, kusma, ishal gibi belirtileri izle.`,
+      next: (name: string) =>
+        `Sıradaki alerjen: ${name}. Bebek sağlıklıyken, sabah ya da öğlen az miktarla ver ki gün içinde izleyebilesin. Yeni alerjenleri tek tek, aralarında 3 gün bırakarak dene.`,
+      keepGiving: (names: string) =>
+        `Sorunsuz denediği alerjenleri (${names}) menüde tutmaya devam et: haftada birkaç kez vermek, bebeğin bunlara alışık kalmasına yardım eder.`,
+      emergency: 'Nefes darlığı, yüzde ya da dilde şişlik, yaygın kurdeşen olursa hemen 112’yi ara.',
+    },
     findRecipes: 'Elimde ne var? Tarif bul',
     allRecipes: 'Tüm tarifler',
     weeklyMenu: 'Haftalık menü',
@@ -836,6 +847,11 @@ export const tr = {
   report: {
     title: 'Uyku özeti',
     subtitle: 'Doktor görüşmesi için hazırlandı',
+    titleWithFood: 'Uyku ve ek gıda özeti',
+    foodTitle: 'Ek gıda tadımları',
+    foodNote: (n: number, reactions: number) =>
+      `${n} besin denendi` + (reactions ? ` · ${reactions} besinde reaksiyon işaretlendi` : ''),
+    foodCols: { food: 'Besin', first: 'İlk deneme', reaction: 'Tepki', allergen: 'Alerjen', note: 'Not' },
     baby: 'Bebek',
     birthDate: 'Doğum tarihi',
     age: 'Yaş',

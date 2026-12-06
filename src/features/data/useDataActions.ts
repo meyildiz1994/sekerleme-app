@@ -8,6 +8,7 @@ import { notificationService } from '@/services/notifications';
 import { deleteAllRecordingFiles } from '@/services/recordings';
 import { sharePdf, shareTextFile, type ShareResult } from '@/services/share';
 import { useProfile } from '@/features/profile/ProfileProvider';
+import { FOODS } from '@/content/food/foods';
 import { tr } from '@/i18n/tr';
 
 import { useAppReset } from './AppReset';
@@ -47,9 +48,12 @@ export function useDataActions() {
     if (logs.length === 0) return 'empty';
     const bandFor = (key: string) => selectBand(bundledSleepPlan, getAge(birth, new Date(`${key}T12:00:00`)).planAgeMonths);
     const report = buildDoctorReport(summarizeDays(logs, bandFor, now), logs, { fromKey, toKey });
-    const html = doctorReportHtml(report, { name: baby.name, birthDate: baby.birthDate, dueDate: baby.dueDate, age: getAge(birth, now) }, now);
+    const html = doctorReportHtml(report, { name: baby.name, birthDate: baby.birthDate, dueDate: baby.dueDate, age: getAge(birth, now) }, now, {
+      tastings: settings.getFoodTastings(),
+      foods: FOODS,
+    });
     return sharePdf(`${tr.report.fileName}-${toKey}.pdf`, html);
-  }, [db, baby]);
+  }, [db, baby, settings]);
 
   /** Bildirimler, kayıtlar, onaylar ve ayarlar silinir; uygulama açılış akışına döner. */
   const deleteEverything = useCallback(async () => {
