@@ -42,7 +42,7 @@ Gece yarısı, tek elle, gözün yarı kapalıyken: Şekerleme bebeğinin uykusu
 • Uyanıklık penceresi, akşam rutini ve "Sen nasılsın?" kartı.
 
 UYKU EĞİTİMİ (Premium)
-• Gün gün sandalye yöntemi: ilk akşamdan itibaren azalan dokunma, yaşa göre gece beslenme saatleri, her gece işaretlenebilir adımlar.
+• Gün gün sandalye yöntemi: ilk akşamdan itibaren azalan dokunma, yaşa göre gece beslenme saatleri; her günün kuralları nedenleriyle birlikte ayrıntılı anlatılır.
 • Kademeli bekleme ve yanında kalma yöntemleri.
 
 GÜNLÜK
@@ -82,7 +82,7 @@ REKLAMLAR
 
 ### Bu sürümde yenilikler (1.1)
 
-• Uyku eğitimi yenilendi: gün gün sandalye yöntemi, azalan dokunma, yaşa göre gece beslenme saatleri.
+• Uyku eğitimi yenilendi: gün gün ayrıntılı sandalye yöntemi programı, azalan dokunma, yaşa göre gece beslenme saatleri.
 • Şimdi ekranında uyku eğitimi daveti (6 ay ve üstü).
 • Ek gıda: alerjen hatırlatmaları; doktor PDF'inde tadım listesi.
 • 8–9 ay uyku süreleri güncellendi.
@@ -96,11 +96,11 @@ Ad "Şekerleme", alt başlık "Uyku, Ek Gıda, Ninni", anahtar kelimeler "bebek,
 
 Uygulama hesap gerektirmez. İlk açılışta bebek adı ve doğum tarihi girilir; herhangi bir değer girilebilir. Uyku eğitimi programını görmek için 6 aydan büyük bir doğum tarihi girin (ör. 01.01.2026).
 Premium tek seferlik bir satın almadır (com.sekerleme.app.removeads, non-consumable). Satın alma ekranı Profil > "Premium'a geç" satırından ya da kilitli özelliklerdeki "Premium'u aç" bağlantısından açılır; "Geri yükle" aynı ekranın sağ üstündedir.
-Premium'un açtığı özellikler: Profil > Uyku eğitimi (tüm günlerin adımları; hazırlık ve gün başlıkları ücretsiz), Rehber > Uyku yazılarının metni (başlık ve özetler ücretsiz), Profil > Bildirimler > Akıllı hatırlatmalar, Müzik > kapanma zamanlayıcısı ve "Sesimi kaydet", Günlük > Hafta > Saat düzeni grafiği, Profil > Veriler > Doktor için PDF, Rehber > Ek gıda > tüm tarifler (15 tarif ücretsiz) ve Haftalık menü (bugünün menüsü ücretsiz; diğer günler ve alışveriş listesi Premium).
+Premium'un açtığı özellikler: Profil > Uyku eğitimi (tüm günlerin ayrıntılı kuralları; hazırlık ve gün başlıkları ücretsiz), Rehber > Uyku yazılarının metni (başlık ve özetler ücretsiz), Profil > Bildirimler > Akıllı hatırlatmalar, Müzik > kapanma zamanlayıcısı ve "Sesimi kaydet", Günlük > Hafta > Saat düzeni grafiği, Profil > Veriler > Doktor için PDF, Rehber > Ek gıda > tüm tarifler (15 tarif ücretsiz) ve Haftalık menü (bugünün menüsü ücretsiz; diğer günler ve alışveriş listesi Premium).
 Ek gıda bölümü Rehber sekmesinin üstündeki "Ek gıda" seçeneğindedir; ilk açılışta bir sağlık uyarısı onaylanır. Alerjen hatırlatmaları (1.1) herkese açıktır ve tadım günlüğüne göre değişir. Ay listesini ve tarifleri görmek için 6 aydan büyük bir doğum tarihi girin (ör. 01.01.2026). Tarifler Şekerleme tarafından yazılmıştır; bilgiler Türk Çocuk Gastroenteroloji, Hepatoloji ve Beslenme Derneği, DSÖ ve ESPGHAN önerilerine dayanır ve uygulamada kaynak olarak gösterilir.
 Mikrofon yalnızca ebeveyn kendi ninnisini kaydetmek isterse kullanılır; kayıtlar cihazda kalır.
 Reklamlar ilk 24 saatte, 19.00–08.00 arasında, bebek uyurken veya ses çalarken gösterilmez. İnceleme sırasında reklam görmek için cihaz saati 08.00–19.00 arasında olmalı ve uygulama ilk açılıştan 24 saat sonra kullanılmalıdır.
-Uyku planı, eğitim ve ek gıda içeriği bilgi amaçlıdır; her ekranda tıbbi tavsiye yerine geçmediği belirtilir.
+Uyku planı, eğitim ve ek gıda içeriği bilgi amaçlıdır. Tıbbi tavsiye yerine geçmediği ilk açılışta, Profil > Hakkında'da ve ek gıda ekranlarında belirtilir.
 
 ## Uygulama gizliliği (App Privacy) yanıtları
 
