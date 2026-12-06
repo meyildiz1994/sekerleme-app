@@ -1,0 +1,52 @@
+# Yeni App Store sürümünü hazırlar ve incelemeye gönderir (scripts/asc_surum.py).
+# Elle çalışır: GitHub > Actions > "Sürüm gönder" > Run workflow.
+# durum: sadece okur. hazirla: sürümü oluşturur, metinleri ve ekran görüntülerini yükler.
+# gonder: build'i bağlar, inceleme notlarını yazar ve incelemeye gönderir.
+name: Sürüm gönder
+
+on:
+  workflow_dispatch:
+    inputs:
+      islem:
+        description: "durum, hazirla ya da gonder"
+        type: choice
+        options: [durum, hazirla, gonder]
+        default: durum
+      surum:
+        description: "Sürüm (ör. 1.1)"
+        type: string
+        default: "1.1"
+      build:
+        description: "Build numarası (yalnızca gonder için)"
+        type: string
+        default: ""
+
+jobs:
+  surum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ASC_KEY_PATH: ${{ github.workspace }}/asc_api_key.p8
+      ASC_KEY_ID: 22677JN8XJ
+      ASC_ISSUER_ID: 6decd3bc-7ecf-4b09-a566-29c944aea395
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyjwt cryptography requests
+      - name: Anahtarı yaz
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: printf '%s' "$ASC_API_KEY_P8" > "$ASC_KEY_PATH"
+      - name: Çalıştır
+        env:
+          ISLEM: ${{ inputs.islem }}
+          SURUM: ${{ inputs.surum }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          python scripts/asc_surum.py "$ISLEM" "$SURUM" "$BUILD"
+          if [ "$ISLEM" = hazirla ]; then python scripts/asc_ekran_goruntuleri.py; fi
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f "$ASC_KEY_PATH"
