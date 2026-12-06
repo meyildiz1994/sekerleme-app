@@ -9,6 +9,7 @@ import { useProfile } from '@/features/profile/ProfileProvider';
 import { tr } from '@/i18n/tr';
 import { AppText, Button, Card, Mascot, radius, spacing, useAppTheme } from '@/ui';
 
+import { AllergenTips } from './AllergenTips';
 import { FoodDisclaimer, FoodDisclaimerGate } from './FoodDisclaimer';
 import { FoodGuides } from './FoodGuides';
 import { FoodIcon } from './FoodIcon';
@@ -83,6 +84,8 @@ export function FoodHome() {
           <FoodRow key={food.id} food={food} first={i === 0} />
         ))}
       </Card>
+
+      <AllergenTips />
 
       <FoodGuides />
 

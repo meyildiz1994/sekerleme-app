@@ -213,3 +213,52 @@ export function removeTasting(tastings: Tastings, foodId: string): Tastings {
   delete next[foodId];
   return next;
 }
+
+/** Yeni bir alerjenden sonra başka yeni besin eklemeden beklenen gün */
+export const ALLERGEN_WAIT_DAYS = 3;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export type AllergenReminder =
+  | { kind: 'reaction'; food: Food }
+  | { kind: 'waiting'; food: Food; daysLeft: number }
+  | { kind: 'next'; food: Food }
+  | { kind: 'keepGiving'; allergens: Allergen[] };
+
+/**
+ * Ek gıda ekranındaki alerjen hatırlatmaları, tadım günlüğünden:
+ * reaksiyon işaretlenen besinler (doktora danış), son 3 günde ilk kez denenen alerjen (yeni besin ekleme, izle),
+ * sıradaki denenmemiş alerjen (bekleme yoksa) ve sorunsuz denenen alerjenleri düzenli vermeye devam.
+ */
+export function allergenReminders(
+  foods: readonly Food[],
+  tastings: Tastings,
+  month: FoodMonth | null,
+  now: number,
+): AllergenReminder[] {
+  const out: AllergenReminder[] = [];
+  const tasted = foods.filter((f) => tastings[f.id]);
+
+  for (const f of tasted) if (tastings[f.id].reaction === 'reaction') out.push({ kind: 'reaction', food: f });
+
+  const waiting = tasted
+    .filter((f) => f.allergen && tastings[f.id].reaction !== 'reaction')
+    .map((f) => ({ food: f, days: Math.floor((now - tastings[f.id].firstAt) / DAY_MS) }))
+    .filter((x) => x.days >= 0 && x.days < ALLERGEN_WAIT_DAYS)
+    .sort((a, b) => a.days - b.days)[0];
+  if (waiting) out.push({ kind: 'waiting', food: waiting.food, daysLeft: ALLERGEN_WAIT_DAYS - waiting.days });
+
+  if (!waiting && month !== null) {
+    const known = new Set(tasted.map((f) => f.allergen).filter(Boolean));
+    const next = foods.find((f) => f.allergen && !known.has(f.allergen) && f.fromMonth <= month && !tastings[f.id]);
+    if (next) out.push({ kind: 'next', food: next });
+  }
+
+  const tolerated = new Set<Allergen>();
+  for (const f of tasted) {
+    const t = tastings[f.id];
+    if (f.allergen && t.reaction !== 'reaction' && now - t.firstAt >= ALLERGEN_WAIT_DAYS * DAY_MS) tolerated.add(f.allergen);
+  }
+  if (tolerated.size) out.push({ kind: 'keepGiving', allergens: [...tolerated] });
+
+  return out;
+}

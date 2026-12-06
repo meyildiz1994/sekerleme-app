@@ -2,7 +2,7 @@
  * Doktor için tek sayfalık uyku özeti: rapor verisinden yazdırılabilir HTML (A4).
  * Renkler açık temadan; sistem yazı tipi (PDF'e yazı tipi gömmeye gerek kalmasın).
  */
-import { DAYS_PER_MONTH, type AgeInfo, type DoctorReport } from '@/core';
+import { DAYS_PER_MONTH, type AgeInfo, type DoctorReport, type Food, type Tastings } from '@/core';
 import { tr } from '@/i18n/tr';
 import { colors } from '@/ui/tokens';
 
@@ -37,7 +37,50 @@ const num = (n: number | null) => (n === null ? '–' : String(n).replace('.', '
 
 export type ReportBaby = { name: string; birthDate: string; dueDate: string | null; age: AgeInfo };
 
-export function doctorReportHtml(report: DoctorReport, baby: ReportBaby, createdAt: Date): string {
+/** Tadım günlüğünden doktor için satırlar: ilk deneme sırasıyla; listede olmayan besin atlanır */
+export function tastingRows(tastings: Tastings, foods: readonly Food[]) {
+  const byId = new Map(foods.map((f) => [f.id, f]));
+  return Object.entries(tastings)
+    .flatMap(([id, t]) => {
+      const food = byId.get(id);
+      return food ? [{ food, ...t }] : [];
+    })
+    .sort((a, b) => a.firstAt - b.firstAt);
+}
+
+function foodSection(tastings: Tastings, foods: readonly Food[]): string {
+  const list = tastingRows(tastings, foods);
+  if (!list.length) return '';
+  const reactions = list.filter((r) => r.reaction === 'reaction').length;
+  const hasNotes = list.some((r) => r.note?.trim());
+  const cols = [t.foodCols.food, t.foodCols.first, t.foodCols.reaction, t.foodCols.allergen, ...(hasNotes ? [t.foodCols.note] : [])];
+  const rows = list
+    .map((r) => {
+      const d = new Date(r.firstAt);
+      const cls = r.reaction === 'reaction' ? ' class="strong warn"' : '';
+      return `<tr${cls}>
+        <td>${escapeHtml(r.food.name)}</td>
+        <td>${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}</td>
+        <td>${r.reaction ? tr.food.status[r.reaction] : tr.food.status.tried}</td>
+        <td>${r.food.allergen ? tr.food.allergens[r.food.allergen] : '–'}</td>
+        ${hasNotes ? `<td>${r.note?.trim() ? escapeHtml(r.note.trim()) : ''}</td>` : ''}
+      </tr>`;
+    })
+    .join('');
+  return `
+  <h2>${t.foodTitle}</h2>
+  <p class="note">${t.foodNote(list.length, reactions)}</p>
+  <table>
+    <thead><tr>${cols.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+export type ReportFood = { tastings: Tastings; foods: readonly Food[] };
+
+export function doctorReportHtml(report: DoctorReport, baby: ReportBaby, createdAt: Date, food?: ReportFood): string {
+  const foodHtml = food ? foodSection(food.tastings, food.foods) : '';
+  const title = foodHtml ? t.titleWithFood : t.title;
   const a = report.averages;
   const ageDays = Math.floor(baby.age.chronologicalDays - baby.age.chronologicalMonths * DAYS_PER_MONTH);
   const age =
@@ -66,7 +109,7 @@ export function doctorReportHtml(report: DoctorReport, baby: ReportBaby, created
 
   return `<!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8" />
-<title>${t.title}</title>
+<title>${title}</title>
 <style>
   @page { size: A4; margin: 14mm 14mm 12mm; }
   * { box-sizing: border-box; }
@@ -86,13 +129,14 @@ export function doctorReportHtml(report: DoctorReport, baby: ReportBaby, created
   table { width: 100%; border-collapse: collapse; font-size: 9pt; }
   th { text-align: left; color: ${c.textSecondary}; font-weight: 600; font-size: 8.5pt; border-bottom: 1px solid ${c.border}; padding: 4px 4px; }
   td { padding: 3.5px 4px; border-bottom: 1px solid ${c.border}; }
-  td.strong { font-weight: 700; }
+  td.strong, tr.strong td { font-weight: 700; }
+  tr.warn td { color: ${c.caution}; }
   .lines div { border-bottom: 1px solid ${c.border}; height: 20px; }
   footer { margin-top: 12px; color: ${c.textSecondary}; font-size: 8pt; }
 </style></head>
 <body>
   <header>
-    <div><h1>${t.title}</h1><div class="sub">${t.subtitle}</div></div>
+    <div><h1>${title}</h1><div class="sub">${t.subtitle}</div></div>
     <div class="brand">Şekerleme · Uyku, Ek Gıda, Ninni<br />${created}</div>
   </header>
 
@@ -122,7 +166,7 @@ export function doctorReportHtml(report: DoctorReport, baby: ReportBaby, created
     <thead><tr>${Object.values(t.cols).map((h) => `<th>${h}</th>`).join('')}</tr></thead>
     <tbody>${rows}</tbody>
   </table>
-
+${foodHtml}
   <h2>${t.questions}</h2>
   <div class="lines"><div></div><div></div><div></div></div>
 

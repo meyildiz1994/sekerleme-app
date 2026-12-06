@@ -1,4 +1,5 @@
 import {
+  allergenReminders,
   foodMonthFor,
   foodsForMonth,
   matchRecipes,
@@ -112,5 +113,45 @@ describe('tadım günlüğü', () => {
     t = recordTasting(t, 'havuc', 'liked', 200);
     expect(t.havuc).toEqual({ firstAt: 100, reaction: 'liked' });
     expect(removeTasting(t, 'havuc')).toEqual({});
+  });
+});
+
+describe('allergenReminders', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const now = 100 * DAY;
+  const foods = [
+    { id: 'havuc', name: 'Havuç', group: 'vegetable', fromMonth: 6, serve: '' },
+    { id: 'yogurt', name: 'Yoğurt', group: 'dairy', fromMonth: 6, allergen: 'milk', serve: '' },
+    { id: 'sarisi', name: 'Yumurta sarısı', group: 'protein', fromMonth: 6, allergen: 'egg', serve: '' },
+    { id: 'yumurta', name: 'Yumurta', group: 'protein', fromMonth: 7, allergen: 'egg', serve: '' },
+    { id: 'mezgit', name: 'Mezgit', group: 'protein', fromMonth: 8, allergen: 'fish', serve: '' },
+  ] as Food[];
+
+  it('hiç tadım yoksa ayına uygun ilk alerjeni önerir', () => {
+    expect(allergenReminders(foods, {}, 6, now)).toEqual([{ kind: 'next', food: foods[1] }]);
+    expect(allergenReminders(foods, {}, null, now)).toEqual([]);
+  });
+
+  it('yeni alerjenden sonra 3 gün bekletir, sıradakini önermez', () => {
+    const r = allergenReminders(foods, { yogurt: { firstAt: now - DAY, reaction: 'liked' } }, 8, now);
+    expect(r).toEqual([{ kind: 'waiting', food: foods[1], daysLeft: 2 }]);
+  });
+
+  it('beklemeden sonra sıradaki alerjen ve düzenli verme; aynı alerjenin ikinci besini sayılmaz', () => {
+    const r = allergenReminders(
+      foods,
+      { yogurt: { firstAt: now - 5 * DAY, reaction: null }, sarisi: { firstAt: now - 4 * DAY, reaction: 'liked' } },
+      8,
+      now,
+    );
+    expect(r).toEqual([
+      { kind: 'next', food: foods[4] },
+      { kind: 'keepGiving', allergens: ['milk', 'egg'] },
+    ]);
+  });
+
+  it('reaksiyon doktora yönlendirir, o alerjen düzenli listede olmaz', () => {
+    const r = allergenReminders(foods, { sarisi: { firstAt: now - 10 * DAY, reaction: 'reaction' } }, 6, now);
+    expect(r).toEqual([{ kind: 'reaction', food: foods[2] }, { kind: 'next', food: foods[1] }]);
   });
 });
